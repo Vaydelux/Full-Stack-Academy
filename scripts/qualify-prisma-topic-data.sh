@@ -38,12 +38,21 @@ export ACADEMY_PRISMA_ISOLATED=YES
 export ACADEMY_PRISMA_URL="postgres://academy_prisma_owner:${owner_password}@127.0.0.1:${port}/academy_test_prisma"
 unset owner_password
 (cd "$prefix"; node node_modules/prisma/build/index.js db push --config topic-data/prisma.config.ts; node node_modules/prisma/build/index.js generate --config topic-data/prisma.config.ts)
+if [[ "${ACADEMY_TOPIC_SUITE:-data}" == advanced ]]; then
+ ACADEMY_ADVANCED_STAGE=owner node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/advanced.test.mjs"
+fi
 docker exec -i "$container" psql -X -h /var/run/postgresql -p "$port" -v ON_ERROR_STOP=1 -U postgres -d academy_test_prisma <<SQL
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO academy_prisma_learner;
 GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO academy_prisma_learner;
+CREATE VIEW public.tasks AS SELECT id,title,"tenantId" AS tenant_id FROM public."Task";
+GRANT SELECT ON public.tasks TO academy_prisma_learner;
 SQL
 export ACADEMY_PRISMA_URL="postgres://academy_prisma_learner:${learner_password}@127.0.0.1:${port}/academy_test_prisma"
 unset learner_password
-node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/acceptance.test.mjs"
+case "${ACADEMY_TOPIC_SUITE:-data}" in
+ data) node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/acceptance.test.mjs" ;;
+ advanced) ACADEMY_ADVANCED_STAGE=learner node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/advanced.test.mjs" ;;
+ *) echo "Unknown topic suite" >&2; exit 1 ;;
+esac
 test -z "$(git status --porcelain=v1 --untracked-files=all)"
