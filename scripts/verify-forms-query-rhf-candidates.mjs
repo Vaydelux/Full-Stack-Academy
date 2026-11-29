@@ -1,3 +1,4 @@
+import {hasPublicationProvenance} from './automated-release-provenance.mjs';
 /** Read-only source audit for the eight RHF publication candidates.
  * The report NEVER grants a published status from candidate existence.
  * Does not run browser, npm, assistive technology or release commands.
@@ -75,7 +76,7 @@ export function inspectRHFPublicationCandidates(){
    if(installed.some(Boolean)&&!publishedHere)fail(id,'Partial live registry or lab publication');
    if(publishedHere){
     const liveMeta=json(livePaths.meta),liveLab=json(livePaths.lab);
-    if(liveMeta.id!==id||liveMeta.labId!==labId||!liveMeta.reviewedAt||
+    if(liveMeta.id!==id||liveMeta.labId!==labId||!hasPublicationProvenance(liveMeta,read)||
        liveLab.id!==labId||liveLab.lessonId!==id||
        liveLab.tests!=='labs/'+labName+'/solution.test.mjs'){
       fail(id,'Promoted metadata or lab no longer matches the candidate contract');
