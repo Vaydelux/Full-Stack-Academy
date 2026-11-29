@@ -11,6 +11,7 @@ import {supabaseConfig} from '../p4-runtime/guard.mjs';
 import {failureLocation,safeNestedDiagnostic} from '../../scripts/p4-safe-diagnostic.mjs';
 import {requireInstalled} from './guards.mjs';
 import {qualifyExactRls} from './qualify-exact-rls.mjs';
+import {qualifyExactApi} from './qualify-exact-api.mjs';
 const root=realpathSync(fileURLToPath(new URL('../../',import.meta.url)));
 const [statusFile,output,...extra]=process.argv.slice(2);
 assert.ok(statusFile&&output&&!extra.length);
@@ -29,6 +30,7 @@ const role=key=>{assert.equal(typeof key,'string');const parts=key.split('.');as
 assert.equal(role(adminKey),'service_role');assert.equal(role(publicKey),'anon');
 const user=suffix=>({email:'academy-'+suffix+'-'+randomBytes(8).toString('hex')+'@example.test',password:randomBytes(24).toString('hex')});
 const users=[user('a'),user('b')];
+const suiteMode=process.env.ACADEMY_SUPABASE_SUITE??'baseline';assert.ok(['baseline','api'].includes(suiteMode));
 const localFetch=(input,options={})=>{const url=new URL(input instanceof Request?input.url:input);assert.equal(url.origin,api.origin);return fetch(input,{...options,redirect:'error',signal:options.signal??AbortSignal.timeout(15000)});};
 const admin=createClient(api.origin,adminKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:localFetch}});
 for(const account of users){const {data,error}=await admin.auth.admin.createUser({...account,email_confirm:true});assert.ok(!error&&data.user?.id,'Synthetic user creation failed');}
@@ -38,14 +40,15 @@ try{
  const {rows}=await client.query("SELECT current_database() AS db,current_user AS role,to_regclass('public.academy_runtime_documents') AS existing,(SELECT count(*)::int FROM auth.users) AS users");
  assert.equal(rows.length,1);assert.equal(rows[0].db,'postgres');assert.equal(rows[0].role,'postgres');assert.equal(rows[0].existing,null);assert.equal(rows[0].users,2,'Fresh two-user stack required');
  for(const path of ['examples/p4-runtime/supabase/fixture.sql','examples/p5-distributed-runtime/realtime-fixture.sql'])await client.query(readFileSync(join(root,path),'utf8'));
- await qualifyExactRls(client);
+ if(suiteMode==='baseline')await qualifyExactRls(client);
+ else await qualifyExactApi({db:client,admin,users,origin:api.origin,key:publicKey,localFetch});
 }finally{await client.end();}
 const env={...process.env};
 for(const key of Object.keys(env))if(/^(?:SUPABASE_|ACADEMY_SUPABASE_|PG|DATABASE_URL|DIRECT_URL|SHADOW_DATABASE_URL)/i.test(key))delete env[key];
 Object.assign(env,{ACADEMY_SUPABASE_ISOLATED:'YES',ACADEMY_SUPABASE_URL:api.origin,ACADEMY_SUPABASE_PUBLIC_KEY:publicKey,ACADEMY_SUPABASE_A_EMAIL:users[0].email,ACADEMY_SUPABASE_A_PASSWORD:users[0].password,ACADEMY_SUPABASE_B_EMAIL:users[1].email,ACADEMY_SUPABASE_B_PASSWORD:users[1].password});
 supabaseConfig(env);
 console.log('Disposable stack, two synthetic identities and fixture SQL provisioned successfully.');
-const suites=['supabase','supabase-session','supabase-extended'];
+const suites=suiteMode==='baseline'?['supabase','supabase-session','supabase-extended']:[];
 for(const suite of suites){
  const res=spawnSync(process.execPath,['scripts/qualify-p4-evidence.mjs','--collect',suite,output],{cwd:root,env,encoding:'utf8',timeout:660000,maxBuffer:4*1024*1024});
  // Do not emit raw child logs: they could contain tokens or signed capabilities.

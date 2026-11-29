@@ -18,10 +18,11 @@ export const suites=Object.freeze({
  config:['13.01.03','13.01.05','13.04.01','13.04.02'],
  role:['13.04.04'],
  migrations:['13.01.06','13.04.06'],
+ 'supabase-api':['14.02.06','14.02.07','14.02.08','14.03.05','14.04.01','14.04.02','14.04.03'],
  supabase:['13.04.03','14.01.05','14.03.01','14.03.02','14.03.03','14.03.07','14.03.08']
 });
 export const suiteFor=id=>Object.keys(suites).find(s=>suites[s].includes(id));
-const folders={'13.01':'p4-prisma-setup','13.02':'p4-prisma-data','13.03':'p4-prisma-advanced','13.04':'p4-prisma-supabase-integration','14.01':'p4-supabase-architecture','14.03':'p4-supabase-rls'};
+const folders={'13.01':'p4-prisma-setup','13.02':'p4-prisma-data','13.03':'p4-prisma-advanced','13.04':'p4-prisma-supabase-integration','14.01':'p4-supabase-architecture','14.03':'p4-supabase-rls','14.02':'p4-supabase-auth','14.04':'p4-supabase-storage-realtime'};
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const read=p=>readFileSync(join(root,p),'utf8').replaceAll('\r\n','\n');
 export function sourceBinding(id){
@@ -35,7 +36,7 @@ export function sourceBinding(id){
 }
 export function verifySuiteLog(suite,log,bind=sourceBinding){
  assert.ok(Object.hasOwn(suites,suite));
- const prefix=suite==='data'?'TOPIC':['setup','boundaries','config','role','migrations'].includes(suite)?'SETUP_TOPIC':suite==='supabase'?'RLS_TOPIC':'ADVANCED_TOPIC';
+ const prefix=suite==='data'?'TOPIC':['setup','boundaries','config','role','migrations'].includes(suite)?'SETUP_TOPIC':suite==='supabase-api'?'API_TOPIC':suite==='supabase'?'RLS_TOPIC':'ADVANCED_TOPIC';
  const rows=[];
  for(const line of log.split(/\r?\n/)){
   const clean=line.replace(/^# /,'');
@@ -67,10 +68,10 @@ function main(){
  assert.equal(process.env.RUNNER_OS,'Linux');assert.equal(process.version,'v24.11.1');
  const head=clean();let dir;
  try{
-  const script=suite==='supabase'?'scripts/qualify-supabase-local.sh':'scripts/qualify-prisma-topic-data.sh';
+  const script=suite.startsWith('supabase')?'scripts/qualify-supabase-local.sh':'scripts/qualify-prisma-topic-data.sh';
   const args=[script];
-  if(suite==='supabase'){dir=mkdtempSync(join(realpathSync(process.env.RUNNER_TEMP),'academy-review-'));args.push(dir);}
-  const result=spawnSync('bash',args,{cwd:root,env:{...process.env,ACADEMY_TOPIC_SUITE:suite},encoding:'utf8',timeout:2400000,maxBuffer:16*1024*1024});
+  if(suite.startsWith('supabase')){dir=mkdtempSync(join(realpathSync(process.env.RUNNER_TEMP),'academy-review-'));args.push(dir);}
+  const result=spawnSync('bash',args,{cwd:root,env:{...process.env,ACADEMY_TOPIC_SUITE:suite,ACADEMY_SUPABASE_SUITE:suite==='supabase-api'?'api':'baseline'},encoding:'utf8',timeout:2400000,maxBuffer:16*1024*1024});
   assert.ok(!result.error&&!result.signal&&result.status===0,'Disposable suite failed; inspect independent workflow');
   const evidence=verifySuiteLog(suite,result.stdout);
   assert.equal(clean(),head);

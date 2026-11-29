@@ -5,7 +5,8 @@ import {stripTypeScriptTypes} from 'node:module';
 const root=new URL('../../../../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8').replaceAll('\r\n','\n');
 export function pair(id,slug,lang){
- const base='drafts/p4/labs/'+slug+'/',article=read('drafts/p4/lessons/'+id+'.mdx'),red=read(base+'starter.'+lang),green=read(base+'solution.'+lang),acceptance=read(base+'acceptance.md');
+ const ext=lang==='bash'?'sh':lang;
+ const base='drafts/p4/labs/'+slug+'/',article=read('drafts/p4/lessons/'+id+'.mdx'),red=read(base+'starter.'+ext),green=read(base+'solution.'+ext),acceptance=read(base+'acceptance.md');
  const fence=String.fromCharCode(96).repeat(3);
  assert.deepEqual([...article.matchAll(new RegExp(fence+lang+'\\n([\\s\\S]*?)\\n'+fence,'g'))].map(m=>m[1].trim()),[red.trim(),green.trim()]);
  assert.ok(acceptance.startsWith('# '+id+' '));
