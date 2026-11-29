@@ -66,7 +66,7 @@ jobs:
           set -euo pipefail
           bash scripts/install-pg17-runner-client.sh
           echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
-      - name: Rehearse through 410 lesson SQL fixture
+      - name: Check current persistence overlays in detached checkout
         shell: bash
         run: |
           set -euo pipefail

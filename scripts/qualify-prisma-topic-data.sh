@@ -37,6 +37,11 @@ SQL
 export ACADEMY_PRISMA_ISOLATED=YES
 export ACADEMY_PRISMA_URL="postgres://academy_prisma_owner:${owner_password}@127.0.0.1:${port}/academy_test_prisma"
 unset owner_password
+if [[ "${ACADEMY_TOPIC_SUITE:-data}" == history ]]; then
+ (cd "$prefix"; node qualify.mjs; node --test topic-data/history.test.mjs)
+ test -z "$(git status --porcelain=v1 --untracked-files=all)"
+ exit 0
+fi
 (cd "$prefix"; node node_modules/prisma/build/index.js db push --config topic-data/prisma.config.ts; node node_modules/prisma/build/index.js generate --config topic-data/prisma.config.ts)
 if [[ "${ACADEMY_TOPIC_SUITE:-data}" == advanced ]]; then
  ACADEMY_ADVANCED_STAGE=owner node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/advanced.test.mjs"

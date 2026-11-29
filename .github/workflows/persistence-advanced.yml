@@ -35,3 +35,26 @@ jobs:
           path: ${{ runner.temp }}/prisma-advanced.log
           retention-days: 7
           if-no-files-found: warn
+  migration-history:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Replay migration and reject actual drift and checksum changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACADEMY_TOPIC_SUITE=history bash scripts/qualify-prisma-topic-data.sh 2>&1 | tee "$RUNNER_TEMP/prisma-history.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prisma-history-${{ github.sha }}
+          path: ${{ runner.temp }}/prisma-history.log
+          retention-days: 7
+          if-no-files-found: warn

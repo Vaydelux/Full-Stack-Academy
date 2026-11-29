@@ -40,18 +40,18 @@ Record the real failure on a disposable environment rather than asserting that c
 <LessonStep number={2} title="Apply the narrow corrected boundary" file="drafts/p4/labs/safe-prisma-query-telemetry/solution.ts" expected="The data and deployment invariant is explicitly enforced or observable.">
 
 ```ts
-// Keep production observability bounded and secret-free.
-const prisma = new PrismaClient({
-  adapter,
-  log: [{ level: "warn", emit: "event" },
-        { level: "error", emit: "event" }],
-});
-prisma.$on("error", () => {
-  metrics.increment("database.error.count");
-});
-prisma.$on("warn", () => {
-  metrics.increment("database.warning.count");
-});
+// Emit bounded metrics and a request-scoped safe diagnostic, never raw error details.
+const prisma = new PrismaClient({ adapter });
+async function runObserved<T>(correlationId: string, operation: () => Promise<T>): Promise<T> {
+  if (!/^[a-f0-9]{32}$/.test(correlationId)) throw new Error("Invalid correlation ID");
+  try {
+    return await operation();
+  } catch {
+    metrics.increment("database.error.count");
+    trace.record({ operation: "database", outcome: "error", correlationId });
+    throw new Error("Database operation failed");
+  }
+}
 ```
 
 **Why it is safer:** Emit sanitized event counts and trace IDs; keep sensitive query payloads out of production logs. Use a controlled local-only mode for detailed SQL debugging.
@@ -84,11 +84,11 @@ In a multi-tenant API, input validation, role-aware database credentials, optimi
 
 ## Applied persistence walkthrough
 
-Logging and tracing should diagnose behavior without exposing credentials, query parameters or user records. The fixture emits warning/error counters rather than raw messages. A counter does not identify latency, call counts or correlation by itself. Add bounded operation-level timing and trace metadata where appropriate, avoiding high-cardinality identity labels.
+Logging and tracing should diagnose behavior without exposing credentials, query parameters or user records. The wrapper emits a fixed error counter and a diagnostic using a server-generated random request correlation ID. Never use user IDs, tokens or raw error details as correlation IDs. A counter does not identify latency by itself. Add bounded operation-level timing and trace metadata where appropriate, avoiding high-cardinality identity labels.
 
 ### Diagnose the concrete failure
 
-Trigger a synthetic failed database operation and confirm the intended metric increases without logging raw SQL parameters or connection strings. Check warning and error handling separately. Measure a representative request path to distinguish database execution from connection acquisition and application processing.
+Trigger a synthetic failed database operation and confirm the intended metric increases without logging raw SQL parameters or connection strings. Check successful and failed operations separately, including concurrent requests. Measure a representative request path to distinguish database execution from connection acquisition and application processing.
 
 ### Independent exercise and evidence
 

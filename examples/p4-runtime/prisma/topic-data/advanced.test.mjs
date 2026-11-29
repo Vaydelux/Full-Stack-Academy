@@ -1,13 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {stripTypeScriptTypes} from 'node:module';
 import {performance} from 'node:perf_hooks';
 import {Client} from 'pg';
 import {pgConfig,preflightPg} from '../../guard.mjs';
 const root=new URL('../../../../',import.meta.url);
-const topics={'13.03.01':['parameterized-raw-sql','ts'],'13.03.02':['bounded-adapter-pool','ts'],'13.03.04':['expand-backfill-contract-prisma','sql'],'13.03.07':['typed-tenant-repository-contract','ts']};
+const topics={'13.03.01':['parameterized-raw-sql','ts'],'13.03.02':['bounded-adapter-pool','ts'],'13.03.04':['expand-backfill-contract-prisma','sql'],'13.03.05':['prisma-multi-schema-boundaries','prisma'],'13.03.06':['safe-prisma-query-telemetry','ts'],'13.03.07':['typed-tenant-repository-contract','ts']};
 function pair(id){
  const [slug,lang]=topics[id];
  const read=p=>readFileSync(new URL(p,root),'utf8').replaceAll('\r\n','\n');
@@ -41,6 +45,26 @@ try{
 }catch(e){await pg.end();throw e;}
 test.after(async()=>pg.end());
 if(mode==='owner'){
+ test('13.03.05 exact multi-schema CLI migration and grants',{timeout:120000},async()=>{
+  const p=pair('13.03.05'),dir=mkdtempSync(join(tmpdir(),'academy-multi-schema-'));
+  const cli=fileURLToPath(new URL('../node_modules/prisma/build/index.js',import.meta.url));
+  function diff(source){
+   const file=join(dir,'schema.prisma');writeFileSync(file,source);
+   const result=spawnSync(process.execPath,[cli,'migrate','diff','--from-empty','--to-schema',file,'--script'],{cwd:dir,encoding:'utf8',timeout:60000});
+   assert.equal(result.status,0,'Prisma schema diff failed');return result.stdout;
+  }
+  try{
+   const red=diff(p.red),green=diff(p.green);
+   assert.ok(!red.includes('"audit"."AuditEvent"'));
+   assert.ok(green.includes('"audit"."AuditEvent"')&&green.includes('"app"."Task"'));
+   await pg.query(green);
+   await pg.query('INSERT INTO audit."AuditEvent" (action) VALUES (\'synthetic\')');
+   await pg.query('INSERT INTO app."Task" (title) VALUES (\'synthetic\')');
+   await pg.query('REVOKE ALL ON SCHEMA audit FROM PUBLIC; GRANT USAGE ON SCHEMA app TO academy_prisma_learner; GRANT SELECT ON app."Task" TO academy_prisma_learner');
+   assert.equal((await pg.query('SELECT count(*)::int AS n FROM audit."AuditEvent"')).rows[0].n,1);
+   receipt('13.03.05',p,['exact red/green CLI schema diff','physical app and audit schemas','owner audit access','explicit app grants'],['generated multi-schema client and dedicated audit service role']);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+ });
  test('13.03.04 real expand/backfill/contract and old writer regression',{timeout:60000},async()=>{
   const p=pair('13.03.04');
   await pg.query('BEGIN');
@@ -113,6 +137,31 @@ if(mode==='owner'){
    console.log('POOL_MEASURE '+JSON.stringify({requests:20,clients:1,observedBackendPids:distinct,elapsedMs:performance.now()-start,replicaPoolBudget:50,serverMaxConnections:rows[0].max}));
    receipt('13.03.02',p,['red constructs twenty clients','green constructs one client','twenty real queries','configured max five','disconnect'],['pool wait-time instrumentation','replica reserve and external pooler qualification']);
   }finally{await Promise.all(created.map(c=>c.$disconnect()));}
+ });
+ test('13.03.05 learner cannot read audit schema',{timeout:60000},async()=>{
+  assert.equal((await pg.query('SELECT title FROM app."Task"')).rows[0].title,'synthetic');
+  await assert.rejects(pg.query('SELECT action FROM audit."AuditEvent"'),e=>e.code==='42501');
+  receipt('13.03.05',pair('13.03.05'),['learner app read allowed','audit read denied'],['dedicated audit service role and generated client']);
+ });
+ test('13.03.06 exact safe diagnostic with concurrent failed queries',{timeout:60000},async()=>{
+  const p=pair('13.03.06'),fake='FAKE_SECRET_PRIVATE_DOCUMENT_987654',events=[],counts=[],logs=[];
+  const adapter=new PrismaPg({connectionString:url});
+  const red=await compile(p.red,['PrismaClient','adapter','process','console'],'return prisma;')(PrismaClient,adapter,{env:{DATABASE_URL:fake}},{log:(...args)=>logs.push(args)});
+  try{assert.ok(JSON.stringify(logs).includes(fake));}finally{await red.$disconnect();}
+  const result=await compile(p.green,['PrismaClient','adapter','metrics','trace'],'return {prisma,runObserved};')(PrismaClient,new PrismaPg({connectionString:url}),{increment:x=>counts.push(x)},{record:x=>events.push(x)});
+  try{
+   const ids=['a'.repeat(32),'b'.repeat(32)];
+   const outcomes=await Promise.allSettled(ids.map(id=>result.runObserved(id,()=>result.prisma.$queryRaw`SELECT CAST(${fake} AS integer)`)));
+   assert.ok(outcomes.every(x=>x.status==='rejected'&&x.reason.message==='Database operation failed'&&!x.reason.cause));
+   assert.deepEqual(counts,['database.error.count','database.error.count']);
+   assert.deepEqual(events.map(e=>e.correlationId).sort(),ids);
+   assert.ok(events.every(e=>e.operation==='database'&&e.outcome==='error'));
+   assert.ok(!JSON.stringify([events,counts,outcomes.map(x=>({message:x.reason.message,stack:x.reason.stack}))]).includes(fake));
+   assert.equal(await result.runObserved(ids[0],async()=>42),42);
+   await assert.rejects(result.runObserved(fake,async()=>42),/Invalid correlation ID/);
+   assert.equal(counts.length,2);
+   receipt('13.03.06',p,['synthetic red credential leak','two real failed queries','safe bounded counters','request correlation IDs','sanitized exception','successful operation','invalid correlation rejected'],['real monitoring exporter and retention review']);
+  }finally{await result.prisma.$disconnect();}
  });
  test('13.03.07 exact typed repository runtime tenant boundary',{timeout:60000},async()=>{
   await seed();const p=pair('13.03.07');

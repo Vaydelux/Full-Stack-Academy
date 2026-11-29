@@ -4,7 +4,8 @@ set -euo pipefail
 mode=runtime
 if [[ $# -eq 1 && "$1" == --automated-batch ]]; then mode=automated
 elif [[ $# -eq 1 && "$1" == --rehearse-sql ]]; then mode=rehearse
-elif [[ $# -ne 0 ]]; then echo 'Usage: qualify-p3-isolated.sh [--rehearse-sql|--automated-batch]' >&2; exit 2; fi
+elif [[ $# -eq 1 && "$1" == --integrated-p1 ]]; then mode=integrated
+elif [[ $# -ne 0 ]]; then echo 'Usage: qualify-p3-isolated.sh [--rehearse-sql|--automated-batch|--integrated-p1]' >&2; exit 2; fi
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 [[ "$(uname -s)" = Linux && -z "${DOCKER_HOST:-}" && -z "${DOCKER_CONTEXT:-}" ]]
 [[ "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" = unix://* ]]
@@ -67,13 +68,20 @@ export ACADEMY_PG_BACKUP_URL="postgres://academy_restore:${restore_password}@127
 export PG_RESTORE_TEST_URL="postgres://academy_restore:${restore_password}@127.0.0.1:${port}/academy_test_restore"
 export ACADEMY_NEST_PG_TEST_URL="postgres://academy_nest:${nest_password}@127.0.0.1:${port}/academy_test_nest"
 unset sql_password distributed_password restore_password nest_password
-if [[ "$mode" != runtime ]]; then
+if [[ "$mode" == integrated ]]; then
+  for prefix in examples/nestjs-vertical examples/p5-distributed-runtime; do npm ci --prefix "$prefix"; done
+  npm run qualify:academy:local -- --run-p1
+  for module in 11.01 11.02 11.03 11.04; do node scripts/verify-academy-browser.mjs --nest-module "$module"; done
+  for module in 12.01 12.02 12.03; do node scripts/verify-academy-browser.mjs --postgres-module "$module"; done
+elif [[ "$mode" != runtime ]]; then
   review=$(mktemp -d "${TMPDIR:-/tmp}/academy-p3-review.XXXXXXXX")
   git worktree add --detach "$review" "$head"
   if [[ "$mode" == automated ]]; then
     (cd "$review"; node --test tests/p3-source-rehearsal.test.mjs tests/automated-batch-release.test.mjs; node scripts/rebuild-automated-batch.mjs)
-  else
+  elif [[ "$(node -p "require('./docs/checkpoint.json').snapshot.publishedLessons")" == 338 ]]; then
     (cd "$review"; node --test tests/p3-source-rehearsal.test.mjs; node scripts/rehearse-p1-p2-publication.mjs --through-p3-sql)
+  else
+    (cd "$review"; node --test tests/p3-source-rehearsal.test.mjs; node scripts/publish-academy.mjs --check-projections; node scripts/publish-academy.mjs --next)
   fi
   git worktree remove --force "$review"
   review=''

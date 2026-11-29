@@ -53,17 +53,15 @@ jobs:
           browser=$(node -e 'const {createRequire}=require("node:module");const r=createRequire(process.env.ACADEMY_BROWSER_ROOT+"/package.json");process.stdout.write(r("playwright").chromium.executablePath())')
           test -x "$browser"
           printf 'ACADEMY_CHROME_BIN=%s\n' "$browser" >> "$GITHUB_ENV"
-      - name: Run P1 qualification only
-        shell: bash
+      - name: Install PostgreSQL 17 client
         run: |
-          set -o pipefail
-          npm run qualify:academy:local -- --run-p1 2>&1 | tee "$RUNNER_TEMP/p1-qualification.log"
-      - name: Rehearse P1 and all four NestJS modules in detached disposable worktree
+          bash scripts/install-pg17-runner-client.sh
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - name: Qualify integrated React NestJS and PostgreSQL candidate
         shell: bash
         run: |
           set -euo pipefail
-          bash -n scripts/qualify-nestjs-isolated.sh
-          bash scripts/qualify-nestjs-isolated.sh --rehearse 2>&1 | tee "$RUNNER_TEMP/p1-p2-review-rehearsal.log"
+          bash scripts/qualify-p3-isolated.sh --integrated-p1 2>&1 | tee "$RUNNER_TEMP/p1-qualification.log"
       - name: Retain automated qualification evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -71,7 +69,6 @@ jobs:
           name: p1-qualification-${{ github.sha }}
           path: |
             ${{ runner.temp }}/p1-qualification.log
-            ${{ runner.temp }}/p1-p2-review-rehearsal.log
             ${{ runner.temp }}/academy-qualification-*/receipt.json
           if-no-files-found: warn
           retention-days: 7

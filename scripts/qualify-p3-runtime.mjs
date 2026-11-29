@@ -7,7 +7,7 @@ import {assertP1Checkout} from './p1-publication-review.mjs';
 import {buildPersistencePlan} from './persistence-release-plan.mjs';
 import {runSqlPair} from './persistence-sql-runner.mjs';
 import {parseConcurrencyOutput} from './pg-transaction-evidence.mjs';
-import {sqlReceipt,reviewFingerprint} from './pg-promotion-guard.mjs';
+import {sqlReceipt,reviewFingerprint,inspectPublishedSql} from './pg-promotion-guard.mjs';
 import {projectSqlModule} from './f9-publication.mjs';
 import {existsSync} from 'node:fs';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -23,12 +23,15 @@ const catalog=JSON.parse(read('data/curriculum.json')),modules=buildPersistenceP
 const semantic=[];
 for(const id of ['12.01','12.02','12.03']){
  verify();
- const m=modules.find(m=>m.id===id),p=projectSqlModule(m,catalog,read,exists);
+ const m=modules.find(m=>m.id===id);
+ const states=m.topics.map(t=>inspectPublishedSql(t,{exists,read}));
+ assert.ok(states.every(x=>x===states[0]),'Partial module integration '+id);
+ const fingerprint=states[0]==='published'?m.fingerprint:projectSqlModule(m,catalog,read,exists).fingerprint;
  const fixture=read(Object.keys(m.shared).find(p=>p.endsWith('/fixture.sql')));
  const results=m.topics.map(t=>{const dir='drafts/postgresql/labs/'+t.slug+'/';return runSqlPair({id:t.id,fixture,starter:read(dir+'starter.sql'),solution:read(dir+'solution.sql'),acceptance:read(dir+'acceptance.sql')});});
  const concurrency=id==='12.03'?m.topics.map(t=>parseConcurrencyOutput(JSON.stringify(cli('examples/p5-distributed-runtime/p3-acceptance-run.mjs',[t.id])),t.id)):undefined;
- semantic.push(sqlReceipt(id,reviewFingerprint(index,id,p.fingerprint),results,concurrency));verify();
- console.log(JSON.stringify({moduleId:id,semantic:results.length,concurrency:concurrency?.length??0,publicationApproved:false}));
+ semantic.push(sqlReceipt(id,reviewFingerprint(index,id,fingerprint),results,concurrency));verify();
+ console.log(JSON.stringify({moduleId:id,scope:states[0],semantic:results.length,concurrency:concurrency?.length??0,publicationApproved:false}));
 }
 const mixed=[];
 for(const [id,count] of [['12.04',8],['12.05',5]]){
