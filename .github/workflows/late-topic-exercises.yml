@@ -13,6 +13,13 @@ on:
       - 'examples/p6-runtime/resilience.mjs'
       - 'examples/p6-runtime/service.mjs'
       - 'examples/p6-runtime/topic-local-fixture.mjs'
+      - 'examples/p7-runtime/topic-security-fixture.mjs'
+      - 'examples/p7-runtime/workspace.mjs'
+      - 'examples/p7-runtime/http.mjs'
+      - 'examples/p6-quality/labs.mjs'
+      - 'examples/p6-operations/labs.mjs'
+      - 'examples/p6-runtime/Dockerfile'
+      - 'examples/p6-runtime/serve.mjs'
       - 'scripts/verify-late-topic-log.mjs'
       - 'drafts/realtime/**'
       - 'drafts/p6-operations/**'
@@ -27,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ['15.01', '15.03', '15.04', '16.01', '16.02', '16.03', '16.04', '17.01', '18.01', '18.02', '18.04', '19.01', '19.03', '20.03', '21.01', '21.02', '22.02', '23.03', '24.02', '26.01', '26.02']
+        module: ['15.01', '15.02', '15.03', '15.04', '16.01', '16.02', '16.03', '16.04', '17.01', '18.01', '18.02', '18.04', '19.01', '19.03', '20.01', '20.02', '20.03', '20.04', '21.01', '21.02', '22.01', '22.02', '22.03', '23.01', '23.02', '23.03', '23.04', '24.02', '26.01', '26.02', '26.04']
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -74,6 +81,25 @@ jobs:
             20.03) file=examples/p6-runtime/topic-deployment.test.mjs ;;
             21.02) file=examples/p6-runtime/topic-resilience.test.mjs ;;
             22.02) file=examples/p6-runtime/topic-performance.test.mjs ;;
+            15.02) file=examples/p7-runtime/topic-authorization.test.mjs ;;
+            20.01)
+              docker pull node:24-bookworm-slim
+              digest=$(docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}' | cut -d@ -f2)
+              [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+              export ACADEMY_NODE_IMAGE="node:24-bookworm-slim@$digest" ACADEMY_DOCKER_ISOLATED=YES
+              file=examples/p6-runtime/topic-container.test.mjs ;;
+            20.02) file=examples/p6-runtime/topic-ci.test.mjs ;;
+            20.04) file=examples/p6-runtime/topic-linux.test.mjs ;;
+            22.01)
+              export ACADEMY_BROWSER_ROOT="$RUNNER_TEMP/topic-browser"
+              npm install --prefix "$ACADEMY_BROWSER_ROOT" --no-audit --no-fund --save-exact playwright@1.56.1
+              "$ACADEMY_BROWSER_ROOT/node_modules/.bin/playwright" install --with-deps chromium
+              file=examples/p6-runtime/topic-web-performance.test.mjs ;;
+            22.03) file=examples/p6-runtime/topic-scaling.test.mjs ;;
+            23.01) file=examples/p6-runtime/topic-architecture.test.mjs ;;
+            23.02) file=examples/p6-runtime/topic-modularity.test.mjs ;;
+            23.04) file=examples/p6-runtime/topic-distributed.test.mjs ;;
+            26.04) file=examples/p7-runtime/topic-admin.test.mjs ;;
             26.02) file=examples/p7-runtime/topic-billing.test.mjs ;;
             17.01) file=examples/p6-runtime/topic-stream.test.mjs ;;
             21.01) file=examples/p6-runtime/topic-observability.test.mjs ;;

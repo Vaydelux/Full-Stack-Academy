@@ -2,7 +2,7 @@
 export function readingPractice(id,group){
  if(typeof id!=='string'||!/^\d{2}\.\d{2}\.\d{2}$/.test(id))return null;
  const [track,module,topic]=id.split('.').map(Number);
- if(topic<1||topic>8||module<1||module>5)return null;
+ if(topic<1||topic>8||module<1||module>5||id==='15.02.04')return null;
  if(track===12&&[4,5].includes(module)&&group==='postgresql'){
   if(module===5&&topic===2)return {scope:'isolated-hosted-operator-drill',command:'bash scripts/qualify-pg-replication.sh',note:'Physical replication drill requires an isolated Linux GitHub-hosted runner. Do not run against an existing database.'};
   return {scope:'operator-review',command:'npm run publish:academy -- --project '+id.slice(0,5),note:'Creates a review-only module projection. Follow the retained acceptance contract using disposable infrastructure; this is not a passing lab.'};
@@ -10,6 +10,16 @@ export function readingPractice(id,group){
  if([13,14].includes(track)&&module<=4&&group==='p4')return {scope:'source-bound-local-exercise',command:'node scripts/persistence-review-exercise.mjs --plan '+id,runCommand:'node scripts/persistence-review-exercise.mjs --run '+id,note:'Plan is read-only. Runtime execution is restricted to the isolated Linux GitHub-hosted runner and runs the entire mapped suite, not a certified learner lab.'};
  const moduleId=id.slice(0,5);
  const exact={
+  "15.02":["security","examples/p7-runtime/topic-authorization.test.mjs"],
+  "20.01":["p6-quality","examples/p6-runtime/topic-container.test.mjs"],
+  "20.02":["p6-quality","examples/p6-runtime/topic-ci.test.mjs"],
+  "20.04":["p6-quality","examples/p6-runtime/topic-linux.test.mjs"],
+  "22.01":["p6-operations","examples/p6-runtime/topic-web-performance.test.mjs"],
+  "22.03":["p6-operations","examples/p6-runtime/topic-scaling.test.mjs"],
+  "23.01":["p6-operations","examples/p6-runtime/topic-architecture.test.mjs"],
+  "23.02":["p6-operations","examples/p6-runtime/topic-modularity.test.mjs"],
+  "23.04":["p6-operations","examples/p6-runtime/topic-distributed.test.mjs"],
+  "26.04":["p7-enterprise","examples/p7-runtime/topic-admin.test.mjs"],
   "18.01":["integrations","examples/p6-runtime/topic-assets.test.mjs"],
   "18.02":["integrations","examples/p6-runtime/topic-email.test.mjs"],
   "18.04":["integrations","examples/p6-runtime/topic-webhooks.test.mjs"],
@@ -34,7 +44,7 @@ export function readingPractice(id,group){
  }[moduleId];
  if(exact&&group===exact[0]){
   const command='node --test --test-name-pattern='+id.replaceAll('.','[.]')+' '+exact[1];
-  if(['16.01','16.02','16.03','16.04','19.03'].includes(moduleId))return {scope:'isolated-service-topic-exercise',command:'node scripts/late-topic-exercises.mjs --plan '+id,runCommand:command,note:'Topic-specific service test; only a dedicated disposable runner with the required pinned workspace and disposable services configured is supported. Partial evidence, not certification.'};
+  if(['16.01','16.02','16.03','16.04','19.03','20.01','22.01'].includes(moduleId))return {scope:'isolated-service-topic-exercise',command:'node scripts/late-topic-exercises.mjs --plan '+id,runCommand:command,note:'Topic-specific service test; only a dedicated disposable runner with the required pinned workspace and disposable services configured is supported. Partial evidence, not certification.'};
   return {scope:'topic-specific-exercise',command,note:'Topic-specific executable local test using synthetic data. Actual external runtime and independent review remain required; no course credit.'};
  }
  const entry={
