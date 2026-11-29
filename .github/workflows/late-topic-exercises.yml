@@ -1,0 +1,58 @@
+name: Parallel late-phase topic runtime exercises
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/late-topic-exercises.yml'
+      - 'scripts/late-topic-exercises.mjs'
+      - 'examples/**/topic-*.test.mjs'
+      - 'drafts/redis/**'
+      - 'drafts/p6-quality/**'
+      - 'drafts/p7-platforms/**'
+permissions:
+  contents: read
+jobs:
+  topics:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ['16.01', '19.01', '24.02']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MODULE: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Run exact topic exercises
+        run: |
+          set -euo pipefail
+          case "$MODULE" in
+            16.01)
+              npm ci --prefix examples/p5-distributed-runtime
+              name="academy-topic-redis-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+              trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+              docker run --rm -d --name "$name" -p 127.0.0.1::6379 redis:7.4 redis-server --maxmemory-policy noeviction
+              for i in {1..30}; do if docker exec "$name" redis-cli ping | grep -qx PONG; then break; fi; sleep 1; done
+              port=$(docker port "$name" 6379/tcp | sed -n 's/^127\.0\.0\.1://p')
+              [[ "$port" =~ ^[0-9]+$ ]]
+              export ACADEMY_REDIS_ISOLATED=YES ACADEMY_REDIS_URL="redis://127.0.0.1:$port/0"
+              file=examples/p5-distributed-runtime/topic-cache.test.mjs ;;
+            19.01) file=examples/p6-runtime/topic-testing.test.mjs ;;
+            24.02) file=examples/p7-runtime/topic-offline.test.mjs ;;
+            *) exit 1 ;;
+          esac
+          node --test "$file" 2>&1 | tee "$RUNNER_TEMP/late-topic-$MODULE.log"
+          node scripts/verify-late-topic-log.mjs "$MODULE" "$RUNNER_TEMP/late-topic-$MODULE.log"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: late-topic-${{ matrix.module }}-${{ github.sha }}
+          path: ${{ runner.temp }}/late-topic-*.log
+          if-no-files-found: error

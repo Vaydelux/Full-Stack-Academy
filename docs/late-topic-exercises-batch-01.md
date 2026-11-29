@@ -1,0 +1,5 @@
+# Late-phase topic batch 01
+
+PITR and practice panel passed. Detached candidate reached Next.js build but standalone Nest controller excerpt syntax was included in the root TypeScript project. In the disposable fixture only, mirror the existing standalone lab compiler boundary; keep source files, exact projection, and real runtime tests intact. No compiler exclusions changed in production.
+
+Add 24 independent partial topic exercises: eight actual Redis cache exercises (including observed distributed duplicate misses contrasted with process-local coalescing), eight test engineering examples with real SQLite/HTTP and child-process red/green where applicable, eight offline synchronization checks using actual Node SQLite and existing device/workspace adapters. Each emitted receipt binds the manuscript and exact test file hashes and retains explicit outstanding requirements. Three independent matrix jobs. Practice panel uses these specific test commands rather than family commands for these topics. Browser sweep now checks the practice panel. Pending execution; not complete lab acceptance or publication.

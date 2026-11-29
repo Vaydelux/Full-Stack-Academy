@@ -25,9 +25,16 @@ once("const localRubric = mdxMeta ? lessonRubric(lessonId) : undefined;","const 
 once("mdxMeta.reviewedAt === null ? 'Automated-qualified · Human review pending'","persistenceReviewIds.has(lessonId) ? 'Detached review only · Not published' : mdxMeta.reviewedAt === null ? 'Automated-qualified · Human review pending'");
 once('<LessonArticle lessonId={lessonId} />','{persistenceReviewIds.has(lessonId) ? <DraftLessonScope><LessonArticle lessonId={lessonId} /></DraftLessonScope> : <LessonArticle lessonId={lessonId} />}');
 const writes=new Map(projection.writes);writes.set(route,body);
+// The retained learner snippets are intentionally incomplete red/green excerpts,
+// not application modules. The original draft files already have separate compiler
+// boundaries. Mirror that boundary only in this detached review fixture.
+const config=JSON.parse(read('tsconfig.json'));
+assert.ok(Array.isArray(config.exclude)&&!config.exclude.includes('labs/persistence-*/**/*'));
+config.exclude.push('labs/persistence-*/**/*');
+writes.set('tsconfig.json',JSON.stringify(config,null,2)+'\n');
 writes.set('docs/checkpoint.json',JSON.stringify(markP1ReviewFixture(cp,'80 persistence topics'),null,2)+'\n');
 for(const [path,source] of writes){const target=join(root,path);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,source);}
-function verify(){assertP1Checkout(root,{reviewOnly:true,expectedHead:head,allowedChanges:new Set(writes.keys())});verifyProjectionOnDisk(projection.writes,read);assert.equal(read(route),writes.get(route));assert.equal(read('docs/checkpoint.json'),writes.get('docs/checkpoint.json'));}
+function verify(){assertP1Checkout(root,{reviewOnly:true,expectedHead:head,allowedChanges:new Set(writes.keys())});verifyProjectionOnDisk(projection.writes,read);assert.equal(read(route),writes.get(route));assert.equal(read('docs/checkpoint.json'),writes.get('docs/checkpoint.json'));assert.equal(read('tsconfig.json'),writes.get('tsconfig.json'));}
 verify();
 const out=join(realpathSync(process.env.RUNNER_TEMP),'persistence-fixture.json');
 writeFileSync(out,JSON.stringify({commit:head,topics:ids,sourceProjection:projection.projection,files:projection.writes.size,reviewOnly:true,publicationApproved:false},null,2)+'\n',{flag:'wx'});

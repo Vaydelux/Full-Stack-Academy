@@ -8,6 +8,17 @@ export function readingPractice(id,group){
   return {scope:'operator-review',command:'npm run publish:academy -- --project '+id.slice(0,5),note:'Creates a review-only module projection. Follow the retained acceptance contract using disposable infrastructure; this is not a passing lab.'};
  }
  if([13,14].includes(track)&&module<=4&&group==='p4')return {scope:'source-bound-local-exercise',command:'node scripts/persistence-review-exercise.mjs --plan '+id,runCommand:'node scripts/persistence-review-exercise.mjs --run '+id,note:'Plan is read-only. Runtime execution is restricted to the isolated Linux GitHub-hosted runner and runs the entire mapped suite, not a certified learner lab.'};
+ const moduleId=id.slice(0,5);
+ const exact={
+  '16.01':['redis','examples/p5-distributed-runtime/topic-cache.test.mjs'],
+  '19.01':['p6-quality','examples/p6-runtime/topic-testing.test.mjs'],
+  '24.02':['p7-platforms','examples/p7-runtime/topic-offline.test.mjs']
+ }[moduleId];
+ if(exact&&group===exact[0]){
+  const command='node --test --test-name-pattern='+id.replaceAll('.','[.]')+' '+exact[1];
+  if(moduleId==='16.01')return {scope:'isolated-redis-topic-exercise',command:'node scripts/late-topic-exercises.mjs --plan '+id,runCommand:command,note:'Topic-specific Redis test; only a dedicated disposable runner with the pinned Redis workspace installed is supported. Partial evidence, not certification.'};
+  return {scope:'topic-specific-exercise',command,note:'Topic-specific executable local test using synthetic data. Actual external runtime and independent review remain required; no course credit.'};
+ }
  const entry={
   15:['security','test:p5-curriculum-source',4],
   16:['redis','test:p5-cache-jobs',4],

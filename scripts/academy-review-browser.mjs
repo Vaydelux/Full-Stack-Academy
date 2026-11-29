@@ -42,6 +42,14 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.body.scrollWidth<=innerWidth),'Horizontal overflow '+topic.id+' '+viewport.width);
    if(review){await article.getByText(/NOT PUBLISHED/).first().waitFor();}
    else{
+    const practice=page.getByRole('region',{name:'Independent practice'});
+    await practice.waitFor();
+    await practice.getByText('Independent practice · Not certified',{exact:true}).waitFor();
+    if(first&&viewport.width===320){
+     await practice.getByText('Repository command and evidence checklist',{exact:true}).click();
+     assert.ok((await practice.locator('pre code').first().innerText()).length>10);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Expanded practice overflow '+topic.id);
+    }
     const outline=article.getByRole('navigation',{name:'Reading section outline',includeHidden:true});
     const targets=await outline.locator('a').evaluateAll(links=>links.map(l=>l.getAttribute('href')));
     assert.ok(targets.length&&new Set(targets).size===targets.length,'Invalid outline '+topic.id);
