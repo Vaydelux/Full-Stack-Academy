@@ -1,0 +1,5 @@
+# Batch 02 parallel snippet acceptance
+
+Previous P3 runtime/projection run 46278898751 passed. Prisma history job 141396343097 passed, data run 46278898731 passed. Advanced job 141396342888 failed at a generated SQL string formatting assertion; replace this with actual red/green catalog assertions (red rollback, green physical schemas) and retain role denials.
+
+Four independent jobs bind all 48 remaining Prisma setup/integration and Supabase source pairs to SHA-256 of exact manuscript, red, green and acceptance. 14 topic-specific snippet contracts cover endpoint selection, environment fail closed, client key configuration, signup, redirect control, claims/fresh user, signout, privileged scope, private bucket, signed path, metadata size limits, HMAC and pending upload/tenant repository. Test doubles intentionally do not claim actual Supabase, HTTP, DB, storage, or provider qualification. HMAC uses Node crypto; retry stub is not durable idempotency. Existing disposable service runs remain required. No production data, deployment or curriculum promotion. All 410 integrated lessons remain unchanged. Verify new jobs before treating as passing.

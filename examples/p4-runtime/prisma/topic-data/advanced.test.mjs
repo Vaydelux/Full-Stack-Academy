@@ -55,9 +55,15 @@ if(mode==='owner'){
   }
   try{
    const red=diff(p.red),green=diff(p.green);
-   assert.ok(!red.includes('"audit"."AuditEvent"'));
-   assert.ok(green.includes('"audit"."AuditEvent"')&&green.includes('"app"."Task"'));
+   // Check physical catalog rather than relying on CLI SQL formatting.
+   await pg.query('BEGIN');
+   try {
+    await pg.query(red);
+    assert.equal((await pg.query("SELECT to_regclass('public.\"AuditEvent\"') IS NOT NULL AS present")).rows[0].present,true);
+    assert.equal((await pg.query("SELECT to_regclass('audit.\"AuditEvent\"') IS NULL AS missing")).rows[0].missing,true);
+   } finally { await pg.query('ROLLBACK'); }
    await pg.query(green);
+   assert.deepEqual((await pg.query("SELECT schemaname,tablename FROM pg_tables WHERE schemaname IN ('app','audit') ORDER BY schemaname,tablename")).rows,[{schemaname:'app',tablename:'Task'},{schemaname:'audit',tablename:'AuditEvent'}]);
    await pg.query('INSERT INTO audit."AuditEvent" (action) VALUES (\'synthetic\')');
    await pg.query('INSERT INTO app."Task" (title) VALUES (\'synthetic\')');
    await pg.query('REVOKE ALL ON SCHEMA audit FROM PUBLIC; GRANT USAGE ON SCHEMA app TO academy_prisma_learner; GRANT SELECT ON app."Task" TO academy_prisma_learner');
