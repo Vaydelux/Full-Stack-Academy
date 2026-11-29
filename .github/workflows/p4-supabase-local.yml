@@ -8,6 +8,10 @@ on:
       - 'examples/p5-distributed-runtime/qualify-supabase-local.mjs'
       - 'examples/p5-distributed-runtime/qualify-exact-rls.mjs'
       - 'examples/p5-distributed-runtime/qualify-exact-api.mjs'
+      - 'examples/p5-distributed-runtime/qualify-exact-auth.mjs'
+      - 'examples/p5-distributed-runtime/qualify-exact-realtime.mjs'
+      - 'examples/p5-distributed-runtime/qualify-exact-server.mjs'
+      - 'examples/p5-distributed-runtime/exact-api-helpers.mjs'
       - 'examples/p4-runtime/prisma/topic-data/setup-pair.mjs'
       - 'scripts/persistence-review-exercise.mjs'
       - 'examples/p4-runtime/supabase/**'
@@ -20,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [baseline, api]
+        suite: [baseline, api, auth, realtime, server]
     env:
       ACADEMY_SUPABASE_SUITE: ${{ matrix.suite }}
     runs-on: ubuntu-24.04
@@ -44,10 +48,10 @@ jobs:
           bash -n scripts/qualify-supabase-local.sh
           mkdir "$RUNNER_TEMP/supabase-evidence"
           bash scripts/qualify-supabase-local.sh "$RUNNER_TEMP/supabase-evidence" 2>&1 | tee "$RUNNER_TEMP/supabase-qualification.log"
-          if [[ "$ACADEMY_SUPABASE_SUITE" == api ]]; then
-            node scripts/persistence-review-exercise.mjs --verify-log supabase-api "$RUNNER_TEMP/supabase-qualification.log"
-          else
+          if [[ "$ACADEMY_SUPABASE_SUITE" == baseline ]]; then
             node scripts/persistence-review-exercise.mjs --verify-log supabase "$RUNNER_TEMP/supabase-qualification.log"
+          else
+            node scripts/persistence-review-exercise.mjs --verify-log "supabase-$ACADEMY_SUPABASE_SUITE" "$RUNNER_TEMP/supabase-qualification.log"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
