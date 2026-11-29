@@ -10,6 +10,12 @@ export function readingPractice(id,group){
  if([13,14].includes(track)&&module<=4&&group==='p4')return {scope:'source-bound-local-exercise',command:'node scripts/persistence-review-exercise.mjs --plan '+id,runCommand:'node scripts/persistence-review-exercise.mjs --run '+id,note:'Plan is read-only. Runtime execution is restricted to the isolated Linux GitHub-hosted runner and runs the entire mapped suite, not a certified learner lab.'};
  const moduleId=id.slice(0,5);
  const exact={
+  "18.01":["integrations","examples/p6-runtime/topic-assets.test.mjs"],
+  "18.02":["integrations","examples/p6-runtime/topic-email.test.mjs"],
+  "18.04":["integrations","examples/p6-runtime/topic-webhooks.test.mjs"],
+  "20.03":["p6-quality","examples/p6-runtime/topic-deployment.test.mjs"],
+  "21.02":["p6-operations","examples/p6-runtime/topic-resilience.test.mjs"],
+  "22.02":["p6-operations","examples/p6-runtime/topic-performance.test.mjs"],
   "15.01":["security","examples/p7-runtime/topic-security-foundations.test.mjs"],
   "15.03":["security","examples/p7-runtime/topic-api-security.test.mjs"],
   "15.04":["security","examples/p7-runtime/topic-security-operations.test.mjs"],
