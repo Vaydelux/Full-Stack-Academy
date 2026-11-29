@@ -11,6 +11,10 @@ export function readingPractice(id,group){
  const moduleId=id.slice(0,5);
  const exact={
   '16.01':['redis','examples/p5-distributed-runtime/topic-cache.test.mjs'],
+  '16.02':['redis','examples/p5-distributed-runtime/topic-redis-ops.test.mjs'],
+  '16.04':['redis','examples/p5-distributed-runtime/topic-outbox.test.mjs'],
+  '19.03':['p6-quality','examples/nestjs-vertical/tests/topic-api.test.mjs'],
+  '26.02':['p7-enterprise','examples/p7-runtime/topic-billing.test.mjs'],
   '16.03':['redis','examples/p5-distributed-runtime/topic-queue.test.mjs'],
   '17.01':['realtime','examples/p6-runtime/topic-stream.test.mjs'],
   '21.01':['p6-operations','examples/p6-runtime/topic-observability.test.mjs'],
@@ -19,7 +23,7 @@ export function readingPractice(id,group){
  }[moduleId];
  if(exact&&group===exact[0]){
   const command='node --test --test-name-pattern='+id.replaceAll('.','[.]')+' '+exact[1];
-  if(['16.01','16.03'].includes(moduleId))return {scope:'isolated-redis-topic-exercise',command:'node scripts/late-topic-exercises.mjs --plan '+id,runCommand:command,note:'Topic-specific Redis or BullMQ test; only a dedicated disposable runner with the pinned Redis workspace installed is supported. Partial evidence, not certification.'};
+  if(['16.01','16.02','16.03','16.04','19.03'].includes(moduleId))return {scope:'isolated-service-topic-exercise',command:'node scripts/late-topic-exercises.mjs --plan '+id,runCommand:command,note:'Topic-specific service test; only a dedicated disposable runner with the required pinned workspace and disposable services configured is supported. Partial evidence, not certification.'};
   return {scope:'topic-specific-exercise',command,note:'Topic-specific executable local test using synthetic data. Actual external runtime and independent review remain required; no course credit.'};
  }
  const entry={

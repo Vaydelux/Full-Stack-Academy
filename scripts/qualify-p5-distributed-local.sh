@@ -6,6 +6,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 [[ "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" == unix://* ]]
 test -z "$(git status --porcelain=v1 --untracked-files=all)"
 head=$(git rev-parse HEAD)
+mode=${1:-baseline}
+[[ $# -le 1 && ( "$mode" == baseline || "$mode" == 16.04 || "$mode" == 19.03 ) ]]
 prefix=examples/p5-distributed-runtime
 npm audit --prefix "$prefix" --audit-level=high
 npm ci --prefix "$prefix" --ignore-scripts --no-audit --no-fund
@@ -48,9 +50,13 @@ export ACADEMY_DISTRIBUTED_PG_ISOLATED=YES ACADEMY_REDIS_ISOLATED=YES
 export ACADEMY_DISTRIBUTED_PG_URL="postgres://academy_dist:${pg_password}@127.0.0.1:${pg_port}/academy_test_distributed"
 export ACADEMY_REDIS_URL="redis://127.0.0.1:${redis_port}/0"
 unset pg_password
-for mode in postgres redis queue; do
- timeout --signal=TERM --kill-after=10s 180s node "$prefix/run.mjs" "$mode"
-done
+case "$mode" in
+  16.04) timeout --signal=TERM --kill-after=10s 240s node --test --test-reporter=tap "$prefix/topic-outbox.test.mjs" ;;
+  19.03) timeout --signal=TERM --kill-after=10s 240s node --test --test-reporter=tap examples/nestjs-vertical/tests/topic-api.test.mjs ;;
+  baseline) for suite in postgres redis queue; do timeout --signal=TERM --kill-after=10s 180s node "$prefix/run.mjs" "$suite"; done ;;
+esac
 test "$(git rev-parse HEAD)" = "$head"
 test -z "$(git status --porcelain=v1 --untracked-files=all)"
-node -e 'console.log(JSON.stringify({commit:process.argv[1],suites:["postgres","redis","queue"],runtimeQualified:true,topicQualification:false,publicationApproved:false}))' "$head"
+if [[ "$mode" == baseline ]]; then
+ node -e 'console.log(JSON.stringify({commit:process.argv[1],suites:["postgres","redis","queue"],runtimeQualified:true,topicQualification:false,publicationApproved:false}))' "$head"
+fi

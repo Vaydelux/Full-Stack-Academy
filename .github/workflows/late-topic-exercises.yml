@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/late-topic-exercises.yml'
       - 'scripts/late-topic-exercises.mjs'
+      - 'scripts/qualify-p5-distributed-local.sh'
+      - 'drafts/p7-enterprise/**'
       - 'scripts/verify-late-topic-log.mjs'
       - 'drafts/realtime/**'
       - 'drafts/p6-operations/**'
@@ -19,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ['16.01', '16.03', '17.01', '19.01', '21.01', '24.02']
+        module: ['16.01', '16.02', '16.03', '16.04', '17.01', '19.01', '19.03', '21.01', '24.02', '26.02']
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -36,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$MODULE" in
-            16.01|16.03)
+            16.01|16.02|16.03)
               npm ci --prefix examples/p5-distributed-runtime
               name="academy-topic-redis-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
               trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
@@ -45,7 +47,17 @@ jobs:
               port=$(docker port "$name" 6379/tcp | sed -n 's/^127\.0\.0\.1://p')
               [[ "$port" =~ ^[0-9]+$ ]]
               export ACADEMY_REDIS_ISOLATED=YES ACADEMY_REDIS_URL="redis://127.0.0.1:$port/0"
-              if [[ "$MODULE" == 16.01 ]]; then file=examples/p5-distributed-runtime/topic-cache.test.mjs; else file=examples/p5-distributed-runtime/topic-queue.test.mjs; fi ;;
+              case "$MODULE" in
+                16.01) file=examples/p5-distributed-runtime/topic-cache.test.mjs ;;
+                16.02) file=examples/p5-distributed-runtime/topic-redis-ops.test.mjs ;;
+                16.03) file=examples/p5-distributed-runtime/topic-queue.test.mjs ;;
+              esac ;;
+            16.04|19.03)
+              if [[ "$MODULE" == 19.03 ]]; then npm ci --prefix examples/nestjs-vertical; fi
+              bash scripts/qualify-p5-distributed-local.sh "$MODULE" 2>&1 | tee "$RUNNER_TEMP/late-topic-$MODULE.log"
+              node scripts/verify-late-topic-log.mjs "$MODULE" "$RUNNER_TEMP/late-topic-$MODULE.log"
+              exit 0 ;;
+            26.02) file=examples/p7-runtime/topic-billing.test.mjs ;;
             17.01) file=examples/p6-runtime/topic-stream.test.mjs ;;
             21.01) file=examples/p6-runtime/topic-observability.test.mjs ;;
             19.01) file=examples/p6-runtime/topic-testing.test.mjs ;;

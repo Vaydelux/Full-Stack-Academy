@@ -1,0 +1,3 @@
+# Late topic batch 03
+
+Previous 48 source-bound exercises and all six receipt jobs passed. Add 32 partial topic exercises in four isolated module jobs: Redis operations (actual commands, ACL, RDB status, limiter), BullMQ/PostgreSQL outbox and recovery, real Nest test module/HTTP/PostgreSQL including FORCE RLS, and synthetic billing with SQLite and HMAC. The provider and cluster examples explicitly do not claim actual external providers, real Redis cluster, RDB restore or production readiness. Existing baseline launcher remains default; two new explicit modes use the same disposable service guards. 80 total mapped topics, pending latest qualification. No publication or deployment.
