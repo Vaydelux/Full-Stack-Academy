@@ -24,7 +24,10 @@ Complete **13.01.01** first. These examples target **Prisma ORM 7** with Postgre
 <LessonStep number={1} title="Identify the broken persistence boundary" file="drafts/p4/labs/relations-and-enums/starter.prisma" expected="The source exhibits the specific relations-and-enums failure.">
 
 ```prisma
-enum TaskState { TODO DONE }
+enum TaskState {
+  TODO
+  DONE
+}
 model User {
   id Int @id
   tasks Task[]
@@ -44,7 +47,10 @@ model Task {
 <LessonStep number={2} title="Implement the safe version" file="drafts/p4/labs/relations-and-enums/solution.prisma" expected="A version-7-compatible repair with explicit trust boundaries.">
 
 ```prisma
-enum TaskState { TODO DONE }
+enum TaskState {
+  TODO
+  DONE
+}
 model User {
   id Int @id
   tenantId String

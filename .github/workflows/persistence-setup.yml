@@ -1,0 +1,40 @@
+name: Batch 02 Prisma setup and integration acceptance
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/persistence-setup.yml'
+      - 'examples/p4-runtime/prisma/topic-data/**'
+      - 'scripts/qualify-prisma-topic-data.sh'
+      - 'drafts/p4/**'
+permissions:
+  contents: read
+jobs:
+  setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [setup, boundaries]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ACADEMY_TOPIC_SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Execute isolated setup and integration acceptance
+        run: |
+          set -euo pipefail
+          bash scripts/qualify-prisma-topic-data.sh 2>&1 | tee "$RUNNER_TEMP/setup.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: persistence-setup-${{ matrix.suite }}-${{ github.sha }}
+          path: ${{ runner.temp }}/setup.log
+          if-no-files-found: error
+          retention-days: 7

@@ -17,15 +17,15 @@ export function composeBatch({catalog,modules,read,exists,publishedLessons}){
  const writes=new Map(),records=[],seen=new Set(),manifest=[];
  const overlayRead=p=>writes.has(p)?writes.get(p):read(p),overlayExists=p=>writes.has(p)||exists(p);
  for(const id of batchIds){
-  const module=modules.find(m=>m.id===id);assert.ok(module);
-  const p=projectPersistenceReview(module,catalog,overlayRead,overlayExists);
+  const courseModule=modules.find(m=>m.id===id);assert.ok(courseModule);
+  const p=projectPersistenceReview(courseModule,catalog,overlayRead,overlayExists);
   assert.equal(p.applicable,false);assert.equal(p.publicationApproved,false);
   for(const [path,body] of p.writes){
    assert.ok(!writes.has(path)||shared.has(path),'Duplicate nonregistry target '+path);
    writes.set(path,body);
   }
   for(const row of p.records){assert.ok(!seen.has(row.id));seen.add(row.id);records.push(row);}
-  manifest.push({id,sourceFingerprint:module.fingerprint,projectionFingerprint:p.fingerprint});
+  manifest.push({id,sourceFingerprint:courseModule.fingerprint,projectionFingerprint:p.fingerprint});
  }
  assert.equal(writes.size,563);assert.equal(records.length,80);
  for(const r of records){

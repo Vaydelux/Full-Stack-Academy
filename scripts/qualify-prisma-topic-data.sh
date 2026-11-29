@@ -37,6 +37,11 @@ SQL
 export ACADEMY_PRISMA_ISOLATED=YES
 export ACADEMY_PRISMA_URL="postgres://academy_prisma_owner:${owner_password}@127.0.0.1:${port}/academy_test_prisma"
 unset owner_password
+if [[ "${ACADEMY_TOPIC_SUITE:-data}" == setup ]]; then
+ node --test "$prefix/topic-data/setup-schema.test.mjs"
+ test -z "$(git status --porcelain=v1 --untracked-files=all)"
+ exit 0
+fi
 if [[ "${ACADEMY_TOPIC_SUITE:-data}" == multi ]]; then
  export ACADEMY_MULTI_LEARNER_URL="postgres://academy_prisma_learner:${learner_password}@127.0.0.1:${port}/academy_test_prisma"
  unset learner_password
@@ -64,6 +69,7 @@ export ACADEMY_PRISMA_URL="postgres://academy_prisma_learner:${learner_password}
 unset learner_password
 case "${ACADEMY_TOPIC_SUITE:-data}" in
  data) node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/acceptance.test.mjs" ;;
+ boundaries) node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/setup-boundaries.test.mjs" ;;
  advanced) ACADEMY_ADVANCED_STAGE=learner node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/advanced.test.mjs" ;;
  *) echo "Unknown topic suite" >&2; exit 1 ;;
 esac

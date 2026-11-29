@@ -37,3 +37,22 @@ model Wallet {
   tenantId String
   balance Int
 }
+
+model User {
+  id Int @id @default(autoincrement())
+  tenantId String
+  email String
+  @@unique([tenantId,email])
+}
+model Membership {
+  tenantId String
+  userId String
+  @@id([tenantId,userId])
+}
+model Document {
+  id Int @id
+  tenantId String
+  title String
+  privateBody String
+  @@index([tenantId,id])
+}
