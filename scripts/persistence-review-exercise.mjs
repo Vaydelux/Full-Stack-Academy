@@ -16,6 +16,8 @@ export const suites=Object.freeze({
  setup:['13.01.01','13.01.02'],
  boundaries:['13.01.04','13.01.07','13.01.08','13.04.08'],
  config:['13.01.03','13.01.05','13.04.01','13.04.02'],
+ role:['13.04.04'],
+ migrations:['13.01.06','13.04.06'],
  supabase:['13.04.03','14.01.05','14.03.01','14.03.02','14.03.03','14.03.07','14.03.08']
 });
 export const suiteFor=id=>Object.keys(suites).find(s=>suites[s].includes(id));
@@ -33,7 +35,7 @@ export function sourceBinding(id){
 }
 export function verifySuiteLog(suite,log,bind=sourceBinding){
  assert.ok(Object.hasOwn(suites,suite));
- const prefix=suite==='data'?'TOPIC':['setup','boundaries','config'].includes(suite)?'SETUP_TOPIC':suite==='supabase'?'RLS_TOPIC':'ADVANCED_TOPIC';
+ const prefix=suite==='data'?'TOPIC':['setup','boundaries','config','role','migrations'].includes(suite)?'SETUP_TOPIC':suite==='supabase'?'RLS_TOPIC':'ADVANCED_TOPIC';
  const rows=[];
  for(const line of log.split(/\r?\n/)){
   const clean=line.replace(/^# /,'');

@@ -5,6 +5,8 @@ mode=runtime
 if [[ $# -eq 1 && "$1" == --automated-batch ]]; then mode=automated
 elif [[ $# -eq 1 && "$1" == --rehearse-sql ]]; then mode=rehearse
 elif [[ $# -eq 1 && "$1" == --integrated-p1 ]]; then mode=integrated
+elif [[ $# -eq 1 && "$1" == --performance ]]; then mode=performance
+elif [[ $# -eq 1 && "$1" == --operations ]]; then mode=operations
 elif [[ $# -ne 0 ]]; then echo 'Usage: qualify-p3-isolated.sh [--rehearse-sql|--automated-batch|--integrated-p1]' >&2; exit 2; fi
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 [[ "$(uname -s)" = Linux && -z "${DOCKER_HOST:-}" && -z "${DOCKER_CONTEXT:-}" ]]
@@ -15,7 +17,7 @@ for client in psql pg_dump pg_restore; do
 done
 test -z "$(git status --porcelain=v1 --untracked-files=all)"
 head=$(git rev-parse HEAD)
-if [[ "$mode" == runtime ]]; then npm ci --prefix examples/p5-distributed-runtime; fi
+if [[ "$mode" == runtime || "$mode" == performance || "$mode" == operations ]]; then npm ci --prefix examples/p5-distributed-runtime; fi
 test -z "$(git status --porcelain=v1 --untracked-files=all)"
 container=''
 review=''
@@ -73,6 +75,8 @@ if [[ "$mode" == integrated ]]; then
   npm run qualify:academy:local -- --run-p1
   for module in 11.01 11.02 11.03 11.04; do node scripts/verify-academy-browser.mjs --nest-module "$module"; done
   for module in 12.01 12.02 12.03; do node scripts/verify-academy-browser.mjs --postgres-module "$module"; done
+elif [[ "$mode" == performance || "$mode" == operations ]]; then
+  node scripts/qualify-pg-review-batch.mjs "$mode"
 elif [[ "$mode" != runtime ]]; then
   review=$(mktemp -d "${TMPDIR:-/tmp}/academy-p3-review.XXXXXXXX")
   git worktree add --detach "$review" "$head"

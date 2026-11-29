@@ -37,6 +37,23 @@ SQL
 export ACADEMY_PRISMA_ISOLATED=YES
 export ACADEMY_PRISMA_URL="postgres://academy_prisma_owner:${owner_password}@127.0.0.1:${port}/academy_test_prisma"
 unset owner_password
+if [[ "${ACADEMY_TOPIC_SUITE:-data}" == role ]]; then
+  node "$prefix/topic-data/restricted-role.mjs" --sql | docker exec -i "$container" psql -X -h /var/run/postgresql -p "$port" -v ON_ERROR_STOP=1 -U postgres -d academy_test_prisma
+  node "$prefix/topic-data/restricted-role.mjs" --receipt
+  test -z "$(git status --porcelain=v1 --untracked-files=all)"
+  exit 0
+fi
+if [[ "${ACADEMY_TOPIC_SUITE:-data}" == migrations ]]; then
+  docker exec -i "$container" psql -X -h /var/run/postgresql -p "$port" -v ON_ERROR_STOP=1 -U postgres -d postgres <<SQL
+CREATE DATABASE academy_test_prisma_shadow OWNER academy_prisma_owner;
+CREATE DATABASE academy_test_prisma_deploy OWNER academy_prisma_owner;
+REVOKE ALL ON DATABASE academy_test_prisma_shadow FROM PUBLIC;
+REVOKE ALL ON DATABASE academy_test_prisma_deploy FROM PUBLIC;
+SQL
+  node --test "$prefix/topic-data/migration-workflow.test.mjs"
+  test -z "$(git status --porcelain=v1 --untracked-files=all)"
+  exit 0
+fi
 if [[ "${ACADEMY_TOPIC_SUITE:-data}" == setup ]]; then
  node --test "$prefix/topic-data/setup-schema.test.mjs"
  test -z "$(git status --porcelain=v1 --untracked-files=all)"
