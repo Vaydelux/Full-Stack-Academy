@@ -32,41 +32,14 @@ supabase stop --help >/dev/null
 supabase status --help >/dev/null
 (cd "$work"; supabase init >"$work/init.log" 2>&1)
 if [[ "${ACADEMY_SUPABASE_SUITE:-baseline}" == auth ]]; then
- python3 - "$work/supabase/config.toml" <<'PY'
-import pathlib, re, sys, tomllib
-p=pathlib.Path(sys.argv[1])
-s=p.read_text()
-section=r'(?ms)^\[auth\.mfa\.totp\]\s*\n(.*?)(?=^\[|\Z)'
-m=re.search(section,s)
-assert m, 'Pinned CLI TOTP section missing'
-body=m.group(1)
-for name in ('enroll_enabled','verify_enabled'):
-    body,n=re.subn(r'(?m)^'+name+r'\s*=\s*(?:false|true)\s*
-export ACADEMY_DISPOSABLE_SUPABASE_RUNNER=YES
-node examples/p5-distributed-runtime/qualify-supabase-local.mjs "$work/status.json" "$out"
-test "$(git rev-parse HEAD)" = "$head"
-test -z "$(git status --porcelain=v1 --untracked-files=all)"
-,name+' = true',body)
-    assert n==1, 'Unexpected TOTP configuration'
-s=s[:m.start(1)]+body+s[m.end(1):]
-# Confirmations are deliberately enabled only in this isolated auth job.
-m=re.search(r'(?ms)^\[auth\.email\]\s*\n(.*?)(?=^\[|\Z)',s)
-assert m
-body,n=re.subn(r'(?m)^enable_confirmations\s*=\s*(?:false|true)\s*
-export ACADEMY_DISPOSABLE_SUPABASE_RUNNER=YES
-node examples/p5-distributed-runtime/qualify-supabase-local.mjs "$work/status.json" "$out"
-test "$(git rev-parse HEAD)" = "$head"
-test -z "$(git status --porcelain=v1 --untracked-files=all)"
-, 'enable_confirmations = true',m.group(1))
-assert n==1
-s=s[:m.start(1)]+body+s[m.end(1):]
-cfg=tomllib.loads(s)
-assert cfg['auth']['mfa']['totp']['enroll_enabled'] and cfg['auth']['mfa']['totp']['verify_enabled'] and cfg['auth']['email']['enable_confirmations']
-p.write_text(s)
-PY
+ python3 scripts/configure-disposable-auth.py "$work/supabase/config.toml"
 fi
 (cd "$work"; supabase start >"$work/start.log" 2>&1; supabase status -o json >"$work/status.json" 2>"$work/status.log")
 export ACADEMY_DISPOSABLE_SUPABASE_RUNNER=YES
-node examples/p5-distributed-runtime/qualify-supabase-local.mjs "$work/status.json" "$out"
+if [[ "${ACADEMY_SUPABASE_SUITE:-baseline}" == lifecycle ]]; then
+ node examples/p5-distributed-runtime/qualify-exact-lifecycle.mjs "$work" "$work/status.json"
+else
+ node examples/p5-distributed-runtime/qualify-supabase-local.mjs "$work/status.json" "$out"
+fi
 test "$(git rev-parse HEAD)" = "$head"
 test -z "$(git status --porcelain=v1 --untracked-files=all)"

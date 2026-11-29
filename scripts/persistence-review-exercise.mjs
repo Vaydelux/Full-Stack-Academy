@@ -20,6 +20,8 @@ export const suites=Object.freeze({
  migrations:['13.01.06','13.04.06'],
  isolation:['13.04.05','13.04.07','14.03.04'],
  'supabase-architecture':['14.01.01','14.01.02','14.01.03','14.01.06','14.01.07','14.02.05'],
+ 'supabase-lifecycle':['14.01.04','14.01.08'],
+ 'supabase-browser-auth':['14.02.02','14.02.03'],
  'supabase-auth':['14.02.01','14.02.04'],
  'supabase-realtime':['14.04.04','14.04.05','14.04.06'],
  'supabase-server':['14.03.06','14.04.07','14.04.08'],

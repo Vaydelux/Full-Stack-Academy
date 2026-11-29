@@ -19,7 +19,7 @@ export async function qualifyExactAuth(context){
   assert.equal(navigated,true);
   const greenClient=make(),state=await execute(p.green,{...greenUser,supabase:greenClient});
   const actual=ok(await greenClient.auth.getSession(),'Signup session unavailable').session;
-  assert.equal(state.state,actual?'signed-in':'verify-email');
+  assert.equal(redSession,null,'Confirmation-enabled signup must be pending');assert.equal(actual,null,'Unconfirmed signup must not have a session');assert.equal(state.state,'verify-email');
   if(actual)assert.equal(state.userId,actual.user.id);else no(await greenClient.auth.getUser(),'Unconfirmed signup authenticated');
   no(await make().auth.signInWithPassword({email:greenUser.email,password:'incorrect-synthetic-password'}),'Wrong password accepted');
   report(p,['actual signup red navigates on user response','green state matches actual session','wrong password denied','red session present='+Boolean(redSession)],['Mailpit confirmation and expired link with confirmation-enabled configuration; browser route protection']);

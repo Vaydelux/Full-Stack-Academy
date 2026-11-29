@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {clients,login,synthetic,pair,execute,report,ok,join,deniedJoin,deadline,eventually} from './exact-api-helpers.mjs';
-function capture(client){
- let status;
+function capture(client,changes=false){
+ let status,ready=false;const systems=[];
  const wrapper={channel:(...args)=>{
   const ch=client.channel(...args),subscribe=ch.subscribe.bind(ch);
+  if(changes)ch.on('system',{},msg=>{const ext=String(msg.extension??'');const state=String(msg.status??'');systems.push({extension:ext,status:state});if(ext==='postgres_changes'&&state==='ok')ready=true;});
   ch.subscribe=()=>{status=deadline(new Promise(resolve=>subscribe((state,error)=>{if(['SUBSCRIBED','CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(state))resolve({status:state,error});})));return ch;};
   return ch;
  }};
- return {wrapper,status:()=>status};
+ return {wrapper,status:()=>status,ready:()=>ready,systems};
 }
 export async function qualifyExactRealtime(context){
  const {db,admin,users}=context,make=clients(context),a=make(),a2=make(),b=make(),all=[a,a2,b];
@@ -56,11 +57,16 @@ export async function qualifyExactRealtime(context){
    // Wait for publication and real Data API visibility before opening subscriptions.
    await db.query("NOTIFY pgrst, 'reload schema'");
    await eventually(async()=>{const x=await a.from('tasks').select('id');return !x.error&&Array.isArray(x.data);});
-   const red=capture(a),green=capture(a2),other=capture(b),redRows=[],greenRows=[],betaRows=[];
+   // New connections isolate the change-feed extension from earlier room teardown.
+   const ca=make(),cg=make(),cb=make();all.push(ca,cg,cb);
+   await login(ca,users[0]);await login(cg,extra);await login(cb,users[1]);
+   const red=capture(ca,true),green=capture(cg,true),other=capture(cb,true),redRows=[],greenRows=[],betaRows=[];
    await execute(p.red,{supabase:red.wrapper,render:x=>{redRows.push(x);}},'return channel;');
    await execute(p.green,{supabase:green.wrapper,activeTenant:{id:'alpha'},invalidateTaskQueryCache:x=>{greenRows.push(x.new);}},'return channel;');
    await execute(p.green,{supabase:other.wrapper,activeTenant:{id:'beta'},invalidateTaskQueryCache:x=>{betaRows.push(x.new);}},'return channel;');
    for(const item of [red,green,other])assert.equal((await item.status()).status,'SUBSCRIBED');
+   try{await eventually(()=>[red,green,other].every(x=>x.ready()),45000);}
+   catch(error){console.error(JSON.stringify({topic:'14.04.05',system:[red.systems,green.systems,other.systems],publication:(await db.query("SELECT count(*)::int AS n FROM pg_publication_tables WHERE pubname='supabase_realtime' AND schemaname='public' AND tablename='tasks'")).rows[0].n,slots:(await db.query("SELECT slot_type,active FROM pg_replication_slots")).rows}));throw error;}
    const [alpha,gamma,beta]=[randomUUID(),randomUUID(),randomUUID()];
    await db.query('INSERT INTO public.tasks VALUES ($1,$2,$3),($4,$5,$6),($7,$8,$9)',[alpha,'alpha','own',gamma,'gamma','other membership',beta,'beta','foreign']);
    try{await eventually(()=>redRows.some(x=>x.id===alpha)&&redRows.some(x=>x.id===gamma)&&greenRows.some(x=>x.id===alpha)&&betaRows.some(x=>x.id===beta),30000);}

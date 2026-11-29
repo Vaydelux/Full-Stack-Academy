@@ -1,0 +1,5 @@
+# Persistence completion batch
+
+Prior 70 topic mappings verified across successful suites. Correct malformed embedded auth config helper, add Python unit test before stack launch, require pending signup with confirmation enabled. Realtime change feed now uses fresh clients and waits for explicit postgres_changes system readiness, with bounded diagnostics; private room and Presence assertions retained. The root cause of no events remains unverified.
+
+Four new source-bound partial topics: local CLI migration generation and two reset replays, actual Auth SDK with injected cookie storage callbacks, and PKCE URL initiation without external provider. 64 Prisma/Supabase mapped topics; separate replication drill targets 12.05.02. SSR library/Next Proxy and OAuth callback remain unqualified. No production use or publication.
