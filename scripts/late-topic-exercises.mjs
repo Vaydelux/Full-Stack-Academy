@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import {FAMILIES,manuscriptPath,checkManuscript} from './late-phase-plan.mjs';
 const root=new URL('../',import.meta.url);
 const catalog=JSON.parse(readFileSync(new URL('data/curriculum.json',root),'utf8'));
-const files=Object.freeze({'16.01':'examples/p5-distributed-runtime/topic-cache.test.mjs','19.01':'examples/p6-runtime/topic-testing.test.mjs','24.02':'examples/p7-runtime/topic-offline.test.mjs'});
+const files=Object.freeze({'16.01':'examples/p5-distributed-runtime/topic-cache.test.mjs','19.01':'examples/p6-runtime/topic-testing.test.mjs','24.02':'examples/p7-runtime/topic-offline.test.mjs','16.03':'examples/p5-distributed-runtime/topic-queue.test.mjs','17.01':'examples/p6-runtime/topic-stream.test.mjs','21.01':'examples/p6-runtime/topic-observability.test.mjs'});
+export const topicModules=Object.freeze(Object.keys(files));
 export function topicPlan(id){
- assert.match(id,/^(16\.01|19\.01|24\.02)\.0[1-8]$/);
+ assert.match(id,/^\d{2}\.\d{2}\.0[1-8]$/);assert.ok(Object.hasOwn(files,id.slice(0,5)),'Unmapped topic');
  const topic=catalog.lessons.find(t=>t.id===id);assert.ok(topic&&Object.hasOwn(FAMILIES,topic.trackId));
  const source=manuscriptPath(id),manuscriptSha256=checkManuscript(topic,readFileSync(new URL(source,root),'utf8'));
  const exercise=files[id.slice(0,5)],exerciseSha256=createHash('sha256').update(readFileSync(new URL(exercise,root))).digest('hex');

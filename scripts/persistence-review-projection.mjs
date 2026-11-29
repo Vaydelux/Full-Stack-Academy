@@ -20,6 +20,19 @@ function once(s,re,replacement){assert.equal([...s.matchAll(re)].length,1,'Missi
 const language={sql:'sql',ts:'ts',sh:'bash',prisma:'prisma'};
 const fences=(s,lang)=>[...s.matchAll(new RegExp(String.fromCharCode(96).repeat(3)+lang+'\\n([\\s\\S]*?)\\n'+String.fromCharCode(96).repeat(3),'g'))].map(m=>m[1].trim());
 const norm=s=>s.replaceAll('\r\n','\n');
+/** Literal manuscript prose is not executable MDX. Preserve fenced examples,
+ * inline code and the existing single-line trusted teaching components. */
+export function escapeReviewProse(source){
+ let fence=null;
+ return source.split('\n').map(line=>{
+  const marker=/^\s*(`{3,}|~{3,})/.exec(line);
+  if(fence){if(marker&&marker[1][0]===fence[0]&&marker[1].length>=fence.length&&line.trim()===marker[1])fence=null;return line;}
+  if(marker){fence=marker[1];return line;}
+  if(/^\s*(?:import\s|<\/?(?:LearningGoals|LessonStep|Misconception|KnowledgeCheck)\b)/.test(line))return line;
+  const parts=line.split(/(`+[^`\n]+`+)/g);
+  return parts.map((p,i)=>i%2?p:p.replace(/(?<!\\)[{}]/g,c=>'\\'+c)).join('');
+ }).join('\n');
+}
 export function projectPersistenceReview(courseModule,catalog,read,exists){
  assert.ok(extendedModules.includes(courseModule.id));assert.equal(courseModule.topics.length,8);assert.equal(courseModule.publicationApproved,false);assert.match(courseModule.fingerprint,/^[a-f0-9]{64}$/);
  const writes=new Map(),records=[],registry='src/content/lesson-registry.tsx',metaRegistry='src/lib/academy/published.ts',pkgPath='package.json',pkg=JSON.parse(read(pkgPath));const imports=[],cases=[],metaImports=[],aliases=[];
@@ -39,7 +52,7 @@ export function projectPersistenceReview(courseModule,catalog,read,exists){
   // Do not remove the original draft and qualification warnings. The overlay is NOT publishable.
   let article=once(before,/^import \{ LearningGoals, LessonStep, Misconception \} from '@\/components\/course\/LessonBlocks';$/gm,"import { LearningGoals, LessonStep, Misconception } from '@/components/course/LessonBlocks';");
   let headings=0;article=article.replace(/^## .+$/gm,h=>{headings++;return headings===1?'## The problem — '+h.slice(3):headings===2?'## Build the mental model — '+h.slice(3):h;});assert.ok(headings>=6);
-  article=article.replaceAll(sourceLab,dir);assert.deepEqual(fences(article,language[ext]),fences(before,language[ext]),'Projected code fences changed');
+  article=escapeReviewProse(article.replaceAll(sourceLab,dir));assert.deepEqual(fences(article,language[ext]),fences(before,language[ext]),'Projected code fences changed');
   article=once(article,/^## Official references$/gm,'## Review-only local lab\n\n**NOT PUBLISHED — no runtime or human qualification is implied.** '+(o.sql?'The proposed verifier executes the named SQL red/green contract'+(o.concurrent?' and the independent concurrency exercise.':'.'):'The proposed verifier intentionally fails until topic-specific executable acceptance is implemented.')+' Read the retained '+acceptance+' before running any exercise. '+(o.supplemental?'Supplemental exercise (not full lesson qualification): '+String.fromCharCode(96)+o.supplemental+String.fromCharCode(96)+'. ':'')+'Never use live infrastructure.\n\n'+String.fromCharCode(96)+command+String.fromCharCode(96)+'\n\n## Official references');
   for(const marker of ['## The problem','## Build the mental model','<LearningGoals','<LessonStep','<KnowledgeCheck','## Bug Hunt','## Official references'])assert.ok(article.includes(marker),'Missing '+marker+' '+t.id);assert.equal((article.match(/<LessonStep\b/g)??[]).length,3);
   const urls=draft.officialReferences;assert.ok(Array.isArray(urls)&&urls.length>=2&&urls.every(u=>new URL(u).protocol==='https:'&&article.includes(u)));const meta={id:t.id,title:t.title,description:goals[0],trackId:entry.trackId,moduleId:courseModule.id,level:entry.level,estimatedMinutes:draft.estimatedMinutes,status:'authored',reviewedAt:'2000-01-01',stack:{node:'24',...(pg?{postgresql:'17'}:courseModule.id.startsWith('13.')?{postgresql:'17',prisma:'7'}:{postgresql:'17'})},prerequisites:draft.prerequisites,objectives:goals,labId,rubric:['Explain the topic-specific invariant and relevant trust boundary.','Reproduce the negative exercise in isolated local infrastructure.','Record observed results and compare them with the acceptance contract.'],sources:urls.map((url,i)=>({label:'Official reference '+(i+1),url}))};assert.ok(meta.description.length>=40&&Number.isInteger(meta.estimatedMinutes)&&meta.estimatedMinutes>=5&&meta.estimatedMinutes<=180&&Array.isArray(meta.prerequisites)&&meta.prerequisites.every(p=>p!==t.id&&catalog.lessons.some(l=>l.id===p)));
