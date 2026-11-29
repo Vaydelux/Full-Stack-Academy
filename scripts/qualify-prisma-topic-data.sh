@@ -62,6 +62,7 @@ docker exec -i "$container" psql -X -h /var/run/postgresql -p "$port" -v ON_ERRO
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO academy_prisma_learner;
 GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO academy_prisma_learner;
+GRANT USAGE ON SEQUENCE public."User_id_seq" TO academy_prisma_learner;
 CREATE VIEW public.tasks AS SELECT id,title,"tenantId" AS tenant_id FROM public."Task";
 GRANT SELECT ON public.tasks TO academy_prisma_learner;
 SQL
