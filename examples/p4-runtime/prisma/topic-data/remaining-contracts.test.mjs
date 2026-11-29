@@ -27,7 +27,8 @@ function run(id,side,context={},tail=''){
  const pair=pairs.get(id);assert.ok(pair);
  // Only retained lesson code; imports are injected as test doubles, never networked.
  const source=pair[side].replace(/^import .*;\s*$/gm,'').replace(/^export /gm,'');
- return new AsyncFunction(...Object.keys(context),stripTypeScriptTypes(source,{mode:'strip'})+'\n'+tail)(...Object.values(context));
+ const wrapped=stripTypeScriptTypes('async function __lesson(){\n'+source+'\n'+tail+'\n}',{mode:'strip'});
+ return new AsyncFunction(...Object.keys(context),wrapped+'\nreturn __lesson();')(...Object.values(context));
 }
 function topic(id,checks,fn){
  if(!pairs.has(id))return;
