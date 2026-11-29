@@ -1,0 +1,40 @@
+{
+  "id": "12.02.02",
+  "title": "Primary and surrogate keys",
+  "description": "A surrogate identity gives a record a stable internal reference while a scoped unique constraint protects a business key such as a tenant-specific email address.",
+  "trackId": "12",
+  "moduleId": "12.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.02.01"
+  ],
+  "objectives": [
+    "A surrogate identity gives a record a stable internal reference while a scoped unique constraint protects a business key such as a tenant-specific email address.",
+    "The identity is a stable internal key; the tenant/email uniqueness rule models the actual business relationship and can evolve independently of the primary key.",
+    "Surrogate keys do not by themselves enforce tenancy. Queries, composite foreign keys and application authorization still need tenant context."
+  ],
+  "labId": "lab.node.postgresql-12-02-02",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

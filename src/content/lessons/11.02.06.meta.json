@@ -1,0 +1,41 @@
+{
+  "id": "11.02.06",
+  "title": "Structured responses",
+  "trackId": "11",
+  "moduleId": "11.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "description": "Response DTOs should expose intentionally selected public fields rather than returning persistent entities unchanged. GET /account returns only id, displayName, and stable public fields.",
+  "labId": "lab.node.nestjs-structured-responses",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.02.05"
+  ],
+  "objectives": [
+    "Response DTOs should expose intentionally selected public fields rather than returning persistent entities unchanged.",
+    "GET /account returns only id, displayName, and stable public fields.",
+    "Never assume JSON serialization or a TypeScript interface automatically redacts secrets."
+  ],
+  "rubric": [
+    "Response DTOs should expose intentionally selected public fields rather than returning persistent entities unchanged.",
+    "GET /account returns only id, displayName, and stable public fields.",
+    "Never assume JSON serialization or a TypeScript interface automatically redacts secrets."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/techniques/serialization"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

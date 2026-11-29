@@ -1,0 +1,120 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Liveness and readiness answer different operational questions and must not both report success during an outage.","With a failed dependency, /live stays 200 while /ready returns HTTP 503.","Avoid leaking internal hostnames or diagnostic credentials in public health responses."]} />
+
+## The problem we're solving
+
+The /ready endpoint always returns 200 even when the dependency probe has failed. At this level, correctness must survive a process restart, a concurrent request, an unavailable dependency, or an unauthorized caller. An advanced Nest decorator is only useful when the test proves that its registration, runtime scope and error behavior match the intended design.
+
+## Build the mental model
+
+Liveness and readiness answer different operational questions and must not both report success during an outage. Always identify the owner of state and the point where a failure becomes visible: at the DI container, on the socket, in the request interceptor, at shutdown or in a production health probe. A secure design is not merely a code style; it is the combination of runtime boundaries and a reproducible denial case.
+
+**Predict:** The /ready endpoint always returns 200 even when the dependency probe has failed. Explain what fails under a second client, a shutdown event or a missing dependency.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Avoid leaking internal hostnames or diagnostic credentials in public health responses.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-health-endpoints/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Demonstrate the broken advanced boundary" file="labs/nestjs-health-endpoints/starter/solution.ts" expected="The /ready endpoint always returns 200 even when the dependency probe has failed.">
+
+```ts
+import { Controller, Get } from '@nestjs/common';
+@Controller('health')
+export class HealthController {
+  @Get('live') live() { return { status: 'ok' }; }
+  @Get('ready') ready() { return { status: 'ready' }; } // BUG: false green
+}
+```
+
+**Failure to observe:** The /ready endpoint always returns 200 even when the dependency probe has failed. Explain whether a second tenant, a failed connection, or a shutdown sequence exposes the problem.
+
+</LessonStep>
+
+<LessonStep number={2} title="Apply the versioned NestJS repair" file="labs/nestjs-health-endpoints/solution/solution.ts" expected="Liveness and readiness answer different operational questions and must not both report success during an outage.">
+
+```ts
+import { Controller, Get, Injectable, ServiceUnavailableException } from '@nestjs/common';
+@Injectable()
+export class Dependencies { ready = false; }
+@Controller('health')
+export class HealthController {
+  constructor(private readonly deps: Dependencies) {}
+  @Get('live') live() { return { status: 'alive' }; }
+  @Get('ready') ready() {
+    if (!this.deps.ready) throw new ServiceUnavailableException('Unavailable');
+    return { status: 'ready' };
+  }
+}
+```
+
+**Why it works:** Liveness and readiness answer different operational questions and must not both report success during an outage. Avoid leaking internal hostnames or diagnostic credentials in public health responses.
+
+</LessonStep>
+
+<LessonStep number={3} title="Qualify real integrations and denial paths" file="labs/nestjs-health-endpoints/lab.json" expected="With a failed dependency, /live stays 200 while /ready returns HTTP 503.">
+
+**Positive contract:** With a failed dependency, /live stays 200 while /ready returns HTTP 503.
+
+**Negative contract:** The source starter must fail an assertion because the /ready endpoint always returns 200 even when the dependency probe has failed. The green solution must pass under an actual Nest testing module or socket/HTTP adapter where applicable.
+
+**Trust boundary:** Avoid leaking internal hostnames or diagnostic credentials in public health responses.
+
+</LessonStep>
+
+## Operational and security review
+
+A green response from one synchronous unit test is not proof of production reliability. Review two independent request contexts, a malformed payload, an intentional dependency failure and a resource-release scenario. Do not expose a demo health endpoint or test gateway to the public internet. For anything that could send or store private data, use independently authenticated test principals and negative access checks.
+
+- **Design invariant:** Liveness and readiness answer different operational questions and must not both report success during an outage.
+- **Observable regression:** The /ready endpoint always returns 200 even when the dependency probe has failed.
+- **Acceptance:** With a failed dependency, /live stays 200 while /ready returns HTTP 503.
+- **Remaining risk:** Avoid leaking internal hostnames or diagnostic credentials in public health responses.
+
+The lesson's instructor snippet demonstrates the mechanism but is not a deployable complete production server. Real deployment needs credential management, TLS, limits, structured logging, shutdown and isolation that are deliberately outside this individual exercise.
+
+<Misconception claim="The /ready endpoint always returns 200 even when the dependency probe has failed." correction="Liveness and readiness answer different operational questions and must not both report success during an outage." />
+
+<KnowledgeCheck question="The database is temporarily unavailable, but the service process is responsive. Which probe should normally fail?" choices={["Both must fail and force immediate restart.","Neither should fail.","Readiness, if the database is required to serve traffic.","Only liveness, regardless of traffic capability."]} correctIndex={2} explanation="Readiness and liveness measure different operational conditions." misconception="The /ready endpoint always returns 200 even when the dependency probe has failed." lessonId="11.04.07" />
+
+## Applied engineering walkthrough
+
+Liveness indicates whether an instance is alive; readiness indicates whether it can accept intended traffic. A required dependency outage may make readiness fail while liveness remains healthy. The sample uses a mutable flag, not a real probe. A production dependency probe needs short timeouts, bounded load and safe response details. Avoid triggering restart loops for recoverable external failures.
+
+### Diagnose the concrete failure
+
+Call /health/live and /health/ready before readiness is true. Expect 200 for liveness and 503 for readiness. Flip the fixture flag, repeat, then simulate an outage. Confirm readiness returns to 503 while liveness remains 200. Run through a real adapter for final acceptance.
+
+### Independent exercise and evidence
+
+Design a readiness policy for a database and an optional email service. Decide which outage should remove the instance from traffic and which should merely degrade functionality. Record statuses for startup, healthy operation, dependency failure and recovery.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** The /ready endpoint always returns 200 even when the dependency probe has failed.
+2. **Diagnose:** Find the responsible Nest container, socket, interceptor, test override or shutdown stage.
+3. **Repair:** Liveness and readiness answer different operational questions and must not both report success during an outage.
+4. **Regression:** With a failed dependency, /live stays 200 while /ready returns HTTP 503.
+5. **Safety constraint:** Avoid leaking internal hostnames or diagnostic credentials in public health responses.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-04-07` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.04.07" labId="lab.node.nestjs-health-endpoints" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-04-07"]} interactive={false} />
+
+## Reflect
+
+Would this repair remain valid if there were two tenants, a stopped database or an interrupted deployment? Which test must run in a real Fastify adapter or WebSocket connection rather than by directly calling a class method? What is the smallest trustworthy negative case?
+
+## Official references
+
+- [NestJS documentation](https://docs.nestjs.com/)
+- [Focused official reference](https://docs.nestjs.com/recipes/terminus)

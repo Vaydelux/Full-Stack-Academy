@@ -1,0 +1,128 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Distinguish a React-controlled input from an uncontrolled field registered with React Hook Form, and keep a single source of truth.","Type `Practice HTTP` using the keyboard and submit; the output must reflect the text. Submitting an empty or two-character title must not update the output.","The browser must validate for usability, but the HTTP server still checks the 3–100 character title and allowed priorities."]} />
+
+## The problem we're solving
+
+A team binds a profile field to React state but forgets to forward onChange, leaving the form apparently read-only. Repeated rerenders add more problems when the same field is also registered in React Hook Form.
+
+**What breaks in the learner starter:** The title is hard-coded and never updated by the registered field.
+
+## Build the mental model
+
+A controlled input receives its current value and change handler from React. An uncontrolled input keeps its current value in the DOM, and React Hook Form can register it via a ref. Pick one owner per field.
+
+**Predict before coding:** Typing into a value-bound field without an onChange handler will not update it; registration with RHF avoids duplicating React state.
+
+**Scope:** This lesson demonstrates React Hook Form 7 and React 19 in a local educational exercise. The companion loopback Task API is unauthenticated and in-memory. The published lab includes a deliberately faulty starter and a tested instructor solution; neither substitutes for production authorization.
+
+## Prerequisites and preflight
+
+Review the canonical prerequisites and install the isolated React exercise dependencies with `npm ci --prefix examples/forms-query-vertical/react-client`. The published starter and solution are in `labs/forms-query-controlled-uncontrolled/`. Run `npm run lab:forms-query-controlled-uncontrolled` locally. The starter intentionally fails a behavior assertion; repair it and compare with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the red starter" file="labs/forms-query-controlled-uncontrolled/starter/solution.tsx" expected="The title is hard-coded and never updated by the registered field.">
+
+```tsx
+import { useForm } from 'react-hook-form';
+export default function TitleForm() {
+  const { handleSubmit } = useForm<{title:string}>();
+  return <form onSubmit={handleSubmit(console.log)}>
+    <label htmlFor="title">Title</label>
+    <input id="title" value="Not editable" />
+    <button>Save</button>
+  </form>;
+}
+```
+
+**Observe:** A team binds a profile field to React state but forgets to forward onChange, leaving the form apparently read-only. Repeated rerenders add more problems when the same field is also registered in React Hook Form.
+
+</LessonStep>
+
+<LessonStep number={2} title="Apply the instructor repair" file="labs/forms-query-controlled-uncontrolled/solution/solution.tsx" expected="Typing into a value-bound field without an onChange handler will not update it; registration with RHF avoids duplicating React state.">
+
+```tsx
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+export default function TitleForm() {
+  const { register, handleSubmit, formState: { errors } } =
+    useForm<{ title: string }>({ defaultValues: { title: '' } });
+  const [submitted, setSubmitted] = useState('');
+  return <form onSubmit={handleSubmit(v => setSubmitted(v.title))}>
+    <label htmlFor="title">Task title</label>
+    <input id="title" {...register('title', {
+      required: 'Enter a task title',
+      minLength: { value: 3, message: 'Enter at least 3 characters' },
+      maxLength: { value: 100, message: 'Enter 100 characters or fewer' },
+    })}
+      aria-invalid={Boolean(errors.title)} aria-describedby={errors.title ? 'title-error' : undefined} />
+    {errors.title && <p id="title-error" role="alert">{errors.title.message ?? 'Invalid title'}</p>}
+    <button type="submit">Save</button>
+    <output>{submitted}</output>
+  </form>;
+}
+```
+
+**Why:** A controlled input receives its current value and change handler from React. An uncontrolled input keeps its current value in the DOM, and React Hook Form can register it via a ref. Pick one owner per field.
+
+</LessonStep>
+
+<LessonStep number={3} title="Verify behavior at the real boundary" file="labs/forms-query-controlled-uncontrolled/lab.json" expected="Type `Practice HTTP` using the keyboard and submit; the output must reflect the text. Submitting an empty or two-character title must not update the output.">
+
+**Acceptance scenario:** Type `Practice HTTP` using the keyboard and submit; the output must reflect the text. Submitting an empty or two-character title must not update the output.
+
+**Debug the failure:** reproduce the bad behavior in the starter, make the smallest correction, then repeat the positive case and a genuinely failing negative case. This must be automated using real RHF/React packages and a DOM harness before the lesson is published.
+
+**Trust boundary:** The browser must validate for usability, but the HTTP server still checks the 3–100 character title and allowed priorities.
+
+</LessonStep>
+
+<Misconception claim="The title is hard-coded and never updated by the registered field." correction="A controlled input receives its current value and change handler from React. An uncontrolled input keeps its current value in the DOM, and React Hook Form can register it via a ref. Pick one owner per field." />
+
+<KnowledgeCheck question="A form has a fixed value prop and a registered input. Why does typing fail?" choices={["The value prop owns the displayed value without a matching update.","The HTTP server has rejected a request.","Register always disables native inputs.","The form needs a second state variable."]} correctIndex={0} explanation="A controlled value must be updated by its owner. For a native registered field, let RHF manage the input instead." misconception="The title is hard-coded and never updated by the registered field." lessonId="09.02.01" />
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** The title is hard-coded and never updated by the registered field.
+2. **Diagnose:** Locate who owns the current value, where it is transformed, and which effect or async boundary can invalidate assumptions.
+3. **Repair:** Distinguish a React-controlled input from an uncontrolled field registered with React Hook Form, and keep a single source of truth.
+4. **Regression:** Type `Practice HTTP` using the keyboard and submit; the output must reflect the text. Submitting an empty or two-character title must not update the output.
+5. **Operational boundary:** The browser must validate for usability, but the HTTP server still checks the 3–100 character title and allowed priorities.
+
+## Production decision guide: one field, one owner
+
+A native text input already keeps transient keystrokes in the browser. When you register it with React Hook Form, RHF can validate and submit that value without maintaining a separate copy in component state. A fixed `value` prop with no change handler produces a read-only field. Give each field a deliberate owner and define `defaultValues` for a reliable reset and dirty baseline.
+
+| Scenario | Correct owner | Regression |
+| --- | --- | --- |
+| Native title textbox | RHF `register` and DOM input | A constant value prevents editing |
+| Custom controlled picker | `Controller` or `useController` | Displayed choice differs from submitted choice |
+| Edit record loaded asynchronously | Explicit form initialization policy | Background refresh overwrites typing |
+| Save confirmation | Confirmed request outcome | UI claims success for an invalid title |
+
+**Independent exercise:** Type a valid title, submit, and inspect the last confirmed output. Then enter only two characters and verify the output does not change. Finally, explain why the API still needs its own 3–100-character validation even when the browser rejects the same input.
+
+**Production boundary:** This instructor example confirms the submitted value locally; it does not prove the server saved a record. Keep the editable draft and the last confirmed operation conceptually distinct. If a parent fetches new data while the form is dirty, choose an explicit merge, warning or discard policy instead of silently replacing the current field.
+
+## Applied debugging clinic
+
+An edit dialog opens with title Alpha. Typing Beta must change the input and submitted value. A parent rerender must not replace Beta with Alpha. Reset should restore the explicit default. Use the React inspector to find a fixed value prop before changing validation or networking.
+
+**Evidence to record:** the initial state, action, observed result, expected result and smallest repair. Explain whether the defect belongs to the form, rendered widget, or HTTP boundary. Re-run the original failing interaction after the repair.
+
+## Guided local lab
+
+Run the published `labs/forms-query-controlled-uncontrolled/` exercise using `npm run lab:forms-query-controlled-uncontrolled`. The starter must fail its intended behavior test and the instructor solution must pass. Browser validation and server authorization remain separate.
+
+<LabGate lessonId="09.02.01" labId="lab.react.forms-query-controlled-uncontrolled" commands={["npm run lab:forms-query-controlled-uncontrolled","npm run test:labs"]} interactive={false} />
+
+## Reflect
+
+What did the learner believe to be the source of truth before the repair? What user-visible state would diverge under failure, cancellation or a stale server response?
+
+## Official references
+
+- [Primary official reference](https://react-hook-form.com/get-started)
+- [Supporting official reference](https://react-hook-form.com/docs/useform/register)

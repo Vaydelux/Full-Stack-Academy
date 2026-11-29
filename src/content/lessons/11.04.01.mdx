@@ -1,0 +1,117 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["A stable injection token separates the contract from the concrete adapter.","Override a symbol token and prove the service consumes an injected fake.","Prefer scoped, explicit provider exports; do not expose secret credential providers globally."]} />
+
+## The problem we're solving
+
+A service creates an adapter directly and cannot be replaced inside TestingModule. At this level, correctness must survive a process restart, a concurrent request, an unavailable dependency, or an unauthorized caller. An advanced Nest decorator is only useful when the test proves that its registration, runtime scope and error behavior match the intended design.
+
+## Build the mental model
+
+A stable injection token separates the contract from the concrete adapter. Always identify the owner of state and the point where a failure becomes visible: at the DI container, on the socket, in the request interceptor, at shutdown or in a production health probe. A secure design is not merely a code style; it is the combination of runtime boundaries and a reproducible denial case.
+
+**Predict:** A service creates an adapter directly and cannot be replaced inside TestingModule. Explain what fails under a second client, a shutdown event or a missing dependency.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Prefer scoped, explicit provider exports; do not expose secret credential providers globally.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-custom-provider-tokens/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Demonstrate the broken advanced boundary" file="labs/nestjs-custom-provider-tokens/starter/solution.ts" expected="A service creates an adapter directly and cannot be replaced inside TestingModule.">
+
+```ts
+import { Injectable } from '@nestjs/common';
+export class LiveStorage { read() { return 'production'; } }
+@Injectable()
+export class Reader {
+  private storage = new LiveStorage(); // BUG: cannot override in tests
+  read() { return this.storage.read(); }
+}
+```
+
+**Failure to observe:** A service creates an adapter directly and cannot be replaced inside TestingModule. Explain whether a second tenant, a failed connection, or a shutdown sequence exposes the problem.
+
+</LessonStep>
+
+<LessonStep number={2} title="Apply the versioned NestJS repair" file="labs/nestjs-custom-provider-tokens/solution/solution.ts" expected="A stable injection token separates the contract from the concrete adapter.">
+
+```ts
+import { Inject, Injectable } from '@nestjs/common';
+export const STORAGE = Symbol('STORAGE');
+export interface StoragePort { read(): string; }
+@Injectable()
+export class Reader {
+  constructor(@Inject(STORAGE) private readonly storage: StoragePort) {}
+  read() { return this.storage.read(); }
+}
+```
+
+**Why it works:** A stable injection token separates the contract from the concrete adapter. Prefer scoped, explicit provider exports; do not expose secret credential providers globally.
+
+</LessonStep>
+
+<LessonStep number={3} title="Qualify real integrations and denial paths" file="labs/nestjs-custom-provider-tokens/lab.json" expected="Override a symbol token and prove the service consumes an injected fake.">
+
+**Positive contract:** Override a symbol token and prove the service consumes an injected fake.
+
+**Negative contract:** The source starter must fail an assertion because a service creates an adapter directly and cannot be replaced inside TestingModule. The green solution must pass under an actual Nest testing module or socket/HTTP adapter where applicable.
+
+**Trust boundary:** Prefer scoped, explicit provider exports; do not expose secret credential providers globally.
+
+</LessonStep>
+
+## Operational and security review
+
+A green response from one synchronous unit test is not proof of production reliability. Review two independent request contexts, a malformed payload, an intentional dependency failure and a resource-release scenario. Do not expose a demo health endpoint or test gateway to the public internet. For anything that could send or store private data, use independently authenticated test principals and negative access checks.
+
+- **Design invariant:** A stable injection token separates the contract from the concrete adapter.
+- **Observable regression:** A service creates an adapter directly and cannot be replaced inside TestingModule.
+- **Acceptance:** Override a symbol token and prove the service consumes an injected fake.
+- **Remaining risk:** Prefer scoped, explicit provider exports; do not expose secret credential providers globally.
+
+The lesson's instructor snippet demonstrates the mechanism but is not a deployable complete production server. Real deployment needs credential management, TLS, limits, structured logging, shutdown and isolation that are deliberately outside this individual exercise.
+
+<Misconception claim="A service creates an adapter directly and cannot be replaced inside TestingModule." correction="A stable injection token separates the contract from the concrete adapter." />
+
+<KnowledgeCheck question="Two symbols have the same description but were created separately. Why does the injection registration fail?" choices={["Symbols must contain a database URL.","The token identities differ even though their descriptions match.","All custom providers require request scope.","Nest can inject only primitive strings."]} correctIndex={1} explanation="The provider and consumer must use the exact same runtime token." misconception="A service creates an adapter directly and cannot be replaced inside TestingModule." lessonId="11.04.01" />
+
+## Applied engineering walkthrough
+
+Custom providers map a runtime token to a class, existing provider, value or factory. Use a shared symbol when a TypeScript interface cannot serve as a runtime identifier. useClass asks Nest to construct an implementation; useValue supplies an existing object; useExisting aliases an existing provider instead of creating another instance. The fixture's reader only requires the small read port, not a storage SDK.
+
+### Diagnose the concrete failure
+
+Register STORAGE with a fake adapter that returns a distinctive value. Compile a real TestingModule and resolve Reader. Replace the provider in a second container and verify the change. If the token is missing or a new symbol with the same description is used, diagnose the registration rather than altering the reader.
+
+### Independent exercise and evidence
+
+Design a storage provider registration using useFactory for configuration-dependent construction. Describe how to replace it with useValue in a test without accessing real credentials. Record the selected token and the output from each configured implementation.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** A service creates an adapter directly and cannot be replaced inside TestingModule.
+2. **Diagnose:** Find the responsible Nest container, socket, interceptor, test override or shutdown stage.
+3. **Repair:** A stable injection token separates the contract from the concrete adapter.
+4. **Regression:** Override a symbol token and prove the service consumes an injected fake.
+5. **Safety constraint:** Prefer scoped, explicit provider exports; do not expose secret credential providers globally.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-04-01` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.04.01" labId="lab.node.nestjs-custom-provider-tokens" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-04-01"]} interactive={false} />
+
+## Reflect
+
+Would this repair remain valid if there were two tenants, a stopped database or an interrupted deployment? Which test must run in a real Fastify adapter or WebSocket connection rather than by directly calling a class method? What is the smallest trustworthy negative case?
+
+## Official references
+
+- [NestJS documentation](https://docs.nestjs.com/)
+- [Focused official reference](https://docs.nestjs.com/fundamentals/custom-providers)

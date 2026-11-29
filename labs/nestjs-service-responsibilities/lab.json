@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.nestjs-service-responsibilities",
+  "lessonId": "11.03.01",
+  "title": "NestJS practice: Service responsibilities",
+  "runtime": "node-24-nestjs-12-typescript-6",
+  "starter": "labs/nestjs-service-responsibilities/starter/solution.ts",
+  "solution": "labs/nestjs-service-responsibilities/solution/solution.ts",
+  "tests": "labs/nestjs-service-responsibilities/solution.test.mjs",
+  "expected": "A unit test invokes TasksService directly and rejects blank names; HTTP invokes the same service.",
+  "security": "Validation in a controller alone cannot protect calls from jobs, events and other modules.",
+  "status": "authored",
+  "verify": [
+    "npm run lab:nestjs-11-03-01"
+  ]
+}

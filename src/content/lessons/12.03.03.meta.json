@@ -1,0 +1,40 @@
+{
+  "id": "12.03.03",
+  "title": "MVCC",
+  "description": "Multi-version concurrency control gives transactions visibility rules without requiring reads to block every write. xmin identifies the transaction that created a tuple version.",
+  "trackId": "12",
+  "moduleId": "12.03",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.03.02"
+  ],
+  "objectives": [
+    "Multi-version concurrency control gives transactions visibility rules without requiring reads to block every write. xmin identifies the transaction that created a tuple version.",
+    "Reproduce and explain the negative SQL assertion before changing the solution.",
+    "Inspecting xmin is educational only; it is not a stable application version counter. A true MVCC lesson additionally requires simultaneous readers/writers under Read Committed and Repeatable Read, with independently observed snapshots."
+  ],
+  "labId": "lab.node.postgresql-12-03-03",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/mvcc-intro.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

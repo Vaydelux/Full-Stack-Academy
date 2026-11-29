@@ -1,0 +1,41 @@
+{
+  "id": "11.01.08",
+  "title": "Lab hello API",
+  "trackId": "11",
+  "moduleId": "11.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "description": "A health endpoint must reflect actual service readiness instead of returning a constant green response. With readiness true return 200; with readiness false return 503; check both through real HTTP.",
+  "labId": "lab.node.nestjs-hello-api-capstone",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.01.07"
+  ],
+  "objectives": [
+    "A health endpoint must reflect actual service readiness instead of returning a constant green response.",
+    "With readiness true return 200; with readiness false return 503; check both through real HTTP.",
+    "Bind locally for practice; production readiness requires actual dependency probes and safe failure data."
+  ],
+  "rubric": [
+    "A health endpoint must reflect actual service readiness instead of returning a constant green response.",
+    "With readiness true return 200; with readiness false return 503; check both through real HTTP.",
+    "Bind locally for practice; production readiness requires actual dependency probes and safe failure data."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/recipes/terminus"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

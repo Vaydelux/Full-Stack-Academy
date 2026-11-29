@@ -1,0 +1,114 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Nest guards make an access decision before protected route handling.","GET /private returns 403 with no authorization; authorized test principal can pass.","A toy Bearer string is only an educational fixture; production must verify signed credentials and scope."]} />
+
+## The problem we're solving
+
+A guard always returns true and the route accepts unauthenticated requests. The request pipeline is a composition of stages rather than a single controller method: middleware prepares the request, a guard decides permission, pipes parse inputs, interceptors wrap handler execution and filters normalize failures. Each stage needs its own test because correct TypeScript does not prove real HTTP behavior.
+
+## Build the mental model
+
+Nest guards make an access decision before protected route handling. The stage where the problem occurs matters: moving validation into an authorization check or moving a security decision into a response interceptor can accidentally expose the handler. Trace the request lifecycle from ingress to exit, and record both expected success and denial.
+
+**Prediction:** A guard always returns true and the route accepts unauthenticated requests. Explain whether the handler is reached, and what an HTTP client should observe.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. A toy Bearer string is only an educational fixture; production must verify signed credentials and scope.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-guards-authorization/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the request-pipeline bug" file="labs/nestjs-guards-authorization/starter/solution.ts" expected="A guard always returns true and the route accepts unauthenticated requests.">
+
+```ts
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+@Injectable()
+export class AccessGuard implements CanActivate {
+  canActivate(_context: ExecutionContext) { return true; } // BUG: fail open
+}
+```
+
+**What to inspect:** Distinguish a declaration of a decorator or interface from the actual runtime decision. A guard always returns true and the route accepts unauthenticated requests. Instrument only safe diagnostic markers and do not leak incoming credentials.
+
+</LessonStep>
+
+<LessonStep number={2} title="Repair the correct stage" file="labs/nestjs-guards-authorization/solution/solution.ts" expected="Nest guards make an access decision before protected route handling.">
+
+```ts
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+@Injectable()
+export class AccessGuard implements CanActivate {
+  canActivate(context: ExecutionContext): boolean {
+    const req = context.switchToHttp().getRequest<{ headers: { authorization?: string } }>();
+    return req.headers.authorization === 'Bearer teaching-only';
+  }
+}
+```
+
+**Why this design:** Nest guards make an access decision before protected route handling. A toy Bearer string is only an educational fixture; production must verify signed credentials and scope.
+
+</LessonStep>
+
+<LessonStep number={3} title="Exercise positive and denial cases" file="labs/nestjs-guards-authorization/lab.json" expected="GET /private returns 403 with no authorization; authorized test principal can pass.">
+
+**Positive scenario:** GET /private returns 403 with no authorization; authorized test principal can pass.
+
+**Negative scenario:** Run the original starter against the same assertion; its specific failure should demonstrate: A guard always returns true and the route accepts unauthenticated requests. A compilation error or missing npm dependency is **not** an acceptable negative test.
+
+**Versioned test:** Use an actual Nest 12 application or Nest testing module plus real HTTP requests where appropriate. The test must prove the stage is effective, not merely that the right method name appears in code.
+
+</LessonStep>
+
+## Operational failure analysis
+
+If the UI shows a generic error, classify the failure at the nearest authoritative boundary. A 400 is invalid input, a 403 is denied access, a 404 is missing resource and a 503 is a failed dependency; do not collapse these into one “success” or one database error. Log correlation IDs with bounded length rather than sensitive headers. Run both a happy-path request and a deliberate failure using independently constructed test clients.
+
+**Design decision:** Nest guards make an access decision before protected route handling.
+
+**Regression condition:** GET /private returns 403 with no authorization; authorized test principal can pass.
+
+**Security review:** A toy Bearer string is only an educational fixture; production must verify signed credentials and scope.
+
+<Misconception claim="A guard always returns true and the route accepts unauthenticated requests." correction="Nest guards make an access decision before protected route handling." />
+
+<KnowledgeCheck question="A user presents a valid credential but requests another tenant's private task. What is still necessary?" choices={["Check resource authorization or tenant membership before returning the task.","Trust the task ID because the user logged in.","Use a pipe to convert the ID to a number and allow access.","Hide the task button in the UI."]} correctIndex={0} explanation="Authentication alone does not establish object-level permission." misconception="A guard always returns true and the route accepts unauthenticated requests." lessonId="11.02.03" />
+
+## Applied engineering walkthrough
+
+Authentication establishes who the principal is; authorization decides which action and resource that principal can access. A guard can deny a request before controller execution. The teaching-only bearer string is deliberately not a production credential or JWT verifier. A real service must verify the credential, then check resource membership and tenant ownership; returning false normally yields 403, while an authentication guard may throw 401 explicitly.
+
+### Diagnose the concrete failure
+
+Use the existing guard fixture with absent authorization, an invalid bearer value and its exact teaching value. Expect false, false and true. Then design a real HTTP test that proves a denied request never reaches a protected handler. For a tenant-aware service, also test a valid identity requesting another tenant's object.
+
+### Independent exercise and evidence
+
+Sketch a verified-principal guard followed by a membership policy. State what should happen for no credential, an authenticated non-member and an authorized member. Record the decision and whether the controller/repository executes; never use actual credentials in recorded evidence.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** A guard always returns true and the route accepts unauthenticated requests.
+2. **Diagnose:** Identify exactly where middleware, guards, pipes, interceptors, filters or request context become authoritative.
+3. **Repair:** Nest guards make an access decision before protected route handling.
+4. **Regression:** GET /private returns 403 with no authorization; authorized test principal can pass.
+5. **Trust boundary:** A toy Bearer string is only an educational fixture; production must verify signed credentials and scope.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-02-03` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.02.03" labId="lab.node.nestjs-guards-authorization" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-02-03"]} interactive={false} />
+
+## Reflect
+
+What is the earliest stage that can reject a bad request safely? Which behavior must still be checked by the handler, service or database? How would you test two concurrent requests to catch accidental context mixing or an authorization bypass?
+
+## Official references
+
+- [NestJS overview](https://docs.nestjs.com/)
+- [Focused NestJS documentation](https://docs.nestjs.com/guards)

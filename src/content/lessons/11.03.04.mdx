@@ -1,0 +1,117 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Business code depends on an abstract port injected by a token, not a concrete database constructor.","Override the TASK_STORE token with a fake and verify service behavior without network access.","Concrete storage adapters still must enforce tenant filters and parameterized queries."]} />
+
+## The problem we're solving
+
+TasksService always constructs PostgresTaskStore, making isolated tests impossible. Building a domain feature demands more than a decorated controller. Real services have invariants, dependencies, persistence contracts and externally visible behavior. When any one layer owns work it cannot safely verify, the resulting application becomes difficult to test and may expose private state.
+
+## Build the mental model
+
+Business code depends on an abstract port injected by a token, not a concrete database constructor. Design the feature by drawing arrows from controller → application service → repository/port → persistence. Dependencies should point toward stable contracts; inbound HTTP is an adapter, not the business model. A real Nest module composes these pieces, while transaction boundaries belong near the persistence operation that must be atomic.
+
+**Prediction:** TasksService always constructs PostgresTaskStore, making isolated tests impossible. Name the exact state that differs after this failure, and who can observe it.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Concrete storage adapters still must enforce tenant filters and parameterized queries.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-dependency-inversion/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the domain-layer defect" file="labs/nestjs-dependency-inversion/starter/solution.ts" expected="TasksService always constructs PostgresTaskStore, making isolated tests impossible.">
+
+```ts
+import { Injectable } from '@nestjs/common';
+export class PostgresTaskStore { count() { return 0; } }
+@Injectable()
+export class TasksService {
+  private store = new PostgresTaskStore(); // BUG: hard-coded implementation
+  count() { return this.store.count(); }
+}
+```
+
+**Observation:** TasksService always constructs PostgresTaskStore, making isolated tests impossible. Notice where this source chooses the owning layer and what runtime assertion must fail.
+
+</LessonStep>
+
+<LessonStep number={2} title="Repair the domain boundary" file="labs/nestjs-dependency-inversion/solution/solution.ts" expected="Business code depends on an abstract port injected by a token, not a concrete database constructor.">
+
+```ts
+import { Inject, Injectable } from '@nestjs/common';
+export const TASK_STORE = Symbol('TASK_STORE');
+export interface TaskStore { count(): number; }
+@Injectable()
+export class TasksService {
+  constructor(@Inject(TASK_STORE) private readonly store: TaskStore) {}
+  count() { return this.store.count(); }
+}
+```
+
+**Reasoning:** Business code depends on an abstract port injected by a token, not a concrete database constructor. Concrete storage adapters still must enforce tenant filters and parameterized queries.
+
+</LessonStep>
+
+<LessonStep number={3} title="Qualify the real service contract" file="labs/nestjs-dependency-inversion/lab.json" expected="Override the TASK_STORE token with a fake and verify service behavior without network access.">
+
+**Expected result:** Override the TASK_STORE token with a fake and verify service behavior without network access.
+
+**Negative case:** Run the broken starter through the same dependency container, HTTP harness, or transaction test. Confirm a specific failed assertion caused by the bug, not a package-import failure.
+
+**Security and concurrency check:** Concrete storage adapters still must enforce tenant filters and parameterized queries.
+
+</LessonStep>
+
+## Architecture trade-offs
+
+Directly constructing a service or returning a database entity can be tempting because it reduces boilerplate. It also hides dependency seams and blurs the trust boundary. The practical alternative is not to abstract everything; keep one small interface for a dependency that legitimately varies and enforce invariants in exactly one authoritative place. Favor explicit module imports/exports over globally available providers.
+
+- **Correctness invariant:** Business code depends on an abstract port injected by a token, not a concrete database constructor.
+- **Reproducible failure:** TasksService always constructs PostgresTaskStore, making isolated tests impossible.
+- **Acceptance evidence:** Override the TASK_STORE token with a fake and verify service behavior without network access.
+- **Risk that remains:** Concrete storage adapters still must enforce tenant filters and parameterized queries.
+
+In a multi-request system, repeat the test with two independent users and at least one failure after an intermediate operation. A UI test cannot prove a transaction rollback; only the real persistence adapter can.
+
+<Misconception claim="TasksService always constructs PostgresTaskStore, making isolated tests impossible." correction="Business code depends on an abstract port injected by a token, not a concrete database constructor." />
+
+<KnowledgeCheck question="A TypeScript interface is erased at runtime. How can Nest inject a registered implementation of that interface?" choices={["Use the interface name as a runtime value.","Instantiate a database store in the constructor.","Declare all providers global.","Register and inject the same exported runtime token."]} correctIndex={3} explanation="A runtime token bridges the erased interface and registered implementation." misconception="TasksService always constructs PostgresTaskStore, making isolated tests impossible." lessonId="11.03.04" />
+
+## Applied engineering walkthrough
+
+Dependency inversion separates policy from infrastructure. A TypeScript interface describes the port but does not exist at runtime; Nest needs a token that can identify a provider. A symbol exported from one module preserves identity when imported elsewhere. Register a compatible implementation against the exact token at the composition root. Avoid making domain services construct database clients or read infrastructure configuration themselves.
+
+### Diagnose the concrete failure
+
+Register a TaskStore that returns a distinctive count, then resolve TasksService through a real testing module. Verify the service delegates to the registered implementation. Replace it with a different implementation and repeat. A missing provider registration is a container error, not the semantic red failure that demonstrates hardcoded construction.
+
+### Independent exercise and evidence
+
+Sketch a store port for reading task summaries and two implementations, one memory-backed and one database-backed. Document error semantics and ownership of the database connection. Record the override result and token identity; do not assume a shared interface proves both adapters behave identically.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** TasksService always constructs PostgresTaskStore, making isolated tests impossible.
+2. **Diagnose:** Determine whether the bug belongs to a controller, injectable provider, repository, module export or transaction.
+3. **Repair:** Business code depends on an abstract port injected by a token, not a concrete database constructor.
+4. **Regression:** Override the TASK_STORE token with a fake and verify service behavior without network access.
+5. **Trust boundary:** Concrete storage adapters still must enforce tenant filters and parameterized queries.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-03-04` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.03.04" labId="lab.node.nestjs-dependency-inversion" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-03-04"]} interactive={false} />
+
+## Reflect
+
+What is the narrowest seam that should be replaceable in a test? What would fail if two requests overlap? Which case demands a real PostgreSQL connection instead of a local unit test, and how would you prove an error cannot leave a partial write?
+
+## Official references
+
+- [NestJS documentation](https://docs.nestjs.com/)
+- [Focused official reference](https://docs.nestjs.com/fundamentals/custom-providers)

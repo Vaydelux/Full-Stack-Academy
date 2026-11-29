@@ -1,0 +1,40 @@
+{
+  "id": "12.01.05",
+  "title": "Foreign keys and constraints",
+  "description": "PRIMARY KEY, FOREIGN KEY and CHECK are data invariants, not optional form hints. Constraints reject invalid writes even when the application has a bug.",
+  "trackId": "12",
+  "moduleId": "12.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 55,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.01.04"
+  ],
+  "objectives": [
+    "PRIMARY KEY, FOREIGN KEY and CHECK are data invariants, not optional form hints. Constraints reject invalid writes even when the application has a bug.",
+    "An FK prevents orphan IDs but does not guarantee the same tenant; cross-tenant composite keys and authorization policies are covered later. CHECK constraints accept UNKNOWN, so pair constraints with NOT NULL deliberately.",
+    "Neither UI validation nor TypeScript types prevent direct SQL clients from inserting invalid rows."
+  ],
+  "labId": "lab.node.postgresql-12-01-05",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

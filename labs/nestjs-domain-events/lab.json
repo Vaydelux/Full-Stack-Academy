@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.nestjs-domain-events",
+  "lessonId": "11.03.07",
+  "title": "NestJS practice: Domain events",
+  "runtime": "node-24-nestjs-12-typescript-6",
+  "starter": "labs/nestjs-domain-events/starter/solution.ts",
+  "solution": "labs/nestjs-domain-events/solution/solution.ts",
+  "tests": "labs/nestjs-domain-events/solution.test.mjs",
+  "expected": "On a failed save, no success event is emitted; on confirmation, one event is raised.",
+  "security": "For durable notifications use an outbox or queue; process-local emitters can lose events.",
+  "status": "authored",
+  "verify": [
+    "npm run lab:nestjs-11-03-07"
+  ]
+}

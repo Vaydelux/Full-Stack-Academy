@@ -1,0 +1,40 @@
+{
+  "id": "12.02.01",
+  "title": "Normalization and denormalization",
+  "description": "A normalized model stores each repeating fact in its own relation. Contacts and email addresses have different cardinalities: one contact can own zero, one, or many addresses.",
+  "trackId": "12",
+  "moduleId": "12.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.01.08"
+  ],
+  "objectives": [
+    "A normalized model stores each repeating fact in its own relation. Contacts and email addresses have different cardinalities: one contact can own zero, one, or many addresses.",
+    "The child table has one address per row, a foreign key to its owner, and a compound primary key that rejects a duplicate address for the same person.",
+    "Normalization is a logical data-integrity decision, not a performance guarantee. Denormalized read models must have an explicit refresh and reconciliation strategy."
+  ],
+  "labId": "lab.node.postgresql-12-02-01",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

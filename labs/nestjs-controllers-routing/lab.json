@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.nestjs-controllers-routing",
+  "lessonId": "11.01.02",
+  "title": "NestJS practice: Controllers and routing",
+  "runtime": "node-24-nestjs-12-typescript-6",
+  "starter": "labs/nestjs-controllers-routing/starter/solution.ts",
+  "solution": "labs/nestjs-controllers-routing/solution/solution.ts",
+  "tests": "labs/nestjs-controllers-routing/solution.test.mjs",
+  "expected": "Request /tasks/t1 and confirm t1 is used; request an unknown ID and receive 404.",
+  "security": "Keep URL paths stable, return a 404 for unknown records and avoid exposing errors through string interpolation.",
+  "status": "authored",
+  "verify": [
+    "npm run lab:nestjs-11-01-02"
+  ]
+}

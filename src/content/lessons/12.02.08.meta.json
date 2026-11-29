@@ -1,0 +1,40 @@
+{
+  "id": "12.02.08",
+  "title": "Bug Hunt missing tenant filter",
+  "description": "A correct SQL query can be an authorization vulnerability if it omits the tenant boundary. The result set needs an explicit positive and negative tenant assertion.",
+  "trackId": "12",
+  "moduleId": "12.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 75,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.02.07"
+  ],
+  "objectives": [
+    "A correct SQL query can be an authorization vulnerability if it omits the tenant boundary. The result set needs an explicit positive and negative tenant assertion.",
+    "The tenant predicate reduces the result set before data is returned. The tests insist on known allowed rows and explicit exclusion of cross-tenant rows.",
+    "A hardcoded tenant in a fixture does not enforce authorization in a web app. Production code must bind a verified request tenant, enforce object-level authorization, and preferably add database RLS with independently tested roles."
+  ],
+  "labId": "lab.node.postgresql-12-02-08",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

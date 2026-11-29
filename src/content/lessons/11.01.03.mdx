@@ -1,0 +1,119 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Nest resolves registered providers through the container rather than manual new statements in controllers.","Resolve the controller through Test.createTestingModule and override its service with a fake.","Register the service in the owning module and inject through the constructor."]} />
+
+## The problem we're solving
+
+A controller manually instantiates a service, bypassing DI overrides and per-request lifecycle. A team reviewing a NestJS service must understand *why* this is a failure, not merely memorize decorator names. This lesson isolates the failure in one short source file so the learner can compare the runtime contract before and after the change.
+
+## Build the mental model
+
+Nest resolves registered providers through the container rather than manual new statements in controllers. In NestJS 12, decorators register metadata used by the Nest runtime; the TypeScript class is not automatically a route or managed provider. A running application must still compose its modules, resolve dependencies, and handle failures at the actual HTTP or service boundary.
+
+**Predict:** Before reading the instructor solution, describe the client-visible response or container behavior when the broken starter is used. A controller manually instantiates a service, bypassing DI overrides and per-request lifecycle.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Register the service in the owning module and inject through the constructor.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-injectable-providers/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the incorrect framework behavior" file="labs/nestjs-injectable-providers/starter/solution.ts" expected="A controller manually instantiates a service, bypassing DI overrides and per-request lifecycle.">
+
+```ts
+import { Controller, Get, Module } from '@nestjs/common';
+export class TasksService { count() { return 1; } }
+@Controller('tasks')
+export class TasksController {
+  private readonly tasks = new TasksService(); // BUG: skips container
+  @Get('count') count() { return { count: this.tasks.count() }; }
+}
+@Module({ controllers: [TasksController] })
+export class TasksModule {}
+```
+
+**Observe:** A controller manually instantiates a service, bypassing DI overrides and per-request lifecycle. Ask whether the bug comes from TypeScript syntax, dependency injection metadata, request processing, or server state. Test the *observable effect*, not a substring in source code.
+
+</LessonStep>
+
+<LessonStep number={2} title="Implement a focused NestJS repair" file="labs/nestjs-injectable-providers/solution/solution.ts" expected="Nest resolves registered providers through the container rather than manual new statements in controllers.">
+
+```ts
+import { Controller, Get, Injectable, Module } from '@nestjs/common';
+@Injectable()
+export class TasksService { count() { return 1; } }
+@Controller('tasks')
+export class TasksController {
+  constructor(private readonly tasks: TasksService) {}
+  @Get('count') count() { return { count: this.tasks.count() }; }
+}
+@Module({ controllers: [TasksController], providers: [TasksService] })
+export class TasksModule {}
+```
+
+**Reasoning:** Nest resolves registered providers through the container rather than manual new statements in controllers. Register the service in the owning module and inject through the constructor. This repair does not imply that external users are authorized; it solves only the bounded lesson contract.
+
+</LessonStep>
+
+<LessonStep number={3} title="Prove both boundaries using the real Nest runtime" file="labs/nestjs-injectable-providers/lab.json" expected="Resolve the controller through Test.createTestingModule and override its service with a fake.">
+
+**Instructor acceptance:** Resolve the controller through Test.createTestingModule and override its service with a fake.
+
+**Negative test:** The learner starter must fail because a controller manually instantiates a service, bypassing DI overrides and per-request lifecycle. This should be a semantic assertion failure after the application actually starts, not a missing package or misconfigured test runner.
+
+**Safety case:** Register the service in the owning module and inject through the constructor.
+
+</LessonStep>
+
+## Design alternatives and debugging strategy
+
+A quick workaround would hide the immediate symptom, but it would leave the original ownership or lifecycle error intact. Start by tracing the source that creates the Nest application and the providers registered in its module graph; then inspect the exact request path, active context, or emitted response affected by this lesson. Prefer an isolated test that can be run repeatedly without a live external database or credential.
+
+- **When it is appropriate:** Nest resolves registered providers through the container rather than manual new statements in controllers.
+- **When it is not enough:** If multiple requests, tenants, or worker processes are involved, test the same boundary under concurrency and treat incoming data as untrusted.
+- **How to confirm the repair:** Resolve the controller through Test.createTestingModule and override its service with a fake.
+- **What to document:** The expected failure code, verification command, dependency version, and whether a browser, HTTP, or service-layer test actually executed.
+
+<Misconception claim="A controller manually instantiates a service, bypassing DI overrides and per-request lifecycle." correction="Nest resolves registered providers through the container rather than manual new statements in controllers." />
+
+<KnowledgeCheck question="A test supplies a TasksService override returning 99, but the controller still returns the hardcoded service count. What is the likely design error?" choices={["The HTTP method should be PATCH.","The controller constructed its own service instead of using injection.","The override needs to change the URL.","A provider must always be request-scoped."]} correctIndex={1} explanation="Constructor injection lets the Nest container own and replace dependencies." misconception="A controller manually instantiates a service, bypassing DI overrides and per-request lifecycle." lessonId="11.01.03" />
+
+## Applied engineering walkthrough
+
+A provider is a container-managed dependency. Injectable metadata enables construction, but the provider must also be registered or exported from an imported module. Constructor injection makes dependencies explicit and permits test overrides. A manual new bypasses those overrides and can create inconsistent lifecycle or configuration ownership.
+
+### Diagnose the concrete failure
+
+Follow the constructor dependency from TasksController to TasksService in the module providers array. The existing test overrides the registered service; compare the observed count to the override rather than assuming a class method's default output proves injection. If Nest cannot resolve a dependency, inspect module visibility and injection token before changing the constructor.
+
+### Independent exercise and evidence
+
+Design a TasksRepository interface and an injection token using a symbol. Describe how to supply an in-memory implementation for tests and a database implementation for production. Record whether the override reaches the controller and explain why manual construction would bypass it.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** A controller manually instantiates a service, bypassing DI overrides and per-request lifecycle.
+2. **Diagnose:** Identify the module, provider, request stage, or lifecycle owner responsible for the symptom.
+3. **Repair:** Nest resolves registered providers through the container rather than manual new statements in controllers.
+4. **Regression:** Resolve the controller through Test.createTestingModule and override its service with a fake.
+5. **Trust boundary:** Register the service in the owning module and inject through the constructor.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-01-03` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.01.03" labId="lab.node.nestjs-injectable-providers" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-01-03"]} interactive={false} />
+
+## Reflect
+
+Why does the wrong behavior survive a superficial code review? What observable assertion would detect it reliably after a Nest or TypeScript major upgrade? Which aspect still requires a true service integration test rather than a class-only unit test?
+
+## Official references
+
+- [Canonical Nest documentation](https://docs.nestjs.com/)
+- [Focused Nest documentation](https://docs.nestjs.com/providers)

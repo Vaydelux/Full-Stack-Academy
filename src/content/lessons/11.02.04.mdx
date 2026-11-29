@@ -1,0 +1,119 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["An interceptor should preserve the route result while adding a bounded response envelope or trace metadata.","A handler returning a task remains visible in the intercepted result and contains a request trace ID.","Do not echo access tokens, cookies, or private headers as tracing metadata."]} />
+
+## The problem we're solving
+
+The interceptor discards the route return value, so clients receive unrelated content. The request pipeline is a composition of stages rather than a single controller method: middleware prepares the request, a guard decides permission, pipes parse inputs, interceptors wrap handler execution and filters normalize failures. Each stage needs its own test because correct TypeScript does not prove real HTTP behavior.
+
+## Build the mental model
+
+An interceptor should preserve the route result while adding a bounded response envelope or trace metadata. The stage where the problem occurs matters: moving validation into an authorization check or moving a security decision into a response interceptor can accidentally expose the handler. Trace the request lifecycle from ingress to exit, and record both expected success and denial.
+
+**Prediction:** The interceptor discards the route return value, so clients receive unrelated content. Explain whether the handler is reached, and what an HTTP client should observe.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Do not echo access tokens, cookies, or private headers as tracing metadata.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-interceptors-tracing/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the request-pipeline bug" file="labs/nestjs-interceptors-tracing/starter/solution.ts" expected="The interceptor discards the route return value, so clients receive unrelated content.">
+
+```ts
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
+import { of } from 'rxjs';
+@Injectable()
+export class TraceInterceptor implements NestInterceptor {
+  intercept(_ctx: ExecutionContext, _next: CallHandler) {
+    return of({ ok: true }); // BUG: next.handle() never invoked
+  }
+}
+```
+
+**What to inspect:** Distinguish a declaration of a decorator or interface from the actual runtime decision. The interceptor discards the route return value, so clients receive unrelated content. Instrument only safe diagnostic markers and do not leak incoming credentials.
+
+</LessonStep>
+
+<LessonStep number={2} title="Repair the correct stage" file="labs/nestjs-interceptors-tracing/solution/solution.ts" expected="An interceptor should preserve the route result while adding a bounded response envelope or trace metadata.">
+
+```ts
+import { randomUUID } from 'node:crypto';
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
+import { map } from 'rxjs/operators';
+@Injectable()
+export class TraceInterceptor implements NestInterceptor {
+  intercept(_ctx: ExecutionContext, next: CallHandler) {
+    const traceId = randomUUID();
+    return next.handle().pipe(map(data => ({ data, traceId })));
+  }
+}
+```
+
+**Why this design:** An interceptor should preserve the route result while adding a bounded response envelope or trace metadata. Do not echo access tokens, cookies, or private headers as tracing metadata.
+
+</LessonStep>
+
+<LessonStep number={3} title="Exercise positive and denial cases" file="labs/nestjs-interceptors-tracing/lab.json" expected="A handler returning a task remains visible in the intercepted result and contains a request trace ID.">
+
+**Positive scenario:** A handler returning a task remains visible in the intercepted result and contains a request trace ID.
+
+**Negative scenario:** Run the original starter against the same assertion; its specific failure should demonstrate: The interceptor discards the route return value, so clients receive unrelated content. A compilation error or missing npm dependency is **not** an acceptable negative test.
+
+**Versioned test:** Use an actual Nest 12 application or Nest testing module plus real HTTP requests where appropriate. The test must prove the stage is effective, not merely that the right method name appears in code.
+
+</LessonStep>
+
+## Operational failure analysis
+
+If the UI shows a generic error, classify the failure at the nearest authoritative boundary. A 400 is invalid input, a 403 is denied access, a 404 is missing resource and a 503 is a failed dependency; do not collapse these into one “success” or one database error. Log correlation IDs with bounded length rather than sensitive headers. Run both a happy-path request and a deliberate failure using independently constructed test clients.
+
+**Design decision:** An interceptor should preserve the route result while adding a bounded response envelope or trace metadata.
+
+**Regression condition:** A handler returning a task remains visible in the intercepted result and contains a request trace ID.
+
+**Security review:** Do not echo access tokens, cookies, or private headers as tracing metadata.
+
+<Misconception claim="The interceptor discards the route return value, so clients receive unrelated content." correction="An interceptor should preserve the route result while adding a bounded response envelope or trace metadata." />
+
+<KnowledgeCheck question="An interceptor must add trace metadata without losing the controller result. Which implementation is appropriate?" choices={["Return a constant object without calling next.handle.","Subscribe twice to the handler and return the first result.","Replace the handler result with only the trace ID.","Return next.handle().pipe(map(data => ({ data, traceId })))."]} correctIndex={3} explanation="Transform the downstream observable and preserve its emitted data." misconception="The interceptor discards the route return value, so clients receive unrelated content." lessonId="11.02.04" />
+
+## Applied engineering walkthrough
+
+An interceptor wraps downstream execution through next.handle, which returns an observable. RxJS map transforms successful emitted data; finalize is useful for cleanup or duration observation on success, error or cancellation. The example wraps a route result and generates a trace ID. It does not propagate an existing distributed trace or automatically catch all errors. Avoid manually subscribing, which may duplicate work or break the request lifecycle.
+
+### Diagnose the concrete failure
+
+Compare the starter's response to the route's original value. The solution must preserve the original data inside the envelope and return a bounded UUID trace ID. Count handler invocations; there should be one for the fixture. Test a downstream error separately: map should not turn an exception into a successful response.
+
+### Independent exercise and evidence
+
+Propose a duration interceptor that records safe metadata through finalize without changing the response schema. Define tests for success and thrown errors. Record handler call count, original data, returned envelope and how errors reach the filter.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** The interceptor discards the route return value, so clients receive unrelated content.
+2. **Diagnose:** Identify exactly where middleware, guards, pipes, interceptors, filters or request context become authoritative.
+3. **Repair:** An interceptor should preserve the route result while adding a bounded response envelope or trace metadata.
+4. **Regression:** A handler returning a task remains visible in the intercepted result and contains a request trace ID.
+5. **Trust boundary:** Do not echo access tokens, cookies, or private headers as tracing metadata.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-02-04` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.02.04" labId="lab.node.nestjs-interceptors-tracing" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-02-04"]} interactive={false} />
+
+## Reflect
+
+What is the earliest stage that can reject a bad request safely? Which behavior must still be checked by the handler, service or database? How would you test two concurrent requests to catch accidental context mixing or an authorization bypass?
+
+## Official references
+
+- [NestJS overview](https://docs.nestjs.com/)
+- [Focused NestJS documentation](https://docs.nestjs.com/interceptors)

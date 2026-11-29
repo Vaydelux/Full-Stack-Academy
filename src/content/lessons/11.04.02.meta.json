@@ -1,0 +1,41 @@
+{
+  "id": "11.04.02",
+  "title": "Async module configuration",
+  "trackId": "11",
+  "moduleId": "11.04",
+  "level": "Intermediate",
+  "estimatedMinutes": 65,
+  "description": "Dynamic modules should resolve and validate async configuration before exposing clients to consumers. Resolve the injected config and assert its URL is valid; invalid config must abort startup.",
+  "labId": "lab.node.nestjs-async-module-configuration",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.04.01"
+  ],
+  "objectives": [
+    "Dynamic modules should resolve and validate async configuration before exposing clients to consumers.",
+    "Resolve the injected config and assert its URL is valid; invalid config must abort startup.",
+    "Never log raw credentials, and do not create connections before configuration is validated."
+  ],
+  "rubric": [
+    "Dynamic modules should resolve and validate async configuration before exposing clients to consumers.",
+    "Resolve the injected config and assert its URL is valid; invalid config must abort startup.",
+    "Never log raw credentials, and do not create connections before configuration is validated."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/fundamentals/dynamic-modules"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

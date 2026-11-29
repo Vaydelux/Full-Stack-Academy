@@ -1,0 +1,15 @@
+{
+  "id": "lab.react.forms-query-query-keys",
+  "lessonId": "09.03.01",
+  "title": "Query keys and caching",
+  "runtime": "browser-react-19-tanstack-query-5-node-24",
+  "status": "authored",
+  "starter": "labs/forms-query-query-keys/starter/solution.tsx",
+  "solution": "labs/forms-query-query-keys/solution/solution.tsx",
+  "tests": "labs/forms-query-query-keys/solution.test.mjs",
+  "verify": [
+    "npm run lab:forms-query-query-keys"
+  ],
+  "expected": "Switch between todo and done. Inspect Query Devtools and verify different keys; no cross-filter content leakage. Cancel a request by switching rapidly.",
+  "security": "Never include access tokens or raw private task titles in a query key; tenant scope belongs in a secure key namespace and server authorization."
+}

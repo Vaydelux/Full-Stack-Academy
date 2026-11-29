@@ -1,0 +1,113 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["A request-context value belongs in a per-request async execution scope, not a mutable process global.","Interleave two asynchronous requests and verify each retains its own ID.","Never store access tokens or sensitive user profiles in diagnostic context."]} />
+
+## The problem we're solving
+
+One request overwrites another request's correlation ID under concurrency. The request pipeline is a composition of stages rather than a single controller method: middleware prepares the request, a guard decides permission, pipes parse inputs, interceptors wrap handler execution and filters normalize failures. Each stage needs its own test because correct TypeScript does not prove real HTTP behavior.
+
+## Build the mental model
+
+A request-context value belongs in a per-request async execution scope, not a mutable process global. The stage where the problem occurs matters: moving validation into an authorization check or moving a security decision into a response interceptor can accidentally expose the handler. Trace the request lifecycle from ingress to exit, and record both expected success and denial.
+
+**Prediction:** One request overwrites another request's correlation ID under concurrency. Explain whether the handler is reached, and what an HTTP client should observe.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Never store access tokens or sensitive user profiles in diagnostic context.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-request-context/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the request-pipeline bug" file="labs/nestjs-request-context/starter/solution.ts" expected="One request overwrites another request's correlation ID under concurrency.">
+
+```ts
+let currentRequestId = '';
+export async function withRequest<T>(id: string, work: () => Promise<T>) {
+  currentRequestId = id; // BUG: shared across concurrent requests
+  return work();
+}
+export const requestId = () => currentRequestId;
+```
+
+**What to inspect:** Distinguish a declaration of a decorator or interface from the actual runtime decision. One request overwrites another request's correlation ID under concurrency. Instrument only safe diagnostic markers and do not leak incoming credentials.
+
+</LessonStep>
+
+<LessonStep number={2} title="Repair the correct stage" file="labs/nestjs-request-context/solution/solution.ts" expected="A request-context value belongs in a per-request async execution scope, not a mutable process global.">
+
+```ts
+import { AsyncLocalStorage } from 'node:async_hooks';
+const context = new AsyncLocalStorage<{ id: string }>();
+export async function withRequest<T>(id: string, work: () => Promise<T>): Promise<T> {
+  return context.run({ id }, work);
+}
+export const requestId = () => context.getStore()?.id;
+```
+
+**Why this design:** A request-context value belongs in a per-request async execution scope, not a mutable process global. Never store access tokens or sensitive user profiles in diagnostic context.
+
+</LessonStep>
+
+<LessonStep number={3} title="Exercise positive and denial cases" file="labs/nestjs-request-context/lab.json" expected="Interleave two asynchronous requests and verify each retains its own ID.">
+
+**Positive scenario:** Interleave two asynchronous requests and verify each retains its own ID.
+
+**Negative scenario:** Run the original starter against the same assertion; its specific failure should demonstrate: One request overwrites another request's correlation ID under concurrency. A compilation error or missing npm dependency is **not** an acceptable negative test.
+
+**Versioned test:** Use an actual Nest 12 application or Nest testing module plus real HTTP requests where appropriate. The test must prove the stage is effective, not merely that the right method name appears in code.
+
+</LessonStep>
+
+## Operational failure analysis
+
+If the UI shows a generic error, classify the failure at the nearest authoritative boundary. A 400 is invalid input, a 403 is denied access, a 404 is missing resource and a 503 is a failed dependency; do not collapse these into one “success” or one database error. Log correlation IDs with bounded length rather than sensitive headers. Run both a happy-path request and a deliberate failure using independently constructed test clients.
+
+**Design decision:** A request-context value belongs in a per-request async execution scope, not a mutable process global.
+
+**Regression condition:** Interleave two asynchronous requests and verify each retains its own ID.
+
+**Security review:** Never store access tokens or sensitive user profiles in diagnostic context.
+
+<Misconception claim="One request overwrites another request's correlation ID under concurrency." correction="A request-context value belongs in a per-request async execution scope, not a mutable process global." />
+
+<KnowledgeCheck question="Request A awaits a promise while request B begins. How can each retain its own correlation ID?" choices={["Use a distinct AsyncLocalStorage.run store for each request.","Keep the most recent ID in one global variable.","Assign every request the same constant ID.","Read the request ID only after all requests finish."]} correctIndex={0} explanation="Async-local stores follow their own asynchronous execution chains." misconception="One request overwrites another request's correlation ID under concurrency." lessonId="11.02.07" />
+
+## Applied engineering walkthrough
+
+AsyncLocalStorage associates data with an asynchronous execution chain. The solution calls run with a distinct store for each request; asynchronous work within that callback sees its own store. Outside the scope, getStore can be undefined. It is not a durable distributed context, and a correlation ID must not be treated as a verified principal. Avoid storing secrets or mutable shared request objects in the context.
+
+### Diagnose the concrete failure
+
+Start request A and hold it at a promise barrier. While A is pending, start B and read B's ID. Release A and read A's ID; both must match their own scope. After completion, no store should be visible in the outer scope. The original global-value design fails when B overwrites A during the await.
+
+### Independent exercise and evidence
+
+Extend the pure context test with a nested scope and an exception. Predict which ID is visible before, inside and after the nested call and after rejection. Record the sequence rather than relying on arbitrary sleep delays. In an integrated HTTP app, start the scope in middleware and verify two concurrent requests.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** One request overwrites another request's correlation ID under concurrency.
+2. **Diagnose:** Identify exactly where middleware, guards, pipes, interceptors, filters or request context become authoritative.
+3. **Repair:** A request-context value belongs in a per-request async execution scope, not a mutable process global.
+4. **Regression:** Interleave two asynchronous requests and verify each retains its own ID.
+5. **Trust boundary:** Never store access tokens or sensitive user profiles in diagnostic context.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-02-07` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.02.07" labId="lab.node.nestjs-request-context" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-02-07"]} interactive={false} />
+
+## Reflect
+
+What is the earliest stage that can reject a bad request safely? Which behavior must still be checked by the handler, service or database? How would you test two concurrent requests to catch accidental context mixing or an authorization bypass?
+
+## Official references
+
+- [NestJS overview](https://docs.nestjs.com/)
+- [Focused NestJS documentation](https://docs.nestjs.com/recipes/async-local-storage)

@@ -1,0 +1,41 @@
+{
+  "id": "11.04.07",
+  "title": "Health endpoints",
+  "trackId": "11",
+  "moduleId": "11.04",
+  "level": "Intermediate",
+  "estimatedMinutes": 65,
+  "description": "Liveness and readiness answer different operational questions and must not both report success during an outage. With a failed dependency, /live stays 200 while /ready returns HTTP 503.",
+  "labId": "lab.node.nestjs-health-endpoints",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.04.06"
+  ],
+  "objectives": [
+    "Liveness and readiness answer different operational questions and must not both report success during an outage.",
+    "With a failed dependency, /live stays 200 while /ready returns HTTP 503.",
+    "Avoid leaking internal hostnames or diagnostic credentials in public health responses."
+  ],
+  "rubric": [
+    "Liveness and readiness answer different operational questions and must not both report success during an outage.",
+    "With a failed dependency, /live stays 200 while /ready returns HTTP 503.",
+    "Avoid leaking internal hostnames or diagnostic credentials in public health responses."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/recipes/terminus"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

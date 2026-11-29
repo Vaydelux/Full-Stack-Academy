@@ -1,0 +1,124 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Use useMutation for writes, attach one logical idempotency key, and invalidate all affected query views after confirmed success.","Create with a valid key; verify one 201, then a GET refreshes the matching list. A 422 must never produce an invalidation-based success state.","A retry that regenerates the idempotency key may produce duplicate tasks. Avoid retrying unauthorized or validation failures automatically."]} />
+
+## The problem we're solving
+
+A newly created task shows a green success toast, but it does not appear in any filtered list because the POST mutation was not followed by a cache invalidation.
+
+**Broken behavior in the starter:** The starter sends a POST without invalidating task-list queries and has no idempotency contract.
+
+## Build the mental model
+
+Queries describe remote reads; mutations perform writes. Invalidate the relevant query namespace when writes succeed, then let refetch reconcile client state with server truth.
+
+**Predict before coding:** After a valid 201 POST, the task should appear in the refreshed todo list even when that list is separately cached from done/doing views.
+
+**Runtime and trust boundary:** This lesson uses TanStack Query 5, React 19, TypeScript 5 and an unauthenticated, in-memory loopback Task API. Its local browser/SSR exercise has an intentionally faulty starter and an instructor solution. Do not deploy this teaching API as a public, authenticated service.
+
+## Prerequisites and preflight
+
+Complete the canonical prerequisites, especially RHF module 09.02. Install the isolated React exercise dependencies with `npm ci --prefix examples/forms-query-vertical/react-client` and open `labs/forms-query-mutation-invalidation/starter/solution.tsx`. Compare the instructor version only after reproducing the defect. Run `npm run lab:forms-query-mutation-invalidation` from the repository root with Node 24 and a local Chromium installation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the faulty remote-state assumption" file="labs/forms-query-mutation-invalidation/starter/solution.tsx" expected="The starter sends a POST without invalidating task-list queries and has no idempotency contract.">
+
+```tsx
+import { useMutation } from '@tanstack/react-query';
+export function CreateTask(){
+ const create=useMutation({mutationFn:()=>fetch('/api/tasks',{method:'POST',body:'{}'})});
+ return <button onClick={()=>create.mutate()}>Create</button>;
+}
+```
+
+**Why it fails:** A newly created task shows a green success toast, but it does not appear in any filtered list because the POST mutation was not followed by a cache invalidation.
+
+</LessonStep>
+
+<LessonStep number={2} title="Implement the correct TanStack Query behavior" file="labs/forms-query-mutation-invalidation/solution/solution.tsx" expected="After a valid 201 POST, the task should appear in the refreshed todo list even when that list is separately cached from done/doing views.">
+
+```tsx
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+export function CreateTask(){
+ const client=useQueryClient();
+ const create=useMutation({
+  mutationFn:async({title,key}:{title:string;key:string})=>{
+   const response=await fetch('/api/tasks',{method:'POST',headers:{
+    'content-type':'application/json','idempotency-key':key
+   },body:JSON.stringify({title,priority:'normal'})});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   return response.json();
+  },
+  retry:false,
+  onSuccess:async()=>{await client.invalidateQueries({queryKey:['tasks']});},
+ });
+ return <button type="button" disabled={create.isPending}
+  onClick={()=>create.mutate({title:'Practice cache invalidation',key:crypto.randomUUID()})}>
+  {create.isPending?'Saving…':'Create task'}
+ </button>;
+}
+```
+
+**What changed:** Queries describe remote reads; mutations perform writes. Invalidate the relevant query namespace when writes succeed, then let refetch reconcile client state with server truth.
+
+</LessonStep>
+
+<LessonStep number={3} title="Assert real HTTP and cache behavior" file="labs/forms-query-mutation-invalidation/lab.json" expected="Create with a valid key; verify one 201, then a GET refreshes the matching list. A 422 must never produce an invalidation-based success state.">
+
+**Observe:** Create with a valid key; verify one 201, then a GET refreshes the matching list. A 422 must never produce an invalidation-based success state.
+
+**Required evidence before publishing:** Use real installed TanStack Query with a mounted QueryClientProvider and an actual loopback HTTP fixture. Record the expected red assertion for the starter and a green assertion for the instructor. Inspect request counts and body shape; static source checks are insufficient for release.
+
+**Boundary:** A retry that regenerates the idempotency key may produce duplicate tasks. Avoid retrying unauthorized or validation failures automatically.
+
+</LessonStep>
+
+<Misconception claim="The starter sends a POST without invalidating task-list queries and has no idempotency contract." correction="Queries describe remote reads; mutations perform writes. Invalidate the relevant query namespace when writes succeed, then let refetch reconcile client state with server truth." />
+
+<KnowledgeCheck question="Creating a task changes both todo and all-task views. What should happen after the server confirms?" choices={["Invalidate or update every affected query view using the known key structure.","Only change the form field.","Disable all future reads.","Invalidate unrelated user queries."]} correctIndex={0} explanation="Mutation confirmation and read-cache freshness are distinct; update or invalidate affected views deliberately." misconception="The starter sends a POST without invalidating task-list queries and has no idempotency contract." lessonId="09.03.03" />
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** The starter sends a POST without invalidating task-list queries and has no idempotency contract.
+2. **Diagnose:** Trace the query key, cancellation boundary, remote response, cache update and invalidation.
+3. **Repair:** Use useMutation for writes, attach one logical idempotency key, and invalidate all affected query views after confirmed success.
+4. **Regression:** Create with a valid key; verify one 201, then a GET refreshes the matching list. A 422 must never produce an invalidation-based success state.
+5. **Security and operations:** A retry that regenerates the idempotency key may produce duplicate tasks. Avoid retrying unauthorized or validation failures automatically.
+
+## Production decision guide: acknowledge writes before refreshing reads
+
+`useMutation` models a write whose success or failure is independent from query observation. On a confirmed successful create, invalidate every list view whose membership or aggregate count might have changed. Invalidation does not mean the original POST succeeded, and blindly displaying success because a GET refreshed can obscure a failed mutation.
+
+| Write outcome | UI response | Cache decision |
+| --- | --- | --- |
+| 201 confirmed | Show accepted create | Invalidate affected task views |
+| 422 validation failure | Keep draft and show field error | Do not claim success |
+| Ambiguous lost response | Preserve logical retry key | Reconcile before creating again |
+| 401/403 denied | Show access failure | Never retry automatically as an authorized write |
+
+**Independent exercise:** Create one task and observe a single POST followed by refreshed GET data. Repeat with a 422 and assert that no success state or success-only cache invalidation occurs. Toggle between filtered lists to verify the newly created record appears only where it belongs.
+
+**Idempotency rule:** For retries of the same logical mutation, preserve the payload and idempotency key. Generating a new key can double-create resources after response loss; automatic retries must be bounded and conditional on the failure type.
+
+## Applied debugging clinic
+
+Create a task while two list filters have cached results. Identify affected keys, await the mutation and observe subsequent GETs. A 422 response should keep the draft and must not produce a confirmed task. An unrelated profile cache should not be invalidated simply because a task changed.
+
+**Evidence to record:** query identity, request outcome, cache state before and after the action, and the recovery decision. Separate observed network behavior from what the UI displays. Re-run the original failing interaction after the repair.
+
+## Guided local lab
+
+The published `labs/forms-query-mutation-invalidation/` exercise includes an intentionally red starter, a corrected instructor solution and a real TanStack Query 5 Chromium cache/HTTP acceptance test. Run `npm run lab:forms-query-mutation-invalidation` to verify the exercise locally. This teaching example does not provide production authentication or access control.
+
+<LabGate lessonId="09.03.03" labId="lab.react.forms-query-mutation-invalidation" commands={["npm run lab:forms-query-mutation-invalidation","npm run test:labs"]} interactive={false} />
+
+## Reflect
+
+What should happen if the server returns an old result, a 409 stale cursor, a 412 conditional-write conflict or a network error? Which layer owns each recovery decision?
+
+## Official references
+
+- [Primary official reference](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations)
+- [Supporting official reference](https://tanstack.com/query/latest/docs/framework/react/guides/mutations)

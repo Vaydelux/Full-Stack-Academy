@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.nestjs-domain-entities-dtos",
+  "lessonId": "11.03.03",
+  "title": "NestJS practice: Domain entities vs DTOs",
+  "runtime": "node-24-nestjs-12-typescript-6",
+  "starter": "labs/nestjs-domain-entities-dtos/starter/solution.ts",
+  "solution": "labs/nestjs-domain-entities-dtos/solution/solution.ts",
+  "tests": "labs/nestjs-domain-entities-dtos/solution.test.mjs",
+  "expected": "An account DTO response has only public id and displayName; hidden fields are absent.",
+  "security": "DTO shaping is not role authorization; enforce permissions before selecting records.",
+  "status": "authored",
+  "verify": [
+    "npm run lab:nestjs-11-03-03"
+  ]
+}

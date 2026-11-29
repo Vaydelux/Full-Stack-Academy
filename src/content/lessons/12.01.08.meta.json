@@ -1,0 +1,40 @@
+{
+  "id": "12.01.08",
+  "title": "Lab query workbook",
+  "description": "A realistic query combines joins, tenant/user boundaries, filtering, grouping, and deterministic output, then proves both expected rows and excluded rows.",
+  "trackId": "12",
+  "moduleId": "12.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 85,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.01.07"
+  ],
+  "objectives": [
+    "A realistic query combines joins, tenant/user boundaries, filtering, grouping, and deterministic output, then proves both expected rows and excluded rows.",
+    "Trace cardinality from users to projects to tasks. Consider a user with no projects, a project with no tasks, a NULL estimate and a task in another tenant. Verify empty groups and security exclusions in addition to happy-path totals.",
+    "JOIN and GROUP BY can produce plausible counts while still double-counting rows, dropping empty groups or leaking tenant data."
+  ],
+  "labId": "lab.node.postgresql-12-01-08",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

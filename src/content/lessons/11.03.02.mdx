@@ -1,0 +1,118 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Domain services should use an injectable repository contract instead of building SQL strings.","A hostile quote-containing title is passed as a parameter rather than interpolated SQL.","Use parameterized queries and server-side tenant predicates in real database tests."]} />
+
+## The problem we're solving
+
+A task title is concatenated into a raw SQL query, allowing injection. Building a domain feature demands more than a decorated controller. Real services have invariants, dependencies, persistence contracts and externally visible behavior. When any one layer owns work it cannot safely verify, the resulting application becomes difficult to test and may expose private state.
+
+## Build the mental model
+
+Domain services should use an injectable repository contract instead of building SQL strings. Design the feature by drawing arrows from controller → application service → repository/port → persistence. Dependencies should point toward stable contracts; inbound HTTP is an adapter, not the business model. A real Nest module composes these pieces, while transaction boundaries belong near the persistence operation that must be atomic.
+
+**Prediction:** A task title is concatenated into a raw SQL query, allowing injection. Name the exact state that differs after this failure, and who can observe it.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Use parameterized queries and server-side tenant predicates in real database tests.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-repository-pattern/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the domain-layer defect" file="labs/nestjs-repository-pattern/starter/solution.ts" expected="A task title is concatenated into a raw SQL query, allowing injection.">
+
+```ts
+export interface QueryClient { query(sql: string): Promise<unknown>; }
+export class TaskRepository {
+  constructor(private readonly db: QueryClient) {}
+  findTitle(title: string) {
+    return this.db.query("SELECT * FROM tasks WHERE title = '" + title + "'"); // BUG
+  }
+}
+```
+
+**Observation:** A task title is concatenated into a raw SQL query, allowing injection. Notice where this source chooses the owning layer and what runtime assertion must fail.
+
+</LessonStep>
+
+<LessonStep number={2} title="Repair the domain boundary" file="labs/nestjs-repository-pattern/solution/solution.ts" expected="Domain services should use an injectable repository contract instead of building SQL strings.">
+
+```ts
+export interface QueryClient {
+  query(sql: string, params: readonly unknown[]): Promise<unknown>;
+}
+export class TaskRepository {
+  constructor(private readonly db: QueryClient) {}
+  findTitle(title: string) {
+    return this.db.query('SELECT * FROM tasks WHERE title = $1', [title]);
+  }
+}
+```
+
+**Reasoning:** Domain services should use an injectable repository contract instead of building SQL strings. Use parameterized queries and server-side tenant predicates in real database tests.
+
+</LessonStep>
+
+<LessonStep number={3} title="Qualify the real service contract" file="labs/nestjs-repository-pattern/lab.json" expected="A hostile quote-containing title is passed as a parameter rather than interpolated SQL.">
+
+**Expected result:** A hostile quote-containing title is passed as a parameter rather than interpolated SQL.
+
+**Negative case:** Run the broken starter through the same dependency container, HTTP harness, or transaction test. Confirm a specific failed assertion caused by the bug, not a package-import failure.
+
+**Security and concurrency check:** Use parameterized queries and server-side tenant predicates in real database tests.
+
+</LessonStep>
+
+## Architecture trade-offs
+
+Directly constructing a service or returning a database entity can be tempting because it reduces boilerplate. It also hides dependency seams and blurs the trust boundary. The practical alternative is not to abstract everything; keep one small interface for a dependency that legitimately varies and enforce invariants in exactly one authoritative place. Favor explicit module imports/exports over globally available providers.
+
+- **Correctness invariant:** Domain services should use an injectable repository contract instead of building SQL strings.
+- **Reproducible failure:** A task title is concatenated into a raw SQL query, allowing injection.
+- **Acceptance evidence:** A hostile quote-containing title is passed as a parameter rather than interpolated SQL.
+- **Risk that remains:** Use parameterized queries and server-side tenant predicates in real database tests.
+
+In a multi-request system, repeat the test with two independent users and at least one failure after an intermediate operation. A UI test cannot prove a transaction rollback; only the real persistence adapter can.
+
+<Misconception claim="A task title is concatenated into a raw SQL query, allowing injection." correction="Domain services should use an injectable repository contract instead of building SQL strings." />
+
+<KnowledgeCheck question="A user title contains an apostrophe. How should a repository safely supply it to PostgreSQL?" choices={["Remove all punctuation from legitimate titles.","Put the title in a bound parameter array.","Concatenate it into SQL after trimming.","Use the title as an SQL column name."]} correctIndex={1} explanation="Bound values remain data instead of becoming SQL syntax." misconception="A task title is concatenated into a raw SQL query, allowing injection." lessonId="11.03.02" />
+
+## Applied engineering walkthrough
+
+A repository is a boundary around persistence. The service supplies domain inputs; the adapter supplies SQL and bound values. In this example the title occupies a value placeholder, not part of the query text. Parameterization does not authorize access, and it cannot bind SQL identifiers such as a column name. Production queries also need explicit tenant predicates and a projection of required columns; SELECT * is only illustrative here.
+
+### Diagnose the concrete failure
+
+Use a fake query client that records the SQL string and parameter array. Compare a normal title and a title containing an apostrophe. Both must use identical SQL text and distinct parameter values. The intentionally broken starter changes SQL text instead. A recording fake proves the binding contract only, not actual PostgreSQL execution or tenant isolation.
+
+### Independent exercise and evidence
+
+Design a repository method to list titles within an authorized workspace. Add a tenant predicate, an explicit selected-column list and a bounded limit. Record the resulting SQL and argument array for two distinct workspaces. Later run the same contract against a disposable PostgreSQL schema.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** A task title is concatenated into a raw SQL query, allowing injection.
+2. **Diagnose:** Determine whether the bug belongs to a controller, injectable provider, repository, module export or transaction.
+3. **Repair:** Domain services should use an injectable repository contract instead of building SQL strings.
+4. **Regression:** A hostile quote-containing title is passed as a parameter rather than interpolated SQL.
+5. **Trust boundary:** Use parameterized queries and server-side tenant predicates in real database tests.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-03-02` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.03.02" labId="lab.node.nestjs-repository-pattern" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-03-02"]} interactive={false} />
+
+## Reflect
+
+What is the narrowest seam that should be replaceable in a test? What would fail if two requests overlap? Which case demands a real PostgreSQL connection instead of a local unit test, and how would you prove an error cannot leave a partial write?
+
+## Official references
+
+- [NestJS documentation](https://docs.nestjs.com/)
+- [Focused official reference](https://docs.nestjs.com/fundamentals/custom-providers)

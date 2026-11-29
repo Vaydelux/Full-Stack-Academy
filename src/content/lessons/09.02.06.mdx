@@ -1,0 +1,127 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Understand isDirty, dirtyFields, defaultValues, reset(), and preserving drafts after a failed request.","Enter a nonempty title, force server 503, and verify the field remains dirty. Repeat with 201 and confirm reset clears it.","Do not store private form drafts or server error bodies into telemetry by default; client state may contain sensitive data."]} />
+
+## The problem we're solving
+
+A form clears its inputs at the start of every submit, then a 503 response arrives. The learner must retype the entire task and loses the failed request context.
+
+**What breaks in the learner starter:** The starter resets before the HTTP response is confirmed, destroying user input on failure.
+
+## Build the mental model
+
+Reset defines a new baseline and changes dirty state. Only reset after a confirmed successful mutation; preserve draft values after errors.
+
+**Predict before coding:** After a 500 response, isDirty stays true and the typed title remains; after a 201 success, the form resets to its initial defaults.
+
+**Scope:** This lesson demonstrates React Hook Form 7 and React 19 in a local educational exercise. The companion loopback Task API is unauthenticated and in-memory. The published lab includes a deliberately faulty starter and a tested instructor solution; neither substitutes for production authorization.
+
+## Prerequisites and preflight
+
+Review the canonical prerequisites and install the isolated React exercise dependencies with `npm ci --prefix examples/forms-query-vertical/react-client`. The published starter and solution are in `labs/forms-query-reset-dirty/`. Run `npm run lab:forms-query-reset-dirty` locally. The starter intentionally fails a behavior assertion; repair it and compare with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the red starter" file="labs/forms-query-reset-dirty/starter/solution.tsx" expected="The starter resets before the HTTP response is confirmed, destroying user input on failure.">
+
+```tsx
+import { useForm } from 'react-hook-form';
+export default function SettingsForm(){
+ const {register,handleSubmit,reset}=useForm<{title:string}>({defaultValues:{title:''}});
+ return <form onSubmit={handleSubmit(async data=>{
+  reset(); // loses the only draft if the next request fails
+  await fetch('/api/tasks',{method:'POST',body:JSON.stringify(data)});
+ })}><label>Title<input {...register('title')}/></label><button>Save</button></form>;
+}
+```
+
+**Observe:** A form clears its inputs at the start of every submit, then a 503 response arrives. The learner must retype the entire task and loses the failed request context.
+
+</LessonStep>
+
+<LessonStep number={2} title="Apply the instructor repair" file="labs/forms-query-reset-dirty/solution/solution.tsx" expected="After a 500 response, isDirty stays true and the typed title remains; after a 201 success, the form resets to its initial defaults.">
+
+```tsx
+import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+export default function SettingsForm(){
+ const {register,handleSubmit,reset,formState:{isDirty,isSubmitting}}=useForm<{title:string}>({defaultValues:{title:''}});
+ const [message,setMessage]=useState('');
+ return <form onSubmit={handleSubmit(async data=>{
+  try{
+   const response=await fetch('/api/tasks',{method:'POST',
+    headers:{'content-type':'application/json','idempotency-key':crypto.randomUUID()},
+    body:JSON.stringify({title:data.title,priority:'normal'})});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   reset({title:''});setMessage('Saved');
+  }catch{setMessage('Save failed; your draft is preserved');}
+ })}>
+  <label htmlFor="title">Title</label><input id="title" {...register('title',{required:true,minLength:3})}/>
+  <button disabled={isSubmitting||!isDirty}>Save</button>
+  <output aria-live="polite">{message}</output>
+ </form>;
+}
+```
+
+**Why:** Reset defines a new baseline and changes dirty state. Only reset after a confirmed successful mutation; preserve draft values after errors.
+
+</LessonStep>
+
+<LessonStep number={3} title="Verify behavior at the real boundary" file="labs/forms-query-reset-dirty/lab.json" expected="Enter a nonempty title, force server 503, and verify the field remains dirty. Repeat with 201 and confirm reset clears it.">
+
+**Acceptance scenario:** Enter a nonempty title, force server 503, and verify the field remains dirty. Repeat with 201 and confirm reset clears it.
+
+**Debug the failure:** reproduce the bad behavior in the starter, make the smallest correction, then repeat the positive case and a genuinely failing negative case. This must be automated using real RHF/React packages and a DOM harness before the lesson is published.
+
+**Trust boundary:** Do not store private form drafts or server error bodies into telemetry by default; client state may contain sensitive data.
+
+</LessonStep>
+
+<Misconception claim="The starter resets before the HTTP response is confirmed, destroying user input on failure." correction="Reset defines a new baseline and changes dirty state. Only reset after a confirmed successful mutation; preserve draft values after errors." />
+
+<KnowledgeCheck question="A background fetch returns while the user is editing. Which action prevents silent loss?" choices={["Reset on every response.","Explicitly decide whether to keep dirty values, merge or ask to discard.","Replace the form with the last fetched object regardless of edits.","Mark every field dirty forever."]} correctIndex={1} explanation="Reset defines the baseline; background refresh must follow an explicit dirty-state policy." misconception="The starter resets before the HTTP response is confirmed, destroying user input on failure." lessonId="09.02.06" />
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** The starter resets before the HTTP response is confirmed, destroying user input on failure.
+2. **Diagnose:** Locate who owns the current value, where it is transformed, and which effect or async boundary can invalidate assumptions.
+3. **Repair:** Understand isDirty, dirtyFields, defaultValues, reset(), and preserving drafts after a failed request.
+4. **Regression:** Enter a nonempty title, force server 503, and verify the field remains dirty. Repeat with 201 and confirm reset clears it.
+5. **Operational boundary:** Do not store private form drafts or server error bodies into telemetry by default; client state may contain sensitive data.
+
+## Production decision guide: reset only after a confirmation
+
+`isDirty` compares current values against RHF defaults; it is not a database-persistence signal. `dirtyFields` describes per-field edits, not what an API accepted. Calling `reset()` before the result arrives can destroy the only surviving user draft if the request fails or the response is lost.
+
+| Transition | Expected draft | Reset policy |
+| --- | --- | --- |
+| Initial edit | Keep typed value | No reset |
+| Request pending | Keep value, prevent duplicates | No reset |
+| Server returns 503 | Keep value for retry | No reset |
+| Server confirms 201 | Display confirmation | Reset to intended baseline |
+
+**Independent exercise:** Save a valid title with a forced 503, inspect `isDirty` and confirm the text remains editable. Repeat with a 201 and confirm the reset. Explain why a loading spinner is not a saved acknowledgement.
+
+**Advanced boundary:** If the server normalizes the saved record, an edit form should reset against the *confirmed server value* rather than an arbitrary initial value. New remote data arriving during a dirty edit needs an explicit conflict policy. Do not send private draft content into analytics or error telemetry by default.
+
+## Applied debugging clinic
+
+Load Alpha, edit to Beta, receive Gamma from a background refresh and compare three policies: preserve Beta, explicitly discard to Gamma, or reconcile field by field. Test a reset after successful save using the server-confirmed result, not the original defaults.
+
+**Evidence to record:** the initial state, action, observed result, expected result and smallest repair. Explain whether the defect belongs to the form, rendered widget, or HTTP boundary. Re-run the original failing interaction after the repair.
+
+## Guided local lab
+
+Run the published `labs/forms-query-reset-dirty/` exercise using `npm run lab:forms-query-reset-dirty`. The starter must fail its intended behavior test and the instructor solution must pass. Browser validation and server authorization remain separate.
+
+<LabGate lessonId="09.02.06" labId="lab.react.forms-query-reset-dirty" commands={["npm run lab:forms-query-reset-dirty","npm run test:labs"]} interactive={false} />
+
+## Reflect
+
+What did the learner believe to be the source of truth before the repair? What user-visible state would diverge under failure, cancellation or a stale server response?
+
+## Official references
+
+- [Primary official reference](https://react-hook-form.com/docs/useform/reset)
+- [Supporting official reference](https://react-hook-form.com/docs/useform/formstate)

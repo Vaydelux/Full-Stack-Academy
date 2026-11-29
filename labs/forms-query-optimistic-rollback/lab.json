@@ -1,0 +1,15 @@
+{
+  "id": "lab.react.forms-query-optimistic-rollback",
+  "lessonId": "09.03.04",
+  "title": "Optimistic updates and rollback",
+  "runtime": "browser-react-19-tanstack-query-5-node-24",
+  "status": "authored",
+  "starter": "labs/forms-query-optimistic-rollback/starter/solution.tsx",
+  "solution": "labs/forms-query-optimistic-rollback/solution/solution.tsx",
+  "tests": "labs/forms-query-optimistic-rollback/solution.test.mjs",
+  "verify": [
+    "npm run lab:forms-query-optimistic-rollback"
+  ],
+  "expected": "Force DELETE 404 or transport failure. The cached row must be restored. Success must invalidate server data. Disable concurrent deletes or implement version-aware compensation.",
+  "security": "Snapshot rollback only remains correct when conflicting updates are serialized or reconciled; overlapping optimistic mutations need a more careful policy."
+}

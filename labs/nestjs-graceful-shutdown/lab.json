@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.nestjs-graceful-shutdown",
+  "lessonId": "11.04.04",
+  "title": "NestJS practice: Lifecycle graceful shutdown",
+  "runtime": "node-24-nestjs-12-typescript-6",
+  "starter": "labs/nestjs-graceful-shutdown/starter/solution.ts",
+  "solution": "labs/nestjs-graceful-shutdown/solution/solution.ts",
+  "tests": "labs/nestjs-graceful-shutdown/solution.test.mjs",
+  "expected": "After shutdown, a spy confirms the resource's close method was called exactly once.",
+  "security": "Handle SIGTERM with bounded work; never continue accepting traffic after critical dependency loss.",
+  "status": "authored",
+  "verify": [
+    "npm run lab:nestjs-11-04-04"
+  ]
+}

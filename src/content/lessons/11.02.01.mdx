@@ -1,0 +1,118 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Middleware has to call next exactly once after attaching safe request data.","GET /tasks completes and carries a correlation ID without hanging.","Do not create a trust boundary from an unverified client-supplied header."]} />
+
+## The problem we're solving
+
+The HTTP handler never runs because middleware forgets to call next. The request pipeline is a composition of stages rather than a single controller method: middleware prepares the request, a guard decides permission, pipes parse inputs, interceptors wrap handler execution and filters normalize failures. Each stage needs its own test because correct TypeScript does not prove real HTTP behavior.
+
+## Build the mental model
+
+Middleware has to call next exactly once after attaching safe request data. The stage where the problem occurs matters: moving validation into an authorization check or moving a security decision into a response interceptor can accidentally expose the handler. Trace the request lifecycle from ingress to exit, and record both expected success and denial.
+
+**Prediction:** The HTTP handler never runs because middleware forgets to call next. Explain whether the handler is reached, and what an HTTP client should observe.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Do not create a trust boundary from an unverified client-supplied header.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-middleware-execution/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the request-pipeline bug" file="labs/nestjs-middleware-execution/starter/solution.ts" expected="The HTTP handler never runs because middleware forgets to call next.">
+
+```ts
+import { Injectable, NestMiddleware } from '@nestjs/common';
+@Injectable()
+export class CorrelationMiddleware implements NestMiddleware {
+  use(req: { correlationId?: string }, _res: unknown, next: () => void) {
+    req.correlationId = 'fixed-id';
+    // BUG: request never reaches its handler.
+  }
+}
+```
+
+**What to inspect:** Distinguish a declaration of a decorator or interface from the actual runtime decision. The HTTP handler never runs because middleware forgets to call next. Instrument only safe diagnostic markers and do not leak incoming credentials.
+
+</LessonStep>
+
+<LessonStep number={2} title="Repair the correct stage" file="labs/nestjs-middleware-execution/solution/solution.ts" expected="Middleware has to call next exactly once after attaching safe request data.">
+
+```ts
+import { randomUUID } from 'node:crypto';
+import { Injectable, NestMiddleware } from '@nestjs/common';
+@Injectable()
+export class CorrelationMiddleware implements NestMiddleware {
+  use(req: { correlationId?: string }, _res: unknown, next: () => void) {
+    req.correlationId = randomUUID();
+    next();
+  }
+}
+```
+
+**Why this design:** Middleware has to call next exactly once after attaching safe request data. Do not create a trust boundary from an unverified client-supplied header.
+
+</LessonStep>
+
+<LessonStep number={3} title="Exercise positive and denial cases" file="labs/nestjs-middleware-execution/lab.json" expected="GET /tasks completes and carries a correlation ID without hanging.">
+
+**Positive scenario:** GET /tasks completes and carries a correlation ID without hanging.
+
+**Negative scenario:** Run the original starter against the same assertion; its specific failure should demonstrate: The HTTP handler never runs because middleware forgets to call next. A compilation error or missing npm dependency is **not** an acceptable negative test.
+
+**Versioned test:** Use an actual Nest 12 application or Nest testing module plus real HTTP requests where appropriate. The test must prove the stage is effective, not merely that the right method name appears in code.
+
+</LessonStep>
+
+## Operational failure analysis
+
+If the UI shows a generic error, classify the failure at the nearest authoritative boundary. A 400 is invalid input, a 403 is denied access, a 404 is missing resource and a 503 is a failed dependency; do not collapse these into one “success” or one database error. Log correlation IDs with bounded length rather than sensitive headers. Run both a happy-path request and a deliberate failure using independently constructed test clients.
+
+**Design decision:** Middleware has to call next exactly once after attaching safe request data.
+
+**Regression condition:** GET /tasks completes and carries a correlation ID without hanging.
+
+**Security review:** Do not create a trust boundary from an unverified client-supplied header.
+
+<Misconception claim="The HTTP handler never runs because middleware forgets to call next." correction="Middleware has to call next exactly once after attaching safe request data." />
+
+<KnowledgeCheck question="Middleware attaches an ID but the request times out and the handler never runs. Which missing operation is most likely?" choices={["Call the controller directly from middleware.","Call next once after preparing the request.","Move the correlation ID into a singleton global.","Return a successful status without forwarding every request."]} correctIndex={1} explanation="Middleware must forward the request unless it intentionally completes the response." misconception="The HTTP handler never runs because middleware forgets to call next." lessonId="11.02.01" />
+
+## Applied engineering walkthrough
+
+Middleware runs early, before guards and pipes. It is appropriate for correlation metadata and cross-cutting request preparation, not for deciding object-level access. Call next exactly once unless ending the response deliberately. The fixture generates its own random UUID; a caller-supplied correlation header may be useful for tracing but is not authentication, and should be bounded and sanitized before logging.
+
+### Diagnose the concrete failure
+
+Send two requests and trace generated IDs separately. In the broken starter, next is not called, so the downstream handler never executes. A real HTTP test needs a short client deadline rather than waiting forever. The existing request-pipeline suite invokes the middleware class directly; passing that check alone does not prove the HTTP adapter wiring.
+
+### Independent exercise and evidence
+
+Add a safe request-start marker to the middleware in a disposable copy, omitting headers and payloads. Compare successful forwarding, deliberate response termination and an accidental missing next call. Record the marker count, unique IDs and whether the handler ran.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** The HTTP handler never runs because middleware forgets to call next.
+2. **Diagnose:** Identify exactly where middleware, guards, pipes, interceptors, filters or request context become authoritative.
+3. **Repair:** Middleware has to call next exactly once after attaching safe request data.
+4. **Regression:** GET /tasks completes and carries a correlation ID without hanging.
+5. **Trust boundary:** Do not create a trust boundary from an unverified client-supplied header.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-02-01` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.02.01" labId="lab.node.nestjs-middleware-execution" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-02-01"]} interactive={false} />
+
+## Reflect
+
+What is the earliest stage that can reject a bad request safely? Which behavior must still be checked by the handler, service or database? How would you test two concurrent requests to catch accidental context mixing or an authorization bypass?
+
+## Official references
+
+- [NestJS overview](https://docs.nestjs.com/)
+- [Focused NestJS documentation](https://docs.nestjs.com/middleware)

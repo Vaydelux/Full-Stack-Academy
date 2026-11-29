@@ -1,0 +1,41 @@
+{
+  "id": "11.02.07",
+  "title": "Request context",
+  "trackId": "11",
+  "moduleId": "11.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "description": "A request-context value belongs in a per-request async execution scope, not a mutable process global. Interleave two asynchronous requests and verify each retains its own ID.",
+  "labId": "lab.node.nestjs-request-context",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.02.06"
+  ],
+  "objectives": [
+    "A request-context value belongs in a per-request async execution scope, not a mutable process global.",
+    "Interleave two asynchronous requests and verify each retains its own ID.",
+    "Never store access tokens or sensitive user profiles in diagnostic context."
+  ],
+  "rubric": [
+    "A request-context value belongs in a per-request async execution scope, not a mutable process global.",
+    "Interleave two asynchronous requests and verify each retains its own ID.",
+    "Never store access tokens or sensitive user profiles in diagnostic context."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/recipes/async-local-storage"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}
