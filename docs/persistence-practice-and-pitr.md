@@ -1,0 +1,3 @@
+# Practice and integration batch
+
+All 80 persistence mappings now have successful partial evidence, including real physical replication. Detached review failed before build because publication path verification disallows bracketed dynamic route filenames. Keep the publication guard unchanged; verify only the exact projection through it, and compare the two fixed fixture-only paths directly. Add a non-credit independent practice panel to all remaining reading candidates: fixed command allowlist, module/family scope explicitly labeled, never executes shell commands. Add separate physical PostgreSQL PITR drill with synthetic data, base backup, archived WAL, named target and independent restore. New jobs pending. No merge or deployment.

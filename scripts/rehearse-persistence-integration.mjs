@@ -27,7 +27,7 @@ once('<LessonArticle lessonId={lessonId} />','{persistenceReviewIds.has(lessonId
 const writes=new Map(projection.writes);writes.set(route,body);
 writes.set('docs/checkpoint.json',JSON.stringify(markP1ReviewFixture(cp,'80 persistence topics'),null,2)+'\n');
 for(const [path,source] of writes){const target=join(root,path);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,source);}
-function verify(){assertP1Checkout(root,{reviewOnly:true,expectedHead:head,allowedChanges:new Set(writes.keys())});verifyProjectionOnDisk(writes,read);}
+function verify(){assertP1Checkout(root,{reviewOnly:true,expectedHead:head,allowedChanges:new Set(writes.keys())});verifyProjectionOnDisk(projection.writes,read);assert.equal(read(route),writes.get(route));assert.equal(read('docs/checkpoint.json'),writes.get('docs/checkpoint.json'));}
 verify();
 const out=join(realpathSync(process.env.RUNNER_TEMP),'persistence-fixture.json');
 writeFileSync(out,JSON.stringify({commit:head,topics:ids,sourceProjection:projection.projection,files:projection.writes.size,reviewOnly:true,publicationApproved:false},null,2)+'\n',{flag:'wx'});

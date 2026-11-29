@@ -1,0 +1,50 @@
+name: Persistence PITR and learner practice qualification
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/persistence-pitr-practice.yml'
+      - 'scripts/qualify-pg-pitr.sh'
+      - 'scripts/reading-practice.mjs'
+      - 'tests/reading-practice.test.mjs'
+      - 'src/components/course/ReadingPracticePanel.tsx'
+      - 'drafts/postgresql/**'
+permissions:
+  contents: read
+jobs:
+  pitr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          bash -n scripts/qualify-pg-pitr.sh
+          bash scripts/qualify-pg-pitr.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pg-pitr-${{ github.sha }}
+          path: ${{ runner.temp }}/pg-pitr-receipt.json
+          if-no-files-found: error
+  reading-practice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - run: |
+          node --test tests/reading-practice.test.mjs
+          npm ci
+          npm run typecheck

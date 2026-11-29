@@ -13,6 +13,7 @@ import { LessonNotebook } from '@/components/course/LessonNotebook';
 import { readCourseProgress, readReadingIds, readReadingLesson, readCurriculumAccess } from '@/lib/academy/course-progress-server';
 import { CurriculumContext, CurriculumContinuation } from '@/components/course/CurriculumContinuation';
 import { ReadingEditionArticle } from '@/components/course/ReadingEditionArticle';
+import { ReadingPracticePanel } from '@/components/course/ReadingPracticePanel';
 import { readingModuleNavigation } from '../../../../scripts/reading-navigation.mjs';
 
 type LessonPageProps = { params: Promise<{ lessonId: string }> };
@@ -63,6 +64,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         </ol></nav>
       </details>}
       <CurriculumContext lesson={lesson} catalog={accessCatalog} manuscriptPrerequisites={reading.prerequisites} />
+      <ReadingPracticePanel lessonId={lesson.id} group={reading.group} />
       <ReadingEditionArticle source={reading.source} title={lesson.title} />
       <CurriculumContinuation lesson={lesson} catalog={accessCatalog} />
     </DocShell>;
