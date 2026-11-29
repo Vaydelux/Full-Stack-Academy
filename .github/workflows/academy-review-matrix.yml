@@ -1,0 +1,63 @@
+name: Parallel persistence integration and late reading browser review
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/academy-review-matrix.yml'
+      - 'scripts/rehearse-persistence-integration.mjs'
+      - 'scripts/academy-review-browser.mjs'
+      - 'scripts/compose-persistence-batch.mjs'
+      - 'scripts/persistence-review-projection.mjs'
+      - 'drafts/**'
+      - 'src/**'
+permissions:
+  contents: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [persistence, P5, P6, P7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      BATCH: ${{ matrix.batch }}
+      NEXT_TELEMETRY_DISABLED: '1'
+      ACADEMY_PERSISTENCE_REVIEW: YES
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Install independent Chromium verifier
+        run: |
+          echo "ACADEMY_BROWSER_ROOT=$RUNNER_TEMP/academy-browser" >> "$GITHUB_ENV"
+          npm install --prefix "$RUNNER_TEMP/academy-browser" --no-audit --no-fund --save-exact playwright@1.56.1
+          "$RUNNER_TEMP/academy-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Build and verify candidate without publishing
+        run: |
+          set -euo pipefail
+          if [[ "$BATCH" == persistence ]]; then
+            work="$RUNNER_TEMP/academy-review-worktree"
+            git worktree add --detach "$work" HEAD
+            trap 'git worktree remove --force "$work"' EXIT
+            (cd "$work"; npm ci; node scripts/rehearse-persistence-integration.mjs; node scripts/academy-review-browser.mjs persistence)
+          else
+            npm ci
+            npm run build
+            node scripts/academy-review-browser.mjs "$BATCH"
+          fi
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: academy-review-${{ matrix.batch }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/academy-review-${{ matrix.batch }}.json
+            ${{ runner.temp }}/persistence-fixture.json
+          if-no-files-found: warn
+          retention-days: 7

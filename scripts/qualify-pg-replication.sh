@@ -83,6 +83,7 @@ wait_replica
 wait_rows 3
 test "$(printf 'SELECT count(*) FROM public.academy_repl_probe WHERE id=99;\n' | sql "$standby")" = 0
 test "$(printf "SELECT count(*) FROM pg_stat_wal_receiver WHERE status='streaming';\n" | sql "$standby")" = 1
+test "$(printf "SELECT pg_last_wal_replay_lsn() IS NOT NULL;\n" | sql "$standby")" = t
 test "$(git rev-parse HEAD)" = "$head"
 test -z "$(git status --porcelain=v1 --untracked-files=all)"
 node scripts/pg-replication-source.mjs --receipt > "$RUNNER_TEMP/pg-review-12.05.02-replication.json"

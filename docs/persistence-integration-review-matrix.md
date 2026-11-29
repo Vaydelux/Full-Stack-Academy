@@ -1,0 +1,5 @@
+# Integration readiness and late reading review
+
+Verified at prior heads: all eight Supabase disposable matrix jobs, all Prisma topic suites and fifteen PostgreSQL evidence topics. 79/80 persistence topic evidence mappings have passing suites. Physical replication failed at exact lesson query: PostgreSQL 17 pg_stat_wal_receiver has written_lsn/flushed_lsn, not received_lsn. Correct both retained snippets; rerun physical drill. No release approval.
+
+New four-way real browser matrix: detached 80-lesson persistence overlay, then independent late reading sweeps P5 (119), P6 (144), P7 (136). The detached fixture preserves draft warnings, forces noindex, suppresses completion controls and wraps knowledge checks in DraftLessonScope; actual published source and checkpoint remain untouched. Verify 240 persistence viewport visits and 80 quiz interactions, plus every late reading route and three viewports on the first topic of each module. No external deployment. Release validators and human review remain independent; these are browser observations, not lab acceptance. New runs pending.
