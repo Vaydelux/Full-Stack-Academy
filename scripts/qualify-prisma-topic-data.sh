@@ -87,6 +87,7 @@ export ACADEMY_PRISMA_URL="postgres://academy_prisma_learner:${learner_password}
 unset learner_password
 case "${ACADEMY_TOPIC_SUITE:-data}" in
  data) node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/acceptance.test.mjs" ;;
+ isolation) node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/integration-isolation.test.mjs" ;;
  config) node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/setup-config.test.mjs" ;;
  boundaries) node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/setup-boundaries.test.mjs" ;;
  advanced) ACADEMY_ADVANCED_STAGE=learner node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/advanced.test.mjs" ;;

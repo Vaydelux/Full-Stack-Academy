@@ -18,6 +18,8 @@ export const suites=Object.freeze({
  config:['13.01.03','13.01.05','13.04.01','13.04.02'],
  role:['13.04.04'],
  migrations:['13.01.06','13.04.06'],
+ isolation:['13.04.05','13.04.07','14.03.04'],
+ 'supabase-architecture':['14.01.01','14.01.02','14.01.03','14.01.06','14.01.07','14.02.05'],
  'supabase-auth':['14.02.01','14.02.04'],
  'supabase-realtime':['14.04.04','14.04.05','14.04.06'],
  'supabase-server':['14.03.06','14.04.07','14.04.08'],
@@ -39,7 +41,7 @@ export function sourceBinding(id){
 }
 export function verifySuiteLog(suite,log,bind=sourceBinding){
  assert.ok(Object.hasOwn(suites,suite));
- const prefix=suite==='data'?'TOPIC':['setup','boundaries','config','role','migrations'].includes(suite)?'SETUP_TOPIC':suite.startsWith('supabase-')?'API_TOPIC':suite==='supabase'?'RLS_TOPIC':'ADVANCED_TOPIC';
+ const prefix=suite==='data'?'TOPIC':['setup','boundaries','config','role','migrations','isolation'].includes(suite)?'SETUP_TOPIC':suite.startsWith('supabase-')?'API_TOPIC':suite==='supabase'?'RLS_TOPIC':'ADVANCED_TOPIC';
  const rows=[];
  for(const line of log.split(/\r?\n/)){
   const clean=line.replace(/^# /,'');

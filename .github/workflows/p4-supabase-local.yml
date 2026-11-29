@@ -11,6 +11,7 @@ on:
       - 'examples/p5-distributed-runtime/qualify-exact-auth.mjs'
       - 'examples/p5-distributed-runtime/qualify-exact-realtime.mjs'
       - 'examples/p5-distributed-runtime/qualify-exact-server.mjs'
+      - 'examples/p5-distributed-runtime/qualify-exact-architecture.mjs'
       - 'examples/p5-distributed-runtime/exact-api-helpers.mjs'
       - 'examples/p4-runtime/prisma/topic-data/setup-pair.mjs'
       - 'scripts/persistence-review-exercise.mjs'
@@ -24,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [baseline, api, auth, realtime, server]
+        suite: [baseline, api, auth, realtime, server, architecture]
     env:
       ACADEMY_SUPABASE_SUITE: ${{ matrix.suite }}
     runs-on: ubuntu-24.04

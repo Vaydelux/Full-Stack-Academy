@@ -53,6 +53,9 @@ export async function qualifyExactRealtime(context){
   {
    const p=pair('14.04.05','postgres-change-tenant-subscriptions','ts');
    await db.query("CREATE TABLE public.tasks(id uuid PRIMARY KEY,tenant_id text NOT NULL,title text NOT NULL); ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY; GRANT SELECT ON public.tasks TO authenticated; CREATE POLICY academy_tasks_members ON public.tasks FOR SELECT TO authenticated USING (EXISTS(SELECT 1 FROM public.academy_realtime_memberships m WHERE m.user_id=(SELECT auth.uid()) AND m.tenant_id=tasks.tenant_id)); ALTER PUBLICATION supabase_realtime ADD TABLE public.tasks;");
+   // Wait for publication and real Data API visibility before opening subscriptions.
+   await db.query("NOTIFY pgrst, 'reload schema'");
+   await eventually(async()=>{const x=await a.from('tasks').select('id');return !x.error&&Array.isArray(x.data);});
    const red=capture(a),green=capture(a2),other=capture(b),redRows=[],greenRows=[],betaRows=[];
    await execute(p.red,{supabase:red.wrapper,render:x=>{redRows.push(x);}},'return channel;');
    await execute(p.green,{supabase:green.wrapper,activeTenant:{id:'alpha'},invalidateTaskQueryCache:x=>{greenRows.push(x.new);}},'return channel;');
@@ -60,7 +63,8 @@ export async function qualifyExactRealtime(context){
    for(const item of [red,green,other])assert.equal((await item.status()).status,'SUBSCRIBED');
    const [alpha,gamma,beta]=[randomUUID(),randomUUID(),randomUUID()];
    await db.query('INSERT INTO public.tasks VALUES ($1,$2,$3),($4,$5,$6),($7,$8,$9)',[alpha,'alpha','own',gamma,'gamma','other membership',beta,'beta','foreign']);
-   await eventually(()=>redRows.some(x=>x.id===alpha)&&redRows.some(x=>x.id===gamma)&&greenRows.some(x=>x.id===alpha)&&betaRows.some(x=>x.id===beta));
+   try{await eventually(()=>redRows.some(x=>x.id===alpha)&&redRows.some(x=>x.id===gamma)&&greenRows.some(x=>x.id===alpha)&&betaRows.some(x=>x.id===beta),30000);}
+   catch(error){console.error(JSON.stringify({topic:'14.04.05',red: redRows.map(x=>x.tenant_id),green:greenRows.map(x=>x.tenant_id),beta:betaRows.map(x=>x.tenant_id)}));throw error;}
    await new Promise(r=>setTimeout(r,1000));
    assert.ok(redRows.every(x=>x.tenant_id!=='beta'));assert.ok(greenRows.every(x=>x.tenant_id==='alpha'));assert.ok(betaRows.every(x=>x.tenant_id==='beta'));
    await clear();

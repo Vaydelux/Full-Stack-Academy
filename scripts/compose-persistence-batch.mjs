@@ -31,7 +31,7 @@ export function composeBatch({catalog,modules,read,exists,publishedLessons}){
  assert.equal(writes.size,563);assert.equal(records.length,80);
  // Keep all publication blockers; add separately executable review commands.
  const reviewExercises=records.filter(r=>suiteFor(r.id)).map(r=>({id:r.id,suite:suiteFor(r.id),command:'node scripts/persistence-review-exercise.mjs --run '+r.id,sourceDigest:sourceBinding(r.id).sourceDigest,scope:'partial-disposable-exercise',publicationApproved:false}));
- assert.equal(reviewExercises.length,51);
+ assert.equal(reviewExercises.length,60);
  for(const r of records){
   assert.equal(r.publicationApproved,false);assert.equal(r.runtimeExecuted,false);
   assert.ok(writes.get('src/content/lessons/'+r.id+'.mdx').includes('NOT PUBLISHED'));
