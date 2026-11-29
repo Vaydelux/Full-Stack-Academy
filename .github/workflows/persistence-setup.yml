@@ -31,6 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/qualify-prisma-topic-data.sh 2>&1 | tee "$RUNNER_TEMP/setup.log"
+          node scripts/persistence-review-exercise.mjs --verify-log "$ACADEMY_TOPIC_SUITE" "$RUNNER_TEMP/setup.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

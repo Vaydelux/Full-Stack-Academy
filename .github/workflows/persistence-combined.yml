@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/persistence-combined.yml'
       - 'scripts/compose-persistence-batch.mjs'
+      - 'scripts/persistence-review-exercise.mjs'
+      - 'tests/persistence-review-exercise.test.mjs'
       - 'scripts/persistence-review-projection.mjs'
       - 'drafts/p4/**'
       - 'drafts/postgresql/**'
@@ -25,6 +27,7 @@ jobs:
       - name: Compose and verify all 80 review-only topics
         run: |
           set -euo pipefail
+          node --test tests/persistence-review-exercise.test.mjs
           mkdir "$RUNNER_TEMP/persistence-overlay"
           node scripts/compose-persistence-batch.mjs "$RUNNER_TEMP/persistence-overlay"
       - uses: actions/upload-artifact@v4

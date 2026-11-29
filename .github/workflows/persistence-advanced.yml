@@ -28,6 +28,7 @@ jobs:
           bash -n scripts/qualify-prisma-topic-data.sh
           node --check examples/p4-runtime/prisma/topic-data/advanced.test.mjs
           ACADEMY_TOPIC_SUITE=advanced bash scripts/qualify-prisma-topic-data.sh 2>&1 | tee "$RUNNER_TEMP/prisma-advanced.log"
+          node scripts/persistence-review-exercise.mjs --verify-log advanced "$RUNNER_TEMP/prisma-advanced.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -51,6 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           ACADEMY_TOPIC_SUITE=history bash scripts/qualify-prisma-topic-data.sh 2>&1 | tee "$RUNNER_TEMP/prisma-history.log"
+          node scripts/persistence-review-exercise.mjs --verify-log history "$RUNNER_TEMP/prisma-history.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -74,6 +76,7 @@ jobs:
         run: |
           set -euo pipefail
           ACADEMY_TOPIC_SUITE=multi bash scripts/qualify-prisma-topic-data.sh 2>&1 | tee "$RUNNER_TEMP/prisma-multi.log"
+          node scripts/persistence-review-exercise.mjs --verify-log multi "$RUNNER_TEMP/prisma-multi.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

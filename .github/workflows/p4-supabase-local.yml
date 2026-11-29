@@ -35,6 +35,7 @@ jobs:
           bash -n scripts/qualify-supabase-local.sh
           mkdir "$RUNNER_TEMP/supabase-evidence"
           bash scripts/qualify-supabase-local.sh "$RUNNER_TEMP/supabase-evidence" 2>&1 | tee "$RUNNER_TEMP/supabase-qualification.log"
+          node scripts/persistence-review-exercise.mjs --verify-log supabase "$RUNNER_TEMP/supabase-qualification.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
