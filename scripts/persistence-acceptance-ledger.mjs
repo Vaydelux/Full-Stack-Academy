@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {composeBatch} from './compose-persistence-batch.mjs';
+import {buildPersistencePlan} from './persistence-release-plan.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url)),read=p=>readFileSync(join(root,p),'utf8'),exists=p=>existsSync(join(root,p));
+const catalog=JSON.parse(read('data/curriculum.json')),checkpoint=JSON.parse(read('docs/checkpoint.json')),modules=buildPersistencePlan(catalog,read).modules;
+const p=composeBatch({catalog,modules,read,exists,publishedLessons:checkpoint.snapshot.publishedLessons});
+const records=p.records.map(r=>({id:r.id,acceptanceSha256:r.acceptanceSha256,reviewCommand:p.reviewExercises.find(x=>x.id===r.id)?.command??null,wrapperExecutable:r.executableTopicWrapper,obligations:r.runtime.map(kind=>({kind,acceptanceApproved:false})),review:{editorial:false,keyboard:false,screenReader:false,zoom200:false,contrast:false,responsive:false},publicationApproved:false}));
+assert.equal(records.length,80);assert.equal(new Set(records.map(r=>r.id)).size,80);assert.ok(records.every(r=>r.obligations.length&&r.publicationApproved===false));
+console.log(JSON.stringify({baseline:410,target:490,projection:p.projection,topics:records,blockedWrappers:records.filter(r=>!r.wrapperExecutable).length,reviewOnly:true,publicationApproved:false},null,2));

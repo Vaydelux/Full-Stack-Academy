@@ -7,6 +7,7 @@ on:
       - 'scripts/late-topic-exercises.mjs'
       - 'scripts/qualify-p5-distributed-local.sh'
       - 'drafts/p7-enterprise/**'
+      - 'drafts/security/**'
       - 'scripts/verify-late-topic-log.mjs'
       - 'drafts/realtime/**'
       - 'drafts/p6-operations/**'
@@ -21,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ['16.01', '16.02', '16.03', '16.04', '17.01', '19.01', '19.03', '21.01', '24.02', '26.02']
+        module: ['15.01', '15.03', '15.04', '16.01', '16.02', '16.03', '16.04', '17.01', '19.01', '19.03', '21.01', '23.03', '24.02', '26.01', '26.02']
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -57,6 +58,11 @@ jobs:
               bash scripts/qualify-p5-distributed-local.sh "$MODULE" 2>&1 | tee "$RUNNER_TEMP/late-topic-$MODULE.log"
               node scripts/verify-late-topic-log.mjs "$MODULE" "$RUNNER_TEMP/late-topic-$MODULE.log"
               exit 0 ;;
+            15.01) file=examples/p7-runtime/topic-security-foundations.test.mjs ;;
+            15.03) file=examples/p7-runtime/topic-api-security.test.mjs ;;
+            15.04) file=examples/p7-runtime/topic-security-operations.test.mjs ;;
+            23.03) file=examples/p6-runtime/topic-events.test.mjs ;;
+            26.01) file=examples/p7-runtime/topic-enterprise-identity.test.mjs ;;
             26.02) file=examples/p7-runtime/topic-billing.test.mjs ;;
             17.01) file=examples/p6-runtime/topic-stream.test.mjs ;;
             21.01) file=examples/p6-runtime/topic-observability.test.mjs ;;

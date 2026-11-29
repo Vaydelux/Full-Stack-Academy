@@ -1,0 +1,32 @@
+name: Persistence acceptance handoff
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/persistence-acceptance-handoff.yml'
+      - 'scripts/persistence-acceptance-ledger.mjs'
+      - 'scripts/compose-persistence-batch.mjs'
+      - 'scripts/persistence-review-projection.mjs'
+      - 'drafts/p4/**'
+      - 'drafts/postgresql/**'
+permissions:
+  contents: read
+jobs:
+  ledger:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          node scripts/persistence-acceptance-ledger.mjs > "$RUNNER_TEMP/persistence-acceptance.json"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: persistence-acceptance-${{ github.sha }}
+          path: ${{ runner.temp }}/persistence-acceptance.json
+          if-no-files-found: error
