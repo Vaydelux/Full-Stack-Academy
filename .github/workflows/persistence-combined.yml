@@ -1,0 +1,35 @@
+name: Batch 02 combined review overlay
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/persistence-combined.yml'
+      - 'scripts/compose-persistence-batch.mjs'
+      - 'scripts/persistence-review-projection.mjs'
+      - 'drafts/p4/**'
+      - 'drafts/postgresql/**'
+permissions:
+  contents: read
+jobs:
+  combined:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Compose and verify all 80 review-only topics
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/persistence-overlay"
+          node scripts/compose-persistence-batch.mjs "$RUNNER_TEMP/persistence-overlay"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: non-applicable-persistence-overlay-${{ github.sha }}
+          path: ${{ runner.temp }}/persistence-overlay/
+          if-no-files-found: error
+          retention-days: 7

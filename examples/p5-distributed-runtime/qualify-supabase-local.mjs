@@ -10,6 +10,7 @@ import pg from 'pg';
 import {supabaseConfig} from '../p4-runtime/guard.mjs';
 import {failureLocation,safeNestedDiagnostic} from '../../scripts/p4-safe-diagnostic.mjs';
 import {requireInstalled} from './guards.mjs';
+import {qualifyExactRls} from './qualify-exact-rls.mjs';
 const root=realpathSync(fileURLToPath(new URL('../../',import.meta.url)));
 const [statusFile,output,...extra]=process.argv.slice(2);
 assert.ok(statusFile&&output&&!extra.length);
@@ -37,6 +38,7 @@ try{
  const {rows}=await client.query("SELECT current_database() AS db,current_user AS role,to_regclass('public.academy_runtime_documents') AS existing,(SELECT count(*)::int FROM auth.users) AS users");
  assert.equal(rows.length,1);assert.equal(rows[0].db,'postgres');assert.equal(rows[0].role,'postgres');assert.equal(rows[0].existing,null);assert.equal(rows[0].users,2,'Fresh two-user stack required');
  for(const path of ['examples/p4-runtime/supabase/fixture.sql','examples/p5-distributed-runtime/realtime-fixture.sql'])await client.query(readFileSync(join(root,path),'utf8'));
+ await qualifyExactRls(client);
 }finally{await client.end();}
 const env={...process.env};
 for(const key of Object.keys(env))if(/^(?:SUPABASE_|ACADEMY_SUPABASE_|PG|DATABASE_URL|DIRECT_URL|SHADOW_DATABASE_URL)/i.test(key))delete env[key];

@@ -37,6 +37,13 @@ SQL
 export ACADEMY_PRISMA_ISOLATED=YES
 export ACADEMY_PRISMA_URL="postgres://academy_prisma_owner:${owner_password}@127.0.0.1:${port}/academy_test_prisma"
 unset owner_password
+if [[ "${ACADEMY_TOPIC_SUITE:-data}" == multi ]]; then
+ export ACADEMY_MULTI_LEARNER_URL="postgres://academy_prisma_learner:${learner_password}@127.0.0.1:${port}/academy_test_prisma"
+ unset learner_password
+ node --test "$prefix/topic-data/multi-schema.test.mjs"
+ test -z "$(git status --porcelain=v1 --untracked-files=all)"
+ exit 0
+fi
 if [[ "${ACADEMY_TOPIC_SUITE:-data}" == history ]]; then
  (cd "$prefix"; node qualify.mjs; node --test topic-data/history.test.mjs)
  test -z "$(git status --porcelain=v1 --untracked-files=all)"
