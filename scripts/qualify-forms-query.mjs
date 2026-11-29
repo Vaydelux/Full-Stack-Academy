@@ -62,8 +62,8 @@ if(mode==='--full'){
  }
  checks.push(
   {name:'Root dependency reinstall',program:'npm',args:['ci']},
-  {name:'Entire academy offline quality gate including 16 staged TSX syntax scans',program:'npm',args:['run','verify:offline'],timeout:2_700_000},
   {name:'Nested React dependency reinstall',program:'npm',args:['ci','--prefix',nested]},
+  {name:'Entire academy offline quality gate including 16 staged TSX syntax scans',program:'npm',args:['run','verify:offline'],timeout:2_700_000},
   {name:'Nested RHF/TanStack React typecheck',program:'npm',args:['run','typecheck','--prefix',nested]},
   {name:'All staged lesson variants typechecked with installed libraries',program:'npm',args:['run','typecheck:staged','--prefix',nested]},
   {name:'Nested React production build',program:'npm',args:['run','build','--prefix',nested]},

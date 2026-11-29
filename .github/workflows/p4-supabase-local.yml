@@ -1,7 +1,7 @@
 name: P4 disposable Supabase qualification
 on:
   push:
-    branches: [publication/p4-runtime-qualification]
+    branches: [publication/p1-review-handoff]
     paths:
       - '.github/workflows/p4-supabase-local.yml'
       - 'scripts/qualify-supabase-local.sh'
@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   local-stack:
-    if: github.repository == 'Vaydelux/Full-Stack-Academy' && github.ref == 'refs/heads/publication/p4-runtime-qualification'
+    if: github.repository == 'Vaydelux/Full-Stack-Academy' && github.ref == 'refs/heads/publication/p1-review-handoff'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
