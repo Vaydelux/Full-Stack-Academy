@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/persistence-24-wave18.yml'
       - 'scripts/persistence-24-*.mjs'
+      - 'tests/persistence-24-candidate.test.mjs'
 permissions:
   contents: read
 jobs:
@@ -39,10 +40,11 @@ jobs:
       - name: Execute projected lab wrapper
         run: |
           set -euo pipefail
+          node --test tests/persistence-24-candidate.test.mjs
           export ACADEMY_PERSISTENCE_24_SOURCE="$(pwd -P)"
           work="$RUNNER_TEMP/candidate24-worktree"
           git worktree add --detach "$work" HEAD
-          trap 'git worktree remove --force "$work"' EXIT
+          trap 'cd "$ACADEMY_PERSISTENCE_24_SOURCE"; git worktree remove --force "$work"' EXIT
           cd "$work"
           node scripts/persistence-24-candidate.mjs
           npm run "lab:persistence-$(echo "$TOPIC" | tr . -)"
@@ -91,7 +93,7 @@ jobs:
           export ACADEMY_PERSISTENCE_24_SOURCE="$(pwd -P)"
           work="$RUNNER_TEMP/candidate24-worktree"
           git worktree add --detach "$work" HEAD
-          trap 'git worktree remove --force "$work"' EXIT
+          trap 'cd "$ACADEMY_PERSISTENCE_24_SOURCE"; git worktree remove --force "$work"' EXIT
           cd "$work"
           npm ci
           node scripts/persistence-24-candidate.mjs
