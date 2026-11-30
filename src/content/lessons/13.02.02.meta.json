@@ -1,0 +1,41 @@
+{
+  "id": "13.02.02",
+  "title": "select include and relation loading",
+  "description": "select defines an allowlisted response projection. include eagerly includes relations, which can be convenient but must not become an automatic public-response serializer.",
+  "trackId": "13",
+  "moduleId": "13.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 65,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17",
+    "prisma": "7"
+  },
+  "prerequisites": [
+    "13.02.01"
+  ],
+  "objectives": [
+    "select defines an allowlisted response projection. include eagerly includes relations, which can be convenient but must not become an automatic public-response serializer.",
+    "Select only the task and owner fields the route is authorized to return; bound the result and define an order.",
+    "A safe projection avoids oversharing but does not grant access to the selected row; combine projection with RLS or server-side object authorization."
+  ],
+  "labId": "lab.node.persistence-13-02-02",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://www.prisma.io/docs/orm/v7/prisma-client/queries/relation-queries"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://www.prisma.io/docs/orm/v7"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

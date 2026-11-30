@@ -1,0 +1,41 @@
+{
+  "id": "13.01.02",
+  "title": "Models relations and enums",
+  "description": "Relations describe how keys connect rows; enum values constrain the application's representable states. In multi-tenant tables, a composite tenant/owner foreign key is a useful integrity defense in depth.",
+  "trackId": "13",
+  "moduleId": "13.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 55,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17",
+    "prisma": "7"
+  },
+  "prerequisites": [
+    "13.01.01"
+  ],
+  "objectives": [
+    "Relations describe how keys connect rows; enum values constrain the application's representable states. In multi-tenant tables, a composite tenant/owner foreign key is a useful integrity defense in depth.",
+    "Add tenantId to both models, declare a composite unique referenced key and reference it from Task; index the child-side lookup.",
+    "Prisma's @relation is a data relationship, not an actor authorization decision. A valid same-tenant owner can still be unauthorized for a particular user."
+  ],
+  "labId": "lab.node.persistence-13-01-02",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/relations"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://www.prisma.io/docs/orm/v7"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

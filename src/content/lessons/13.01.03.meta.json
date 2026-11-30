@@ -1,0 +1,41 @@
+{
+  "id": "13.01.03",
+  "title": "Prisma Client generation",
+  "description": "Prisma ORM v7's prisma-client generator writes TypeScript output to a custom directory. The import path is determined by generator.output; runtime construction for PostgreSQL also needs an adapter.",
+  "trackId": "13",
+  "moduleId": "13.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 55,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17",
+    "prisma": "7"
+  },
+  "prerequisites": [
+    "13.01.02"
+  ],
+  "objectives": [
+    "Prisma ORM v7's prisma-client generator writes TypeScript output to a custom directory. The import path is determined by generator.output; runtime construction for PostgreSQL also needs an adapter.",
+    "Generate explicitly with npx prisma generate and import PrismaClient from the configured generated location. Instantiate it with PrismaPg in the composition root, not in each service.",
+    "Do not commit generated clients from a developer's machine as a substitute for reproducible builds; pin versions and commit an authentic lockfile."
+  ],
+  "labId": "lab.node.persistence-13-01-03",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://www.prisma.io/docs/orm/v7/prisma-client/setup-and-configuration/generating-prisma-client"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://www.prisma.io/docs/orm/v7"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

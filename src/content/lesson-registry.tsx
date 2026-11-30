@@ -1,3 +1,19 @@
+import PersistenceLesson130201 from './lessons/13.02.01.mdx';
+import PersistenceLesson130202 from './lessons/13.02.02.mdx';
+import PersistenceLesson130203 from './lessons/13.02.03.mdx';
+import PersistenceLesson130204 from './lessons/13.02.04.mdx';
+import PersistenceLesson130205 from './lessons/13.02.05.mdx';
+import PersistenceLesson130206 from './lessons/13.02.06.mdx';
+import PersistenceLesson130207 from './lessons/13.02.07.mdx';
+import PersistenceLesson130208 from './lessons/13.02.08.mdx';
+import PersistenceLesson130101 from './lessons/13.01.01.mdx';
+import PersistenceLesson130102 from './lessons/13.01.02.mdx';
+import PersistenceLesson130103 from './lessons/13.01.03.mdx';
+import PersistenceLesson130104 from './lessons/13.01.04.mdx';
+import PersistenceLesson130105 from './lessons/13.01.05.mdx';
+import PersistenceLesson130106 from './lessons/13.01.06.mdx';
+import PersistenceLesson130107 from './lessons/13.01.07.mdx';
+import PersistenceLesson130108 from './lessons/13.01.08.mdx';
 import PersistenceLesson120501 from './lessons/12.05.01.mdx';
 import PersistenceLesson120502 from './lessons/12.05.02.mdx';
 import PersistenceLesson120503 from './lessons/12.05.03.mdx';
@@ -861,6 +877,22 @@ export function LessonArticle({lessonId}: {lessonId:string}) {
     case '12.05.06': return <PersistenceLesson120506 />;
     case '12.05.07': return <PersistenceLesson120507 />;
     case '12.05.08': return <PersistenceLesson120508 />;
+    case '13.01.01': return <PersistenceLesson130101 />;
+    case '13.01.02': return <PersistenceLesson130102 />;
+    case '13.01.03': return <PersistenceLesson130103 />;
+    case '13.01.04': return <PersistenceLesson130104 />;
+    case '13.01.05': return <PersistenceLesson130105 />;
+    case '13.01.06': return <PersistenceLesson130106 />;
+    case '13.01.07': return <PersistenceLesson130107 />;
+    case '13.01.08': return <PersistenceLesson130108 />;
+    case '13.02.01': return <PersistenceLesson130201 />;
+    case '13.02.02': return <PersistenceLesson130202 />;
+    case '13.02.03': return <PersistenceLesson130203 />;
+    case '13.02.04': return <PersistenceLesson130204 />;
+    case '13.02.05': return <PersistenceLesson130205 />;
+    case '13.02.06': return <PersistenceLesson130206 />;
+    case '13.02.07': return <PersistenceLesson130207 />;
+    case '13.02.08': return <PersistenceLesson130208 />;
     default: return null;
   }
 }
