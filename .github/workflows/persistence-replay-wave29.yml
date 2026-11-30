@@ -1,0 +1,80 @@
+name: Wave 29 detached 48-topic instructor wrapper replay
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/persistence-replay-wave29.yml'
+      - 'scripts/wave29-artifacts.mjs'
+      - 'scripts/persistence-*-wave29.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        suite: [advanced, history, multi, boundaries, config, role, migrations, isolation, supabase, supabase-architecture, supabase-lifecycle, supabase-browser-auth, supabase-auth, supabase-realtime, supabase-server, supabase-api]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SUITE: ${{ matrix.suite }}
+      ACADEMY_WAVE28_HEAD: 5fbd3ce3de62320c7fdc1829365bb2a421b7b56b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: supabase/setup-cli@v3
+        if: ${{ startsWith(matrix.suite, 'supabase') }}
+        with:
+          version: '2.98.2'
+      - run: node "$PWD/scripts/wave29-artifacts.mjs" candidate "$RUNNER_TEMP/candidate-input"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Execute all mapped actual instructor wrappers
+        run: |
+          set -euo pipefail
+          source="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$ACADEMY_WAVE28_HEAD"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          cd "$candidate"
+          node scripts/verify-persistence-candidate-wave28.mjs apply "$RUNNER_TEMP/candidate-input"
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          node "$source/scripts/persistence-replay-wave29.mjs" "$candidate" "$SUITE" "$RUNNER_TEMP/replay.json"
+          node scripts/verify-persistence-candidate-wave28.mjs verify "$RUNNER_TEMP/candidate-input"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave29-replay-${{ matrix.suite }}
+          path: ${{ runner.temp }}/replay.json
+          if-no-files-found: error
+          retention-days: 30
+  consolidate:
+    needs: replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave29-replay-*
+          path: ${{ runner.temp }}/replay-input
+      - run: node scripts/persistence-consolidate-wave29.mjs "$RUNNER_TEMP/replay-input" "$RUNNER_TEMP/replay-summary.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave29-persistence-replay-summary
+          path: ${{ runner.temp }}/replay-summary.json
+          if-no-files-found: error
+          retention-days: 30

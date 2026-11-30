@@ -1,0 +1,61 @@
+name: Wave 29 automated WCAG reading diagnostics
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-accessibility-wave29.yml'
+      - 'scripts/late-accessibility-wave29.mjs'
+permissions:
+  contents: read
+jobs:
+  accessibility:
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        phase: [P5, P6, P7]
+        shard: ['0', '1', '2', '3']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      PHASE: ${{ matrix.phase }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - run: npm ci
+      - name: Install pinned Playwright and axe
+        run: |
+          set -euo pipefail
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"; cd "$browser"
+          printf '{"name":"academy-a11y","version":"1.0.0","private":true}\n' > package.json
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1 axe-core@4.10.3
+          npm audit --audit-level=high
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Run automated diagnostics across every assigned reading route
+        run: |
+          set -euo pipefail
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 4319 > "$RUNNER_TEMP/next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..90}; do if curl --fail --silent http://127.0.0.1:4319/learn >/dev/null; then break; fi; sleep 1; done
+          export ACADEMY_BASE_URL=http://127.0.0.1:4319
+          node scripts/late-accessibility-wave29.mjs "$PHASE" "$SHARD" "$RUNNER_TEMP/a11y.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wave29-accessibility-${{ matrix.phase }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/a11y.json
+          if-no-files-found: warn
+          retention-days: 30
