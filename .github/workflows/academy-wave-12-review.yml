@@ -22,7 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: [persistence-chromium, persistence-firefox, reading-persistence-chromium, reading-persistence-firefox, P5, P6, P7]
+        # The 410-baseline overlays were superseded by the qualified 490 review; preserve active reading regressions.
+        batch: [reading-persistence-chromium, reading-persistence-firefox, P5, P6, P7]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:

@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/prisma-setup-wave21.yml'
       - 'examples/p4-runtime/prisma/topic-data/setup-project.mjs'
+      - 'examples/p4-runtime/prisma/topic-data/setup-command-result.mjs'
+      - 'tests/prisma-setup-command-result.test.mjs'
       - 'scripts/qualify-prisma-topic-data.sh'
 permissions:
   contents: read
@@ -27,6 +29,7 @@ jobs:
         with:
           node-version: '24.11.1'
           cache: npm
+      - run: node --test tests/prisma-setup-command-result.test.mjs
       - name: Install pinned TypeScript compiler
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Execute exact learner project

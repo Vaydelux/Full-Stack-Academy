@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {Client} from 'pg';
 import {pgConfig,preflightPg} from '../../guard.mjs';
 import {pair} from './setup-pair.mjs';
+import {assertSetupCommandResult} from './setup-command-result.mjs';
 const [mode,...rest]=process.argv.slice(2);
 assert.ok(['schema','relations','generation-config','seed'].includes(mode)&&!rest.length);
 assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.RUNNER_OS,'Linux');assert.equal(process.version,'v24.11.1');
@@ -20,10 +21,7 @@ const cli=join(prefix,'node_modules','prisma','build','index.js'),tsc=join(root,
 const env={...process.env,CI:'true',DATABASE_URL:url};delete env.NODE_TEST_CONTEXT;delete env.NEXT_PUBLIC_DATABASE_URL;
 function command(program,args,options={}){
  const expected=options.expected??0,r=spawnSync(process.execPath,[program,...args],{cwd:dir,env:options.env??env,encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
- assert.ok(!r.error&&!r.signal,'Child process failed to execute');
- if(expected===0&&r.status!==0){const output=(r.stdout??'')+'\n'+(r.stderr??'');const categories=['ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING','ERR_MODULE_NOT_FOUND','ERR_UNKNOWN_FILE_EXTENSION','P2002','P1001','P1012','P2021','P2022','MODULE_NOT_FOUND','SyntaxError'].filter(x=>output.includes(x));throw Error('Pinned CLI/compiler failed: '+args.slice(0,2).join(' ')+'; diagnostic categories: '+(categories.join(',')||'unclassified')+'; exit '+r.status);}
- else assert.ok(Number.isInteger(r.status)&&r.status!==0,'Expected negative CLI/compiler result');
- return r;
+ return assertSetupCommandResult(r,expected,args);
 }
 const prisma=(args,options)=>command(cli,args,options);
 const configWithShadow=seed=>'import {defineConfig} from "prisma/config";\nexport default defineConfig({schema:"prisma/schema.prisma",migrations:{path:"prisma/migrations"'+(seed?',seed:'+JSON.stringify('node --experimental-transform-types seed.ts'):'')+'},datasource:{url:process.env.DATABASE_URL,shadowDatabaseUrl:'+JSON.stringify(shadow.href)+'}});\n';
