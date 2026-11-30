@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import {verifyPerformanceReview,performanceIds} from '../scripts/performance-rehearsal-guard.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -34,7 +35,16 @@ test('planned topics are explicitly noindex; only published content enters sitem
   const lesson = read('src/app/learn/[lessonId]/page.tsx');
   const ref = read('src/app/reference/[referenceId]/page.tsx');
   const sitemap = read('src/app/sitemap.ts');
-  assert.match(lesson, /robots: \{ index: Boolean\(authored \|\| mdxMeta\), follow: true \}/);
+  if(process.env.ACADEMY_PERFORMANCE_OFFLINE==='YES'){
+    const fixture=verifyPerformanceReview(root);
+    assert.deepEqual(fixture.topics,performanceIds);
+    assert.match(lesson, /robots: \{ index: !performanceReviewIds\.has\(lessonId\) && Boolean\(authored \|\| mdxMeta\), follow: true \}/);
+    assert.ok(lesson.includes('new Set('+JSON.stringify(performanceIds)+')'));
+    assert.ok(sitemap.includes('PUBLISHED_LESSON_IDS.filter(id => !'+JSON.stringify(performanceIds)+'.includes(id))'));
+  }else{
+    assert.match(lesson, /robots: \{ index: Boolean\(authored \|\| mdxMeta\), follow: true \}/);
+    assert.doesNotMatch(lesson,/performanceReviewIds/);
+  }
   assert.match(ref, /robots: \{ index: Boolean\(authored\), follow: true \}/);
   assert.match(sitemap, /PUBLISHED_LESSON_IDS/);
   assert.match(sitemap, /AUTHORED_REFERENCES/);
