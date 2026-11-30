@@ -18,3 +18,13 @@ test('all 479 remaining candidates have safe explicitly scoped practice instruct
 test('reject unrelated, injected, unknown and historical topic identities',()=>{
  for(const [id,group] of [['15.01.01; whoami','security'],['15.01.01','redis'],['15.02.04','security'],['13.05.01','p4'],['99.01.01','security'],['12.03.01','postgresql']])assert.equal(readingPractice(id,group),null);
 });
+
+test('exactly fourteen candidates advertise trusted editable local exercises',()=>{
+ const rows=catalog.lessons.flatMap(t=>{const group=t.trackId==='12'?'postgresql':['13','14'].includes(t.trackId)?'p4':'';const p=readingPractice(t.id,group);return p?.learnerCommand?[{id:t.id,...p}]:[];});
+ assert.equal(rows.length,14);
+ assert.equal(rows.filter(r=>r.scope==='editable-disposable-sql').length,6);
+ assert.equal(rows.filter(r=>r.scope==='editable-disposable-prisma').length,8);
+ for(const r of rows){assert.ok(r.learnerCommand.includes(r.id)&&r.learnerCommand.includes('/absolute/path/to/your.'));assert.match(r.learnerNote,/trusted/);}
+ assert.equal(readingPractice('12.04.01','postgresql').learnerCommand,undefined);
+ assert.equal(readingPractice('14.03.01','p4').learnerCommand,undefined);
+});

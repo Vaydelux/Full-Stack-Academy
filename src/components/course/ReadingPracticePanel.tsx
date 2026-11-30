@@ -11,6 +11,7 @@ export function ReadingPracticePanel({lessonId,group}:{lessonId:string;group:str
    <p className="mt-3 text-xs text-slate-500">From the repository root, with pinned prerequisites installed:</p>
    <pre className="mt-2 max-w-full overflow-x-auto rounded-lg bg-slate-100 p-3 text-xs dark:bg-black/30"><code>{practice.command}</code></pre>
    {practice.runCommand&&<><p className="mt-3 text-xs font-medium">Hosted disposable qualification only:</p><pre className="mt-2 max-w-full overflow-x-auto rounded-lg bg-slate-100 p-3 text-xs dark:bg-black/30"><code>{practice.runCommand}</code></pre></>}
+   {practice.learnerCommand&&<><h3 className="mt-4 text-sm font-semibold">Test your edited exercise locally</h3><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{practice.learnerNote}</p><pre className="mt-2 max-w-full overflow-x-auto rounded-lg bg-slate-100 p-3 text-xs dark:bg-black/30"><code>{practice.learnerCommand}</code></pre></>}
    <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm"><li>Read the original acceptance instructions.</li><li>Record a positive result and a negative result using synthetic data.</li><li>Identify checks that still require a real runtime or independent review.</li></ol>
    <p className="mt-3 text-xs text-slate-500">No command is executed by this page, and no completion credit is recorded.</p>
   </details>

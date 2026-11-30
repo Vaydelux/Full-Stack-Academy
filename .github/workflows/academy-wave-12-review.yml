@@ -9,6 +9,8 @@ on:
       - 'scripts/persistence-cross-browser-review.mjs'
       - 'scripts/rehearse-persistence-integration.mjs'
       - 'scripts/academy-review-browser.mjs'
+      - 'scripts/reading-practice.mjs'
+      - 'tests/reading-practice.test.mjs'
       - 'src/**'
       - 'drafts/**'
       - 'data/**'
@@ -20,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: [persistence-chromium, persistence-firefox, P5, P6, P7]
+        batch: [persistence-chromium, persistence-firefox, reading-persistence-chromium, reading-persistence-firefox, P5, P6, P7]
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
@@ -49,7 +51,7 @@ jobs:
           npm audit --audit-level=high --json > "$browser/npm-audit.json"
           npm ci --ignore-scripts --no-audit --no-fund
           engine=chromium
-          if [[ "$BATCH" == persistence-firefox ]]; then engine=firefox; fi
+          if [[ "$BATCH" == *-firefox ]]; then engine=firefox; fi
           ./node_modules/.bin/playwright install --with-deps "$engine"
           echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
       - name: Verify exact historical packet metadata
@@ -83,6 +85,7 @@ jobs:
             )
           else
             npm ci
+            node --test tests/reading-practice.test.mjs
             npm run build
             node scripts/academy-review-browser.mjs "$BATCH"
           fi
