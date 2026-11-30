@@ -1,0 +1,91 @@
+name: Wave 27 Firefox reading qualification and dual-engine consolidation
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance, qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/late-reading-wave27.yml'
+      - 'scripts/late-reading-wave26.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reading:
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        phase: [P5, P6, P7]
+        engine: [firefox]
+        shard: ['0', '1']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      PHASE: ${{ matrix.phase }}
+      ENGINE: ${{ matrix.engine }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - run: npm ci
+      - name: Install pinned browser runtime
+        run: |
+          set -euo pipefail
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"
+          cd "$browser"
+          printf '{"name":"academy-reading","version":"1.0.0","private":true}\n' > package.json
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npm audit --audit-level=high
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps "$ENGINE"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Run real production reading checks
+        run: |
+          set -euo pipefail
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 4319 > "$RUNNER_TEMP/next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..90}; do if curl --fail --silent http://127.0.0.1:4319/learn >/dev/null; then break; fi; sleep 1; done
+          export ACADEMY_BASE_URL=http://127.0.0.1:4319
+          node scripts/late-reading-wave26.mjs "$PHASE" "$ENGINE" "$SHARD"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: late-reading-${{ matrix.phase }}-${{ matrix.engine }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/reading-wave26.json
+          if-no-files-found: error
+          retention-days: 30
+  consolidate:
+    needs: reading
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: late-reading-*-firefox-*
+          path: ${{ runner.temp }}/reading-receipts
+      - run: node scripts/late-reading-consolidate-wave27.mjs "$RUNNER_TEMP/reading-receipts" "$RUNNER_TEMP/reading-summary.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: late-reading-wave27-consolidated
+          path: ${{ runner.temp }}/reading-summary.json
+          if-no-files-found: error
+          retention-days: 30

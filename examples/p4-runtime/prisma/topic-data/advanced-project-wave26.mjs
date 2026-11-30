@@ -13,7 +13,8 @@ const [mode,...extra]=process.argv.slice(2);assert.ok(['history','drift','multi'
 const prefix=fileURLToPath(new URL('../',import.meta.url)),dev=pgConfig(),base=new URL(dev);assert.equal(base.username,'academy_prisma_owner');
 function target(name){const u=new URL(dev);assert.ok(['academy_test_prisma_shadow','academy_test_prisma_deploy','academy_test_prisma_replay'].includes(name));u.pathname='/'+name;return u.href;}
 const shadow=target('academy_test_prisma_shadow'),deploy=target('academy_test_prisma_deploy'),replay=target('academy_test_prisma_replay');
-const dir=mkdtempSync(join(prefix,'node_modules','.academy-advanced-')),schema=join(dir,'schema.prisma'),config=join(dir,'prisma.config.ts'),history=join(dir,'migrations');mkdirSync(history);
+mkdirSync(join(prefix,'generated'),{recursive:true});
+const dir=mkdtempSync(join(prefix,'generated','.academy-advanced-')),schema=join(dir,'schema.prisma'),config=join(dir,'prisma.config.ts'),history=join(dir,'migrations');mkdirSync(history);
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const generator='generator client {\n provider = "prisma-client"\n output = "./generated"\n moduleFormat = "esm"\n importFileExtension = "ts"\n}\n';
 function cli(url,args){assert.ok([dev,deploy,replay].includes(url));writeFileSync(config,'import {defineConfig} from "prisma/config";\nexport default defineConfig({schema:"schema.prisma",migrations:{path:"migrations"},datasource:{url:'+JSON.stringify(url)+',shadowDatabaseUrl:'+JSON.stringify(shadow)+'}});\n',{mode:0o600});
