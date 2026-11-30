@@ -1,0 +1,51 @@
+name: Wave 13 exact persistence lab acceptance
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/persistence-exact-wave.yml'
+      - 'scripts/persistence-exact-runtime.mjs'
+      - 'scripts/qualify-persistence-exact.sh'
+      - 'scripts/persistence-pooler-fixture.mjs'
+      - 'tests/persistence-exact-runtime.test.mjs'
+      - 'drafts/postgresql/**'
+permissions:
+  contents: read
+jobs:
+  exact:
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ['12.04.01','12.04.02','12.04.03','12.04.04','12.04.05','12.04.06','12.04.07','12.04.08','12.05.05','12.05.06','12.05.07','12.05.08']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TOPIC: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          bash -n scripts/qualify-persistence-exact.sh
+          node --test tests/persistence-exact-runtime.test.mjs
+          bash scripts/install-pg17-runner-client.sh
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - name: Install isolated pooler executable
+        if: ${{ matrix.id == '12.05.06' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pgbouncer
+          sudo systemctl stop pgbouncer || true
+      - name: Execute exact topic acceptance
+        run: bash scripts/qualify-persistence-exact.sh "$TOPIC"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: persistence-exact-${{ matrix.id }}-${{ github.sha }}
+          path: ${{ runner.temp }}/persistence-exact-${{ matrix.id }}/
+          if-no-files-found: warn
+          retention-days: 30
