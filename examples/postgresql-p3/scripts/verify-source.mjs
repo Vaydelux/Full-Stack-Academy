@@ -6,6 +6,7 @@ import { isSqlContract } from '../../../scripts/persistence-release-plan.mjs';
 import { inspectPublishedSql } from '../../../scripts/pg-promotion-guard.mjs';
 import { readPersistencePublishedCount } from '../../../scripts/persistence-publication-baseline.mjs';
 import { hasPerformanceAdoptionProvenance } from '../../../scripts/performance-adoption-provenance.mjs';
+import { hasOperationsAdoptionProvenance } from '../../../scripts/operations-adoption-provenance.mjs';
 import { verifyPerformanceReview } from '../../../scripts/performance-rehearsal-guard.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
@@ -76,7 +77,7 @@ export function inspectExtendedPostgresDrafts(){
     if(!meta.officialReferences?.length||!meta.officialReferences.every(url=>url.startsWith('https://www.postgresql.org/docs/')&&article.includes(url)))
       issue(id,'Official PostgreSQL documentation references missing');
     const pageExists=exists('src/content/lessons/'+id+'.mdx'),metaExists=exists('src/content/lessons/'+id+'.meta.json');
-    const adopted=mod.id==='12.04'&&pageExists&&metaExists&&hasPerformanceAdoptionProvenance(json('src/content/lessons/'+id+'.meta.json'),read);
+    const adopted=pageExists&&metaExists&&(mod.id==='12.04'?hasPerformanceAdoptionProvenance(json('src/content/lessons/'+id+'.meta.json'),read):mod.id==='12.05'?hasOperationsAdoptionProvenance(json('src/content/lessons/'+id+'.meta.json'),read):false);
     if(/<LabGate\b|<script\b|dangerouslySetInnerHTML/.test(article))
       issue(id,'Unsafe original draft MDX');
     if(mod.id!=='12.03'){

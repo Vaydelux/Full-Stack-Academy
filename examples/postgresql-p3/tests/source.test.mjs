@@ -58,6 +58,7 @@ test('provisional performance copies never count as published P3 source lessons'
  assert.equal(rows.length,8);
  const adopted=existsSync(new URL('../../../docs/release-evidence/automated-batch-02.json',import.meta.url));
  assert.ok(rows.every(t=>t.publication===(process.env.ACADEMY_PERFORMANCE_OFFLINE==='YES'?'review-fixture':adopted?'published':'draft')));
- assert.ok(report.items.filter(t=>t.id.startsWith('12.05.')).every(t=>t.publication==='draft'));
+ const operationsAdopted=existsSync(new URL('../../../docs/release-evidence/automated-batch-03.json',import.meta.url));
+ assert.ok(report.items.filter(t=>t.id.startsWith('12.05.')).every(t=>t.publication===(operationsAdopted?'published':'draft')));
  assert.equal(report.readyToPublish,false);
 });

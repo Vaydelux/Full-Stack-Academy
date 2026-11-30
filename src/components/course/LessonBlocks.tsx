@@ -43,10 +43,10 @@ export function Misconception({ claim, correction }: { claim: string; correction
   );
 }
 
-export function LabGate({ lessonId, labId, commands, interactive = true }: { lessonId: string; labId: string; commands: string[]; interactive?: boolean }) {
+export function LabGate({ lessonId, labId, commands, interactive = true, hosted = false }: { lessonId: string; labId: string; commands: string[]; interactive?: boolean; hosted?: boolean }) {
   return (
     <section className="my-7 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-5">
-      <h2 className="text-base font-bold">Try it yourself — verified lab path</h2>
+      <h2 className="text-base font-bold">{hosted ? 'Hosted instructor acceptance' : 'Try it yourself — verified lab path'}</h2>
       <p className="mt-2 text-sm leading-7 text-slate-700 dark:text-slate-300">
         Lab <code>{labId}</code> has starter and solution files in the repository.
         Complete the starter first, then compare your output against the tests and solution.
@@ -55,9 +55,9 @@ export function LabGate({ lessonId, labId, commands, interactive = true }: { les
       <pre className="my-3 overflow-auto rounded-lg bg-[#0B0D14] p-4 text-xs leading-6 text-white"><code>{commands.join('\n')}</code></pre>
       {interactive ? <Link href={`/?lesson=${encodeURIComponent(lessonId)}&mode=practice`} className="inline-flex rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600">
         Open the browser-safe interactive exercise
-      </Link> : <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">Run this lab locally in Node.js. No browser simulation or server-side execution.</p>}
+      </Link> : <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">{hosted ? 'Use only the dedicated Linux hosted runner and disposable infrastructure. The website does not execute this command.' : 'Run this lab locally in Node.js. No browser simulation or server-side execution.'}</p>}
       <p className="mt-3 text-xs text-slate-600 dark:text-slate-400">
-        Lab results are verified locally by the developer. Course progress currently remains self-assessed in this browser.
+        {hosted ? 'Instructor acceptance is not independent learner grading or production operational certification. Course progress remains self-assessed in this browser.' : 'Lab results are verified locally by the developer. Course progress currently remains self-assessed in this browser.'}
       </p>
     </section>
   );
