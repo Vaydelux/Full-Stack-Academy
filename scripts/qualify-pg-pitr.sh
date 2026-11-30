@@ -31,6 +31,11 @@ printf "ALTER SYSTEM SET archive_mode = 'on';\nALTER SYSTEM SET archive_command 
 docker restart "$primary" >/dev/null
 wait_ready "$primary"
 test "$(printf 'SHOW archive_mode;\n' | sql "$primary")" = on
+node scripts/pg-pitr-source.mjs --sql starter | sql "$primary" > "$RUNNER_TEMP/pitr-starter.txt"
+node scripts/pg-pitr-source.mjs --sql solution | sql "$primary" > "$RUNNER_TEMP/pitr-solution.txt"
+test "$(wc -l < "$RUNNER_TEMP/pitr-starter.txt")" -eq 2
+test "$(wc -l < "$RUNNER_TEMP/pitr-solution.txt")" -eq 4
+grep -q '^archive_command|' "$RUNNER_TEMP/pitr-solution.txt"
 printf "CREATE TABLE public.academy_pitr_probe(id int PRIMARY KEY,title text NOT NULL); INSERT INTO public.academy_pitr_probe VALUES (1,'base');\n" | sql "$primary"
 docker exec -u postgres "$primary" pg_basebackup -U postgres -D /evidence/base -X stream --no-password
 printf "INSERT INTO public.academy_pitr_probe VALUES (2,'recover me');\nSELECT pg_create_restore_point('academy_before_delete');\nDELETE FROM public.academy_pitr_probe;\n" | sql "$primary" >/dev/null
@@ -56,4 +61,5 @@ test "$(printf 'SELECT id,title FROM public.academy_pitr_probe ORDER BY id;\n' |
 test "$(printf 'SELECT count(*) FROM public.academy_pitr_probe;\n' | sql "$primary")" = 0
 test "$(git rev-parse HEAD)" = "$head"
 test -z "$(git status --porcelain=v1 --untracked-files=all)"
-node -e 'const fs=require("node:fs"),crypto=require("node:crypto"); const p="drafts/postgresql/lessons/12.05.01.mdx";const r={id:"12.05.01",commit:process.argv[1],manuscriptSha256:crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex"),checks:["actual physical base backup","actual WAL archive","named restore point before destructive transaction","independent recovery restores two rows","primary remains unchanged"],remaining:["production RPO/RTO, external archive durability, encrypted backup and reviewer approval"],runtimeQualified:false,publicationApproved:false};fs.writeFileSync(process.env.RUNNER_TEMP+"/pg-pitr-receipt.json",JSON.stringify(r,null,2)+"\n",{flag:"wx"});console.log(JSON.stringify(r));' "$head"
+node scripts/pg-pitr-source.mjs --receipt > "$RUNNER_TEMP/pg-pitr-receipt.json"
+cat "$RUNNER_TEMP/pg-pitr-receipt.json"
