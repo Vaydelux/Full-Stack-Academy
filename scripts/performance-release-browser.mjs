@@ -12,14 +12,14 @@ const catalog=JSON.parse(readFileSync(join(root,'data/curriculum.json'),'utf8'))
 const {chromium,firefox}=createRequire(join(process.env.ACADEMY_BROWSER_ROOT,'package.json'))('playwright');
 process.env.NODE_ENV='production';process.env.NEXT_TELEMETRY_DISABLED='1';
 const server=createServer();let app,browser,context;const rows=[];
-try{
+try{try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
  const port=server.address().port,base='http://127.0.0.1:'+port;app=require('next')({dev:false,dir:root,hostname:'127.0.0.1',port});await app.prepare();server.on('request',app.getRequestHandler());
  browser=await (mode==='chromium'?chromium:firefox).launch();context=await browser.newContext({reducedMotion:'reduce'});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  for(const id of f.topics){
   const t=catalog.lessons.find(t=>t.id===id);
   for(const viewport of [{width:320,height:780},{width:812,height:375},{width:1440,height:900}]){
-   await page.setViewportSize(viewport);assert.equal((await page.goto(base+'/learn/'+id,{waitUntil:'domcontentloaded'}))?.status(),200);
+   await page.setViewportSize(viewport);assert.equal((await page.goto(base+'/learn/'+id+'?academyViewport='+viewport.width,{waitUntil:'domcontentloaded'}))?.status(),200);
    await page.getByRole('heading',{name:t.title,level:1,exact:true}).waitFor();
    await page.getByRole('heading',{name:'Try it yourself — verified lab path',exact:true}).waitFor();
    await page.getByText('npm run lab:persistence-'+id.replaceAll('.','-'),{exact:true}).waitFor();
@@ -32,3 +32,4 @@ try{
  assert.deepEqual(errors,[]);
  writeFileSync(join(process.env.RUNNER_TEMP,'performance-release-browser-'+mode+'.json'),JSON.stringify({commit:f.commit,projection:f.projection,topics:rows,browser:mode,publicationApproved:false},null,2)+'\n',{flag:'wx'});
 }finally{await context?.close();await browser?.close();if(server.listening)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});await app?.close();}
+}catch(error){console.error('Browser qualification failed:',error);process.exitCode=1;}

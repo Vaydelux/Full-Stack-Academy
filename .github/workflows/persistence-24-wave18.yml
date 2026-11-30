@@ -3,13 +3,15 @@ on:
   push:
     branches: [qualification/integration-wave-10]
     paths:
-      - '.github/workflows/persistence-24-wave18.yml'
-      - 'scripts/persistence-24-*.mjs'
+      - 'scripts/persistence-24-candidate.mjs'
+      - 'scripts/persistence-24-runtime.mjs'
+      - 'scripts/persistence-24-consolidate.mjs'
       - 'scripts/qualify-prisma-topic-data.sh'
       - 'scripts/prisma-learner-fixtures.mjs'
       - 'tests/persistence-24-candidate.test.mjs'
       - 'scripts/nested-test-environment.mjs'
       - 'tests/nested-test-environment.test.mjs'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -107,6 +109,7 @@ jobs:
           npm run build
           npm run typecheck
           node scripts/persistence-24-browser.mjs "$ENGINE"
+          test -s "$RUNNER_TEMP/candidate24-browser.json"
       - uses: actions/upload-artifact@v4
         with:
           name: candidate24-browser-${{ matrix.engine }}
