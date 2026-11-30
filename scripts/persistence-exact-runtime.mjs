@@ -26,7 +26,7 @@ export function validateObservation(id,result){
  if(id==='12.04.08'){assert.equal(result.baseline.samples,20);assert.equal(result.indexed.samples,20);assert.equal(result.resultParity,true);assert.equal(result.performanceWinAsserted,false);}
  if(id==='12.05.05'){assert.equal(result.createRoleSqlstate,'42501');assert.equal(result.privateSchemaSqlstate,'42501');}
  if(id==='12.05.06'){assert.equal(result.actualPoolerTested,true);assert.equal(result.transactionModeTempTableLost,true);assert.equal(result.sessionModeTempTableRetained,true);assert.deepEqual(result.sessionFeatures,{temp:true,listening:true,prepared:true,advisory:true});assert.deepEqual(result.transactionFeatures,{temp:false,listening:false,prepared:false,advisory:false});assert.equal(result.clientCount,12);assert.ok(result.backendCount>=1&&result.backendCount<=2);}
- if(['12.05.07','12.05.08'].includes(id)){assert.equal(result.checksumParity,true);assert.equal(result.ownerParity,true);assert.equal(result.extensionParity,true);assert.equal(result.corruptionRejected,true);}
+ if(['12.05.07','12.05.08'].includes(id)){assert.equal(result.checksumParity,true);assert.equal(result.ownerParity,true);assert.equal(result.extensionParity,true);assert.equal(result.extensionProvisionedSeparately,true);assert.match(result.restoredContentSha256,/^[a-f0-9]{64}$/);assert.equal(result.corruptionRejected,true);}
  return result;
 }
 function execute(id,c,out){
@@ -101,7 +101,14 @@ function execute(id,c,out){
  sql('CREATE SCHEMA recovery_fixture; SET search_path=recovery_fixture; '+persistent);
  const red=sql('SET search_path=recovery_fixture; '+c.red),green=sql('SET search_path=recovery_fixture; '+c.green);
  assert.notEqual(red,green);assert.match(green,/\d+\|[a-f0-9]{32}$/);
- sql('CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA recovery_fixture');
+ // A schema-only archive does not carry the extension dependency reliably.
+ // Provision the exact dependency separately in both disposable databases.
+ const ext=e=>sql("SELECT extversion FROM pg_extension WHERE extname='pgcrypto'",e);
+ assert.equal(ext(env),'');assert.equal(ext(target),'');
+ for(const e of [env,target])sql('CREATE SCHEMA extension_fixture; CREATE EXTENSION pgcrypto WITH SCHEMA extension_fixture',e);
+ assert.ok(ext(env));assert.equal(ext(target),ext(env));
+ const content=e=>sql("SELECT encode(extension_fixture.digest(string_agg(id::text||':'||state,'|' ORDER BY id),'sha256'),'hex') FROM recovery_fixture.ops_tasks",e);
+ const expectedDigest=content(env);assert.match(expectedDigest,/^[a-f0-9]{64}$/);
  const archive=join(process.env.ACADEMY_EXACT_DIR,'recovery.dump'),start=performance.now();
  cmd('pg_dump',['--no-password','--format=custom','--schema=recovery_fixture','--file='+archive]);const dumpMs=performance.now()-start;
  assert.ok(statSync(archive).size<=8*1024*1024);const bytes=readFileSync(archive),digest=hash(bytes);assert.equal(bytes.subarray(0,5).toString(),'PGDMP');
@@ -112,8 +119,8 @@ function execute(id,c,out){
  const owner=e=>sql("SELECT tableowner FROM pg_tables WHERE schemaname='recovery_fixture' AND tablename='ops_tasks'",e);
  assert.equal(owner(env),'academy_runtime');assert.equal(owner(target),owner(env));
  const extension=e=>sql("SELECT extversion FROM pg_extension WHERE extname='pgcrypto'",e);
- assert.ok(extension(env));assert.equal(extension(target),extension(env));
- return {...result,archiveSha256:digest,checksumParity:true,ownerParity:true,extensionParity:true,corruptionRejected:true,dumpMs,restoreMs};
+ assert.ok(extension(env));assert.equal(extension(target),extension(env));assert.equal(content(target),expectedDigest);
+ return {...result,archiveSha256:digest,checksumParity:true,ownerParity:true,extensionParity:true,extensionProvisionedSeparately:true,restoredContentSha256:expectedDigest,corruptionRejected:true,dumpMs,restoreMs};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [id,out,...extra]=process.argv.slice(2);assert.ok(out&&!extra.length&&process.env.GITHUB_ACTIONS==='true');
