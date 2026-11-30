@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reconcilePublishedInventory } from './reconcile-published.mjs';
 import { hasPrismaAdoptionProvenance } from '../../../scripts/prisma-adoption-provenance.mjs';
+import { hasRemainingProvenance } from '../../../scripts/remaining-persistence-provenance-wave28.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const modules=[
@@ -33,7 +34,7 @@ export function inspectP4Integration(id,published,readFile,hasFile){
  const body='src/content/lessons/'+id+'.mdx',meta='src/content/lessons/'+id+'.meta.json';
  if(!published)return !hasFile(body)&&!hasFile(meta);
  if(!hasFile(body)||!hasFile(meta))return false;
- try{const m=JSON.parse(readFile(meta));return m.id===id&&hasPrismaAdoptionProvenance(m,readFile);}catch{return false;}
+ try{const m=JSON.parse(readFile(meta));return m.id===id&&(hasPrismaAdoptionProvenance(m,readFile)||hasRemainingProvenance(m,readFile));}catch{return false;}
 }
 export function inspectP4Manuscripts(){
  const issues=[],records=[];

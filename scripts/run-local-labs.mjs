@@ -16,6 +16,7 @@ const sqlFiles=[];
 const performanceFiles=[];
 const operationsFiles=[];
 const prismaFiles=[];
+const remainingFiles=[];
 const seen=new Set();
 for(const entry of fs.readdirSync(labsRoot,{withFileTypes:true}).filter(x=>x.isDirectory()).sort((a,b)=>a.name.localeCompare(b.name))){
  const manifestPath=path.join(labsRoot,entry.name,'lab.json');
@@ -42,11 +43,14 @@ for(const entry of fs.readdirSync(labsRoot,{withFileTypes:true}).filter(x=>x.isD
  }else if(manifest.runtime==='prisma-7-disposable-hosted'){
   if(!/^labs\/persistence-13-0[12]-0[1-8]\/solution\.test\.mjs$/.test(testFile))throw Error('Unexpected Prisma lab path: '+testFile);
   prismaFiles.push(testFile);
+ }else if(manifest.runtime==='persistence-remaining-disposable-hosted'){
+  if(!/^labs\/persistence-(?:13-0[34]|14-0[1-4])-0[1-8]\/solution\.test\.mjs$/.test(testFile))throw Error('Unexpected remaining persistence lab path: '+testFile);
+  remainingFiles.push(testFile);
  }else if(typeof manifest.runtime==='string'&&manifest.runtime==='node-24-nestjs-12-typescript-6')nestFiles.push(testFile);
  else if(typeof manifest.runtime==='string'&&manifest.runtime.includes('browser'))browserFiles.push(testFile);
  else files.push(testFile);
 }
-if(!files.length&&!browserFiles.length&&!nestFiles.length&&!sqlFiles.length&&!performanceFiles.length&&!operationsFiles.length&&!prismaFiles.length)throw new Error('No local labs discovered');
+if(!files.length&&!browserFiles.length&&!nestFiles.length&&!sqlFiles.length&&!performanceFiles.length&&!operationsFiles.length&&!prismaFiles.length&&!remainingFiles.length)throw new Error('No local labs discovered');
 
 const batchSize=20;
 for(let i=0;i<files.length;i+=batchSize){
@@ -109,5 +113,10 @@ if(!process.exitCode)for(const file of prismaFiles){
  const result=spawnSync(process.execPath,['--test',file],{cwd:root,env:process.env,stdio:'inherit',timeout:920000});
  if(result.error||result.status!==0){console.error('Prisma lab failed:',result.error?.message??'exit '+result.status);process.exitCode=1;break;}
 }
-if(!process.exitCode)console.log('All '+(files.length+browserFiles.length+nestFiles.length+sqlFiles.length+performanceFiles.length+operationsFiles.length+prismaFiles.length)+' instructor lab test files completed successfully.');
+if(!process.exitCode)for(const file of remainingFiles){
+ console.log('\n=== Dedicated disposable persistence lab: '+file+' ===');
+ const result=spawnSync(process.execPath,['--test',file],{cwd:root,env:process.env,stdio:'inherit',timeout:2460000});
+ if(result.error||result.status!==0){console.error('Persistence lab failed:',result.error?.message??'exit '+result.status);process.exitCode=1;break;}
+}
+if(!process.exitCode)console.log('All '+(files.length+browserFiles.length+nestFiles.length+sqlFiles.length+performanceFiles.length+operationsFiles.length+prismaFiles.length+remainingFiles.length)+' instructor lab test files completed successfully.');
 
