@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/academy-wave-12-review.yml'
       - 'scripts/verify-persistence-review-packets.mjs'
+      - 'tests/persistence-review-packets.test.mjs'
       - 'scripts/persistence-cross-browser-review.mjs'
       - 'scripts/rehearse-persistence-integration.mjs'
       - 'scripts/academy-review-browser.mjs'
@@ -45,7 +46,7 @@ jobs:
           printf '{"name":"academy-review-browser","version":"1.0.0","private":true}\n' > package.json
           version=$(npm view playwright@1 version --json | node -e 'const fs=require("node:fs");const raw=JSON.parse(fs.readFileSync(0,"utf8"));const a=(Array.isArray(raw)?raw:[raw]).filter(x=>/^1\.\d+\.\d+$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));if(!a.length)throw Error("No browser candidate");process.stdout.write(a.at(-1))')
           npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
-          npm audit --audit-level=high
+          npm audit --audit-level=high --json > "$browser/npm-audit.json"
           npm ci --ignore-scripts --no-audit --no-fund
           engine=chromium
           if [[ "$BATCH" == persistence-firefox ]]; then engine=firefox; fi
@@ -61,6 +62,7 @@ jobs:
           gh api repos/Vaydelux/Full-Stack-Academy/actions/artifacts/15379855408 | node -e 'const a=require("node:assert/strict"),x=JSON.parse(require("node:fs").readFileSync(0));a.equal(x.workflow_run.id,46420831203);a.equal(x.expired,false);a.equal(x.digest,"sha256:c2198a31495c54d4c4963a8102db9b7d51002113d01fe5a2b20ea74bbd360ffe")'
           mkdir "$RUNNER_TEMP/persistence-packets"
           gh run download 46420831203 --repo Vaydelux/Full-Stack-Academy --name persistence-80-review-packets-3649d4b7587858423f7e726ef814085916fa0a6a --dir "$RUNNER_TEMP/persistence-packets"
+          node --test tests/persistence-review-packets.test.mjs
           node scripts/verify-persistence-review-packets.mjs "$RUNNER_TEMP/persistence-packets" "$RUNNER_TEMP/persistence-packet-binding.json"
       - name: Build and verify the isolated review candidate
         run: |
@@ -95,5 +97,6 @@ jobs:
             ${{ runner.temp }}/persistence-fixture.json
             ${{ runner.temp }}/persistence-packet-binding.json
             ${{ runner.temp }}/academy-browser/package-lock.json
+            ${{ runner.temp }}/academy-browser/npm-audit.json
           if-no-files-found: warn
           retention-days: 30
