@@ -3,6 +3,7 @@ on:
   push:
     branches: [publication/p1-review-handoff]
     paths:
+      - 'docs/qualification-wave.json'
       - '.github/workflows/persistence-combined.yml'
       - 'scripts/compose-persistence-batch.mjs'
       - 'scripts/persistence-review-exercise.mjs'

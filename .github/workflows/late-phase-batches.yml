@@ -3,6 +3,7 @@ on:
   push:
     branches: [publication/persistence-batch-02, publication/p1-review-handoff]
     paths:
+      - 'docs/qualification-wave.json'
       - '.github/workflows/late-phase-batches.yml'
       - 'scripts/qualify-late-phase-batch.mjs'
       - 'tests/late-phase-batch.test.mjs'

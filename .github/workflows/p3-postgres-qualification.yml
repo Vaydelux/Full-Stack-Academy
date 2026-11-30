@@ -4,6 +4,7 @@ on:
   push:
     branches: [publication/p1-review-handoff]
     paths:
+      - 'docs/qualification-wave.json'
       - '.github/workflows/p3-postgres-qualification.yml'
       - 'scripts/qualify-p3-*'
       - 'scripts/install-pg17-runner-client.sh'

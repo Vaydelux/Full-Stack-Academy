@@ -3,6 +3,7 @@ on:
   push:
     branches: [publication/p1-review-handoff]
     paths:
+      - 'docs/qualification-wave.json'
       - '.github/workflows/persistence-pitr-practice.yml'
       - 'scripts/qualify-pg-pitr.sh'
       - 'scripts/reading-practice.mjs'

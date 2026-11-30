@@ -3,6 +3,7 @@ on:
   push:
     branches: [publication/p1-review-handoff]
     paths:
+      - 'docs/qualification-wave.json'
       - '.github/workflows/p4-supabase-local.yml'
       - 'scripts/qualify-supabase-local.sh'
       - 'examples/p5-distributed-runtime/qualify-supabase-local.mjs'

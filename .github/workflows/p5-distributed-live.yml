@@ -3,6 +3,7 @@ on:
   push:
     branches: [publication/persistence-batch-02, publication/p1-review-handoff]
     paths:
+      - 'docs/qualification-wave.json'
       - '.github/workflows/p5-distributed-live.yml'
       - 'scripts/qualify-p5-distributed-local.sh'
       - 'examples/p5-distributed-runtime/**'
