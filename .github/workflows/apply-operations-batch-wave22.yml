@@ -1,0 +1,86 @@
+name: Wave 22 integrate verified Operations batch into draft PR
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/apply-operations-batch-wave22.yml'
+      - 'scripts/apply-qualified-operations-batch.mjs'
+      - 'docs/release-evidence/operations-adoption-artifact.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Verify successful adoption and exact artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Vaydelux/Full-Stack-Academy/actions/runs/46474229054 | node -e 'const a=require("node:assert/strict"),r=JSON.parse(require("node:fs").readFileSync(0));a.equal(r.head_sha,"3a07d8a4de5aa7a9033acb42cbb1490fb306e7aa");a.equal(r.status,"completed");a.equal(r.conclusion,"success")'
+          gh api repos/Vaydelux/Full-Stack-Academy/actions/artifacts/15404373377 | node -e 'const a=require("node:assert/strict"),r=JSON.parse(require("node:fs").readFileSync(0));a.equal(r.id,15404373377);a.equal(r.digest,"sha256:55fa48c7a2bdd6f3f642bc27128dc549bafbecef980f638b57e04e4c06d5ce84");a.equal(r.expired,false);a.equal(r.workflow_run.id,46474229054);a.equal(r.workflow_run.head_sha,"3a07d8a4de5aa7a9033acb42cbb1490fb306e7aa")'
+          gh run download 46474229054 --repo Vaydelux/Full-Stack-Academy --name operations-adoption-426-3a07d8a4de5aa7a9033acb42cbb1490fb306e7aa --dir "$RUNNER_TEMP/adoption"
+      - name: Stage verified patch and validate actual integration
+        run: |
+          set -euo pipefail
+          node scripts/apply-qualified-operations-batch.mjs stage "$RUNNER_TEMP/adoption"
+          npm ci
+          node --test tests/performance-adoption-provenance.test.mjs tests/automated-release-provenance.test.mjs
+          npm run verify:content
+          npm run checkpoint:check
+          npm run lint
+          npm run typecheck
+          npm run build
+          node scripts/apply-qualified-operations-batch.mjs verify "$RUNNER_TEMP/adoption"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-operations-integration-${{ github.sha }}
+          path: ${{ runner.temp }}/adoption/
+          if-no-files-found: error
+          retention-days: 30
+  integrate:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-operations-integration-${{ github.sha }}
+          path: ${{ runner.temp }}/adoption
+      - name: Fast-forward only the existing draft branch with exact qualified patch
+        run: |
+          set -euo pipefail
+          branch=refs/heads/qualification/integration-wave-10
+          test "$(git ls-remote origin "$branch" | cut -f1)" = "$GITHUB_SHA"
+          node scripts/apply-qualified-operations-batch.mjs stage "$RUNNER_TEMP/adoption"
+          node scripts/apply-qualified-operations-batch.mjs verify "$RUNNER_TEMP/adoption"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'feat: integrate eight verified PostgreSQL Operations lessons (automated-qualified batch 03)'
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          git push origin "HEAD:$branch"
+          echo "Integrated draft branch commit: $(git rev-parse HEAD)"
+          echo "No merge or deployment performed."
