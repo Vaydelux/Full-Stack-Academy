@@ -1,10 +1,12 @@
-name: Wave 18 three-module persistence candidate
+name: Wave 19 prerequisite-closed persistence candidate
 on:
   push:
     branches: [qualification/integration-wave-10]
     paths:
       - '.github/workflows/persistence-24-wave18.yml'
       - 'scripts/persistence-24-*.mjs'
+      - 'scripts/qualify-prisma-topic-data.sh'
+      - 'scripts/prisma-learner-fixtures.mjs'
       - 'tests/persistence-24-candidate.test.mjs'
       - 'scripts/nested-test-environment.mjs'
       - 'tests/nested-test-environment.test.mjs'
@@ -16,11 +18,12 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        topic: ['12.04.01','12.04.02','12.04.03','12.04.04','12.04.05','12.04.06','12.04.07','12.04.08','12.05.01','12.05.02','12.05.03','12.05.04','12.05.05','12.05.06','12.05.07','12.05.08','13.02.01','13.02.02','13.02.03','13.02.04','13.02.05','13.02.06','13.02.07','13.02.08']
+        topic: ['13.01.01','13.01.02','13.01.03','13.01.04','13.01.05','13.01.06','13.01.07','13.01.08','12.04.01','12.04.02','12.04.03','12.04.04','12.04.05','12.04.06','12.04.07','12.04.08','12.05.01','12.05.02','12.05.03','12.05.04','12.05.05','12.05.06','12.05.07','12.05.08','13.02.01','13.02.02','13.02.03','13.02.04','13.02.05','13.02.06','13.02.07','13.02.08']
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       ACADEMY_PERSISTENCE_24: YES
+      ACADEMY_PERSISTENCE_32: YES
       TOPIC: ${{ matrix.topic }}
     steps:
       - uses: actions/checkout@v4
@@ -66,6 +69,7 @@ jobs:
     timeout-minutes: 50
     env:
       ACADEMY_PERSISTENCE_24: YES
+      ACADEMY_PERSISTENCE_32: YES
       ENGINE: ${{ matrix.engine }}
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
@@ -112,6 +116,8 @@ jobs:
           if-no-files-found: error
   consolidate:
     needs: [runtime,browser]
+    env:
+      ACADEMY_PERSISTENCE_32: YES
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

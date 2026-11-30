@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {verify24,ids} from './persistence-24-candidate.mjs';
+import {verify24} from './persistence-24-candidate.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),f=verify24(root),mode=process.argv[2];
 assert.ok(['chromium','firefox'].includes(mode));
 const require=createRequire(import.meta.url),{chromium,firefox}=createRequire(join(process.env.ACADEMY_BROWSER_ROOT,'package.json'))('playwright');
@@ -16,7 +16,7 @@ try{
  const port=server.address().port,base='http://127.0.0.1:'+port;
  app=require('next')({dev:false,dir:root,hostname:'127.0.0.1',port});await app.prepare();server.on('request',app.getRequestHandler());
  browser=await (mode==='chromium'?chromium:firefox).launch();context=await browser.newContext({reducedMotion:'reduce'});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
- for(const id of ids){
+ for(const id of f.topics){
   const topic=catalog.lessons.find(t=>t.id===id);
   for(const viewport of [{width:320,height:780},{width:812,height:375},{width:1440,height:900}]){
    await page.setViewportSize(viewport);assert.equal((await page.goto(base+'/learn/'+id,{waitUntil:'domcontentloaded'}))?.status(),200);
