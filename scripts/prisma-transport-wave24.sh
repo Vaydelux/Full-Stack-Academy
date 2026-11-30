@@ -17,8 +17,10 @@ export POSTGRES_PASSWORD
 POSTGRES_PASSWORD=$(secret)
 password=$(secret)
 port=$(node -e 'const s=require("node:net").createServer();s.listen(0,"127.0.0.1",()=>{process.stdout.write(String(s.address().port));s.close()})')
-openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 -keyout "$tmp/server.key" -out "$tmp/server.crt" >/dev/null 2>&1
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' -keyout "$tmp/server.key" -out "$tmp/server.crt" >/dev/null 2>&1
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=untrusted -keyout "$tmp/wrong.key" -out "$tmp/wrong.crt" >/dev/null 2>&1
+openssl x509 -in "$tmp/server.crt" -noout -checkhost localhost | grep -F 'does match certificate'
+openssl x509 -in "$tmp/server.crt" -noout -checkip 127.0.0.1 | grep -F 'does match certificate'
 container=$(docker run --rm -d --network host -e POSTGRES_PASSWORD postgres:17 -c listen_addresses=127.0.0.1 -c "port=$port")
 unset POSTGRES_PASSWORD
 ready=0

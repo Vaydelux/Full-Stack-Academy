@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.11.1'
+      - run: node --test tests/prisma-adoption-project-wave25.test.mjs
       - run: node scripts/persistence-wave24-evidence.mjs setup "$RUNNER_TEMP/evidence.json"
         env:
           GH_TOKEN: ${{ github.token }}
