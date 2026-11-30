@@ -6,6 +6,8 @@ on:
       - '.github/workflows/persistence-24-wave18.yml'
       - 'scripts/persistence-24-*.mjs'
       - 'tests/persistence-24-candidate.test.mjs'
+      - 'scripts/nested-test-environment.mjs'
+      - 'tests/nested-test-environment.test.mjs'
 permissions:
   contents: read
 jobs:
@@ -40,7 +42,7 @@ jobs:
       - name: Execute projected lab wrapper
         run: |
           set -euo pipefail
-          node --test tests/persistence-24-candidate.test.mjs
+          node --test tests/persistence-24-candidate.test.mjs tests/nested-test-environment.test.mjs
           export ACADEMY_PERSISTENCE_24_SOURCE="$(pwd -P)"
           work="$RUNNER_TEMP/candidate24-worktree"
           git worktree add --detach "$work" HEAD

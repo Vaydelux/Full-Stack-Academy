@@ -16,6 +16,6 @@ const wrong=[
  'export async function listProjectTasks(db: PrismaClient, trustedTenantId: string, projectId: number){return [];}'
 ][n-1];
 if(mode==='--verify'){
- const log=readFileSync(join(dir,'correct.log'),'utf8'),rows=log.split(/\r?\n/).map(l=>l.replace(/^# /,'')).filter(l=>l.startsWith('LEARNER_RESULT ')).map(l=>JSON.parse(l.slice('LEARNER_RESULT '.length)));assert.equal(rows.length,1);
+ const log=readFileSync(join(dir,'correct.log'),'utf8'),rows=log.split(/\r?\n/).map(l=>l.replace(/^# /,'')).filter(l=>l.startsWith('LEARNER_RESULT ')).map(l=>JSON.parse(l.slice('LEARNER_RESULT '.length)));assert.equal(rows.length,1);assert.match(log,/^# tests 1\r?$/m);assert.match(log,/^# pass 1\r?$/m);assert.match(log,/^# fail 0\r?$/m);
  const r=rows[0];assert.equal(r.id,id);assert.equal(r.learnerSha256,createHash('sha256').update(correct).digest('hex'));assert.equal(r.positivePassed,true);assert.equal(r.negativePassed,true);assert.equal(r.publicationApproved,false);assert.ok(!/^# TOPIC /m.test(log));console.log(JSON.stringify({id,wrongRejected:true,correctAccepted:true,learnerSha256:r.learnerSha256,publicationApproved:false}));
 }else{assert.equal(mode,undefined);writeFileSync(join(dir,'correct.ts'),correct,{flag:'wx'});writeFileSync(join(dir,'wrong.ts'),wrong,{flag:'wx'});}

@@ -17,6 +17,8 @@ if [[ "${GITHUB_ACTIONS:-}" != true ]]; then
  [[ "$mode" == --learner && "${ACADEMY_PRISMA_LEARNER_LOCAL:-}" == YES ]]
 fi
 unset ACADEMY_PRISMA_LEARNER_ID ACADEMY_PRISMA_LEARNER_FILE ACADEMY_PRISMA_LEARNER_DISPOSABLE
+# Nested node --test must launch a fresh coordinator, not inherit an outer worker.
+unset NODE_TEST_CONTEXT
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 [[ -z "${DOCKER_HOST:-}" && -z "${DOCKER_CONTEXT:-}" ]]
 [[ "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" == unix://* ]]
@@ -118,6 +120,9 @@ if [[ -n "$mode" ]]; then
    echo 'Wrong learner implementation unexpectedly passed' >&2; exit 1
   fi
   grep -F "not ok 1 - $learner_id" "$learner_tmp/wrong.log"
+  grep -Eq "^# tests 1\r?$" "$learner_tmp/wrong.log"
+  grep -Eq "^# fail 1\r?$" "$learner_tmp/wrong.log"
+  grep -F "ERR_ASSERTION" "$learner_tmp/wrong.log"
   if grep -q 'LEARNER_RESULT ' "$learner_tmp/wrong.log"; then exit 1; fi
   export ACADEMY_PRISMA_LEARNER_FILE="$learner_tmp/correct.ts"
   node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/acceptance.test.mjs" | tee "$learner_tmp/correct.log"
