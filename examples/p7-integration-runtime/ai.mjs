@@ -17,8 +17,10 @@ console.log('ACADEMY_INTEGRATION_PASS 25.02.01');
 let calls=0;
 const call={type:'tool-call',toolCallId:'one',toolName:'lookup',input:'{"id":"doc-1"}'};
 const tools={lookup:tool({inputSchema:z.object({id:z.literal('doc-1')}),execute:async({id})=>{calls++;return {id};}})};
-const allowed=new MockLanguageModelV3({doGenerate:[{content:[call],finishReason:{unified:'tool-calls',raw:undefined},usage,warnings:[]},{content:[{type:'text',text:'done'}],finishReason,usage,warnings:[]}]});
-await generateText({model:allowed,prompt:'Lookup authorized fixture',tools,stopWhen:stepCountIs(2),maxRetries:0});
+let step=0;
+const allowed=new MockLanguageModelV3({doGenerate:async()=>step++===0?{content:[call],finishReason:{unified:'tool-calls',raw:undefined},usage,warnings:[]}:{content:[{type:'text',text:'done'}],finishReason,usage,warnings:[]}});
+const completed=await generateText({model:allowed,prompt:'Lookup authorized fixture',tools,stopWhen:stepCountIs(2),maxRetries:0});
+assert.equal(completed.text,'done');assert.equal(step,2);
 assert.equal(calls,1);
 const denied=new MockLanguageModelV3({doGenerate:async()=>({content:[{...call,toolCallId:'two',input:'{"id":"foreign"}'}],finishReason:{unified:'tool-calls',raw:undefined},usage,warnings:[]})});
 try{await generateText({model:denied,prompt:'Untrusted request',tools,stopWhen:stepCountIs(1),maxRetries:0});}catch(error){assert.ok(error instanceof Error);}

@@ -8,6 +8,7 @@ on:
       - 'scripts/qualify-integration-runtime.sh'
       - 'scripts/integration-runtime-receipts.mjs'
       - 'scripts/root-audit-report.mjs'
+      - 'examples/nestjs-vertical/scripts/lock-integrity.mjs'
       - 'tests/integration-runtime-receipts.test.mjs'
       - 'drafts/realtime/lessons/17.**'
       - 'drafts/integrations/lessons/18.**'
@@ -37,9 +38,7 @@ jobs:
       - run: |
           bash -n scripts/qualify-integration-runtime.sh
           node --test tests/integration-runtime-receipts.test.mjs
-          node --check examples/p7-integration-runtime/search.mjs
-          node --check examples/p7-integration-runtime/storage.mjs
-          node --check examples/p7-integration-runtime/livekit.mjs
+          for source in examples/p7-integration-runtime/*.mjs; do node --check "$source"; done
           python3 -c "import ast; from pathlib import Path; ast.parse(Path('examples/p7-integration-runtime/mail.py').read_text())"
       - name: Execute disposable runtime suite
         run: bash scripts/qualify-integration-runtime.sh "$SUITE"

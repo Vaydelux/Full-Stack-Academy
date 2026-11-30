@@ -22,7 +22,7 @@ export function buildReceipt({suite,commit,engine,log,read,artifact}){
  assert.ok(engine.trim()&&engine.length<=32768);assert.ok(log.length&&log.length<=8*1024*1024);
  const cfg=suites[suite],ids=log.split(/\r?\n/).filter(l=>l.startsWith('ACADEMY_INTEGRATION_PASS ')).map(l=>l.slice('ACADEMY_INTEGRATION_PASS '.length));
  assert.deepEqual(ids,cfg.ids,'Missing, duplicate or out-of-order acceptance markers');
- const files=['.github/workflows/integration-runtime-wave.yml','scripts/qualify-integration-runtime.sh','scripts/integration-runtime-receipts.mjs','scripts/late-phase-plan.mjs','scripts/root-audit-report.mjs','examples/p7-integration-runtime/'+cfg.file];
+ const files=['.github/workflows/integration-runtime-wave.yml','scripts/qualify-integration-runtime.sh','scripts/integration-runtime-receipts.mjs','scripts/late-phase-plan.mjs','scripts/root-audit-report.mjs','examples/nestjs-vertical/scripts/lock-integrity.mjs','examples/p7-integration-runtime/'+cfg.file];
  if(['meili','typesense','storage','livekit'].includes(suite))files.push('examples/p7-integration-runtime/common.mjs');
  const dependencies=files.map(path=>({path,sha256:hash(read(path))}));
  const generated=[];

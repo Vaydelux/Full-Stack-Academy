@@ -73,9 +73,29 @@ else
  esac
  printf '{"name":"academy-integration-fixture","version":"1.0.0","private":true,"type":"module","dependencies":%s}\n' "$deps" > package.json
  npm install --package-lock-only --ignore-scripts --no-audit --no-fund
- npm audit --audit-level=high --json > "$out/npm-audit.json"
- npm ci --ignore-scripts --no-audit --no-fund
  cp package.json package-lock.json "$out/"
+ set +e
+ npm audit --audit-level=high --json > "$out/npm-audit.json"
+ audit_status=$?
+ set -e
+ node --input-type=module - "$root" "$out" "$audit_status" <<'JS'
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+const [root,out,status]=process.argv.slice(2);
+const {validateRootAudit}=await import(pathToFileURL(root+'/scripts/root-audit-report.mjs').href);
+const {inspectLockManifest}=await import(pathToFileURL(root+'/examples/nestjs-vertical/scripts/lock-integrity.mjs').href);
+const result=validateRootAudit({status:Number(status),stdout:fs.readFileSync(out+'/npm-audit.json','utf8')});
+assert.equal(result.metadata.vulnerabilities.high,0);
+assert.equal(result.metadata.vulnerabilities.critical,0);
+assert.equal(Number(status),0);
+const manifest=JSON.parse(fs.readFileSync(out+'/package.json','utf8')),lock=JSON.parse(fs.readFileSync(out+'/package-lock.json','utf8'));
+const inspection=inspectLockManifest(manifest,lock);
+assert.ok(inspection.valid,inspection.issues.join('; '));
+for(const [name,version] of Object.entries(manifest.dependencies))assert.equal(lock.packages['node_modules/'+name].version,version);
+JS
+ npm ci --ignore-scripts --no-audit --no-fund
+ cmp package-lock.json "$out/package-lock.json"
  node --version > "$out/engine.txt"
  npm ls --depth=0 --json >> "$out/engine.txt"
  sha256sum package-lock.json >> "$out/engine.txt"

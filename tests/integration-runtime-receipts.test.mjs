@@ -24,4 +24,7 @@ test('npm candidate receipts require exact direct versions and clean strict audi
  assert.equal(buildReceipt(input).generated.length,3);
  files['package-lock.json'].packages['node_modules/yjs'].version='wrong';
  assert.throws(()=>buildReceipt(input));
+ files['package-lock.json'].packages['node_modules/yjs'].version='13.6.28';
+ files['npm-audit.json'].metadata.vulnerabilities.high=1;
+ assert.throws(()=>buildReceipt(input));
 });
