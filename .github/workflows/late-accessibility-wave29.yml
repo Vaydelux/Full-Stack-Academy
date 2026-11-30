@@ -1,10 +1,11 @@
-name: Wave 29 automated WCAG reading diagnostics
+name: Wave 30 repaired WCAG reading diagnostics
 on:
   push:
     branches: [qualification/wave27-parallel-acceptance]
     paths:
       - '.github/workflows/late-accessibility-wave29.yml'
       - 'scripts/late-accessibility-wave29.mjs'
+      - 'src/app/learn/[[]lessonId[]]/page.tsx'
 permissions:
   contents: read
 jobs:
@@ -55,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: wave29-accessibility-${{ matrix.phase }}-${{ matrix.shard }}
+          name: wave30-accessibility-${{ matrix.phase }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/a11y.json
           if-no-files-found: warn
           retention-days: 30
