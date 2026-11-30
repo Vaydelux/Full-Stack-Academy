@@ -1,0 +1,115 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Performance tuning is an experiment: capture baseline workload and query plan, choose one targeted change, then compare latency and buffer usage with the same query and dataset.","Capture baseline and after plan, query rows, database version, dataset size, p50/p95 over repeated trials, shared buffers and total index size. Record a neutral result if there is no improvement.","A nine-row fixture is too small to establish an index advantage. Recreate this comparison on a sufficiently large disposable dataset; consider cache warming and write amplification, and do not force a plan to fabricate a speedup."]} />
+
+## The problem — Performance question to investigate
+
+**Lab profile slow query.** Performance tuning is an experiment: capture baseline workload and query plan, choose one targeted change, then compare latency and buffer usage with the same query and dataset.
+
+**Broken assumption:** The starter has no targeted index and lacks measured before/after optimization evidence. SQL syntax alone cannot establish improvement.
+
+The purpose of performance engineering is not to collect more indexes or force a particular query-plan node. It is to establish the correctness of the result, define a representative workload, observe the measured behavior, then decide whether one carefully scoped change produces a sustainable benefit.
+
+This lesson uses a small synthetic multi-tenant task feed. Results can be inspected without a real account, production traffic or secrets. **Automated-qualified instructor exercise. Independent human editorial and accessibility review remains pending.**
+
+## Build the mental model — Mental model
+
+Performance tuning is an experiment: capture baseline workload and query plan, choose one targeted change, then compare latency and buffer usage with the same query and dataset.
+
+A nine-row fixture is too small to establish an index advantage. Recreate this comparison on a sufficiently large disposable dataset; consider cache warming and write amplification, and do not force a plan to fabricate a speedup.
+
+Keep logical query correctness, physical access paths, and application-perceived latency as separate concerns. The planner may choose a sequential scan on a tiny table even when an appropriate index exists. It is incorrect to fail a lesson just because the exact node does not match a screenshot.
+
+## Before executing
+
+Complete **12.04.07**. Read `examples/postgresql-performance/fixture.sql` and `labs/persistence-12-04-08/`. The synthetic fixture contains alpha and beta projects and tasks with stable timestamps, an archived task, a deterministic ID tie-breaker and several statuses.
+
+**Evidence mode:** This is a measured/manual evidence lab. The normal SQL-contract runner does not execute this lesson or claim an automated performance success. You need a disposable local PostgreSQL 17+ instance for any real performance work.
+
+## Guided investigation
+
+<LessonStep number={1} title="Establish the unsafe or incomplete baseline" file="labs/persistence-12-04-08/starter.sql" expected="The starter has no targeted index and lacks measured before/after optimization evidence. SQL syntax alone cannot establish improvement.">
+
+```sql
+EXPLAIN (ANALYZE,BUFFERS)
+SELECT id,title FROM perf_tasks WHERE tenant_id='alpha' AND status='todo' ORDER BY created_at DESC,id DESC LIMIT 4;
+```
+
+**Expected limitation:** The starter has no targeted index and lacks measured before/after optimization evidence. SQL syntax alone cannot establish improvement. Explain whether the problem is a missing predicate, a wrong index definition, an expensive query pattern or missing runtime evidence. Distinguish real measurements from a prediction about likely performance.
+
+</LessonStep>
+
+<LessonStep number={2} title="Apply the hypothesis-driven repair" file="labs/persistence-12-04-08/solution.sql" expected="Performance tuning is an experiment: capture baseline workload and query plan, choose one targeted change, then compare latency and buffer usage with the same query and dataset.">
+
+```sql
+CREATE INDEX perf_profile_feed_idx ON perf_tasks(tenant_id,status,created_at DESC,id DESC);
+EXPLAIN (ANALYZE,BUFFERS)
+SELECT id,title FROM perf_tasks WHERE tenant_id='alpha' AND status='todo' ORDER BY created_at DESC,id DESC LIMIT 4;
+```
+
+**Reasoning:** Performance tuning is an experiment: capture baseline workload and query plan, choose one targeted change, then compare latency and buffer usage with the same query and dataset. Treat the repaired SQL as a hypothesis, not an automatically proven speedup. The final acceptance must still check correctness and the appropriate kind of evidence.
+
+</LessonStep>
+
+<LessonStep number={3} title="Capture repeatable evidence and negative boundaries" file="labs/persistence-12-04-08/acceptance.md" expected="Capture baseline and after plan, query rows, database version, dataset size, p50/p95 over repeated trials, shared buffers and total index size. Record a neutral result if there is no improvement.">
+
+The acceptance checklist requires human-collected plan and/or operational measurements, which cannot be replaced by looking for text in a SQL file. Capture before/after evidence in the disposable environment.
+
+**Proof to collect:** Capture baseline and after plan, query rows, database version, dataset size, p50/p95 over repeated trials, shared buffers and total index size. Record a neutral result if there is no improvement.
+
+**Caveat:** A nine-row fixture is too small to establish an index advantage. Recreate this comparison on a sufficiently large disposable dataset; consider cache warming and write amplification, and do not force a plan to fabricate a speedup.
+
+</LessonStep>
+
+## Production trade-offs
+
+Performance tuning is an experiment: capture baseline workload and query plan, choose one targeted change, then compare latency and buffer usage with the same query and dataset.
+
+Capture baseline and after plan, query rows, database version, dataset size, p50/p95 over repeated trials, shared buffers and total index size. Record a neutral result if there is no improvement.
+
+A nine-row fixture is too small to establish an index advantage. Recreate this comparison on a sufficiently large disposable dataset; consider cache warming and write amplification, and do not force a plan to fabricate a speedup.
+
+When query execution moves into a real Next.js/NestJS application, measure request concurrency and database calls as well as SQL time. Remember that schema changes alter future write costs, vacuum work and storage. An index may improve a selective read but slow bulk inserts; a pooled connection may conserve memory but alter transaction/session semantics.
+
+## Applied SQL walkthrough
+
+Performance profiling begins with a correctness baseline and a concrete hypothesis. The proposed index places tenant and status equality keys before timestamp and ID ordering, matching the filtered feed. LIMIT makes access order relevant, but table size, skew and visibility can change the plan. Compare end-to-end request time separately from server execution time.
+
+### Predict and diagnose the result
+
+Capture the exact query result and baseline plan before creating the index. Use a repeatable synthetic dataset and the same parameters after creating it. Collect repeated measurements, including p50 and p95, buffers and index storage; label warm-up and sample size. Report neutral or negative outcomes rather than selecting only a favorable run.
+
+### Independent exercise and evidence
+
+Create a short decision record: workload, hypothesis, controlled change, correctness assertions, measurement table, write/storage cost and keep-or-remove recommendation. Include an alternate tenant with a different row distribution. Record the actual evidence only when PostgreSQL and the representative workload are available.
+
+**Qualification boundary:** These are measurement instructions and hypotheses, not recorded benchmark results. Use disposable PostgreSQL data and preserve the existing starter and solution. A source check does not prove a faster query or safe production configuration.
+
+## Bug Hunt
+
+1. Predict why the starter is incomplete: The starter has no targeted index and lacks measured before/after optimization evidence. SQL syntax alone cannot establish improvement.
+2. Run it only against disposable local data and capture correctness first.
+3. Implement the repaired query, index, or maintenance action.
+4. Compare the appropriate evidence: Capture baseline and after plan, query rows, database version, dataset size, p50/p95 over repeated trials, shared buffers and total index size. Record a neutral result if there is no improvement.
+5. Explain why the result does not remove this boundary: A nine-row fixture is too small to establish an index advantage. Recreate this comparison on a sufficiently large disposable dataset; consider cache warming and write amplification, and do not force a plan to fabricate a speedup.
+
+<Misconception claim={"The starter has no targeted index and lacks measured before/after optimization evidence. SQL syntax alone cannot establish improvement."} correction={"Performance tuning is an experiment: capture baseline workload and query plan, choose one targeted change, then compare latency and buffer usage with the same query and dataset."} />
+<KnowledgeCheck question={"Which evidence supports a query optimization claim?"} choices={["Only the existence of CREATE INDEX","Comparable before/after plans and measured workload with dataset description","An unrelated benchmark screenshot","A faster-looking UI animation"]} correctIndex={1} explanation={"Performance tuning is an experiment: capture baseline workload and query plan, choose one targeted change, then compare latency and buffer usage with the same query and dataset."} misconception={"A nine-row fixture is too small to establish an index advantage. Recreate this comparison on a sufficiently large disposable dataset; consider cache warming and write amplification, and do not force a plan to fabricate a speedup."} lessonId="12.04.08" />
+
+## Challenge and review
+
+Imagine the same query executed from 12 API replicas against one shared database. Describe the expected p95 latency, memory pressure, index maintenance cost, and database connection budget. Which metrics would falsify your optimization? What tenant isolation and input validation would be needed before exposing the query as an API?
+
+**Release boundary:** A passing source audit does not count as a real query benchmark. This module requires explicit manual evidence; it cannot be promoted based on the automated SQL-contract subset. Human accessibility review and the full application release gate are separate.
+
+## Guided local lab
+
+**Local instructor acceptance; not independent learner grading.** On Linux with Docker and PostgreSQL 17 client tools, set ACADEMY_EXACT_LOCAL=YES before running the instructor comparison in a fresh disposable database. The npm command runs the original starter and solution. For semantic SQL topics, copy the starter to a file outside the clean checkout and use the learner checker described below. Collect your own measurements separately. Never use live infrastructure.
+
+<LabGate lessonId="12.04.08" labId="lab.node.persistence-12-04-08" commands={["npm run lab:persistence-12-04-08"]} interactive={false} />
+
+## Official references
+
+- [PostgreSQL reference — Lab profile slow query](https://www.postgresql.org/docs/current/using-explain.html)
+- [PostgreSQL indexes](https://www.postgresql.org/docs/current/indexes.html)
