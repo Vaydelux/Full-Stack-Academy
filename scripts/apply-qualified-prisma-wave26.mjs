@@ -6,23 +6,22 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {prismaIds,prismaReceiptPath,finalPaths,validatePrismaReceipt,verifyPrismaProjection} from './prisma-adoption-provenance.mjs';
-const root=fileURLToPath(new URL('../',import.meta.url)),source='c27d33849a12fbdf88a48d03927e2f2bacf944b5',run=46484090235,api='repos/Vaydelux/Full-Stack-Academy/actions',artifactName='prisma-adoption-442-'+source;
+const root=fileURLToPath(new URL('../',import.meta.url)),source=process.env.GITHUB_SHA,api='repos/Vaydelux/Full-Stack-Academy/actions',artifactName='prisma-adoption-442-'+source;
 const [mode,dir,...extra]=process.argv.slice(2);assert.ok(['download','stage','verify'].includes(mode)&&dir&&!extra.length);
 const git=(...a)=>execFileSync('git',a,{cwd:root,encoding:'utf8',maxBuffer:32*1024*1024,timeout:120000}),sha=b=>createHash('sha256').update(b).digest('hex'),read=p=>readFileSync(join(root,p),'utf8'),paths=[...finalPaths,prismaReceiptPath].sort();
 assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.GITHUB_REPOSITORY,'Vaydelux/Full-Stack-Academy');assert.equal(process.env.GITHUB_REF,'refs/heads/qualification/integration-wave-10');assert.equal(git('rev-parse','HEAD').trim(),process.env.GITHUB_SHA);git('merge-base','--is-ancestor',source,'HEAD');
-const allowed=new Set(['scripts/apply-qualified-prisma-wave26.mjs','.github/workflows/apply-prisma-wave26.yml','scripts/prisma-advanced-wave26.sh','examples/p4-runtime/prisma/topic-data/advanced-project-wave26.mjs','.github/workflows/prisma-advanced-wave26.yml','scripts/late-reading-wave26.mjs','.github/workflows/late-reading-wave26.yml','docs/qualification-wave-26.md']);
-for(const p of git('diff','--name-only',source,'HEAD').trim().split('\n').filter(Boolean))assert.ok(allowed.has(p),'Source changed outside independent wave 26 files: '+p);
+assert.equal(git('rev-parse','HEAD').trim(),source);
 function file(p){const f=join(dir,p),s=lstatSync(f);assert.ok(s.isFile()&&!s.isSymbolicLink()&&s.size<=16*1024*1024);return readFileSync(f);}
 if(mode==='download'){
  const gh=p=>execFileSync('gh',['api',p],{timeout:120000,maxBuffer:32*1024*1024}),json=p=>JSON.parse(gh(p));
- let status;for(let i=0;i<180;i++){status=json(api+'/runs/'+run);assert.equal(status.head_sha,source);if(status.status==='completed')break;if(i===179)throw Error('Qualification still pending; no integration attempted');execFileSync('sleep',['30']);}
+ let status,run;for(let i=0;i<180;i++){const candidates=json(api+'/workflows/prisma-adoption-wave24.yml/runs?head_sha='+source+'&event=push&per_page=10').workflow_runs;assert.ok(candidates.length<=1);if(candidates.length===1){status=candidates[0];run=status.id;assert.equal(status.head_sha,source);assert.equal(status.head_branch,'qualification/integration-wave-10');if(status.status==='completed')break;}if(i===179)throw Error('Qualification still pending; no integration attempted');execFileSync('sleep',['30']);}
  assert.equal(status.conclusion,'success');const jobs=json(api+'/runs/'+run+'/jobs?per_page=100').jobs;assert.deepEqual(jobs.map(j=>j.name).sort(),['adopt','evidence','transport']);assert.ok(jobs.every(j=>j.conclusion==='success'&&j.head_sha===source));
  const a=json(api+'/runs/'+run+'/artifacts?per_page=100').artifacts.filter(a=>a.name===artifactName);assert.equal(a.length,1);const x=a[0];assert.equal(x.expired,false);assert.equal(x.workflow_run.head_sha,source);assert.equal(x.workflow_run.id,run);assert.match(x.digest,/^sha256:[a-f0-9]{64}$/);
  const zip=gh(api+'/artifacts/'+x.id+'/zip');assert.equal('sha256:'+sha(zip),x.digest);mkdirSync(dir);const archive=join(dir,'archive.zip');writeFileSync(archive,zip,{flag:'wx'});
  assert.deepEqual(execFileSync('unzip',['-Z1',archive],{encoding:'utf8'}).trim().split('\n').sort(),['batch-04.patch','browser-chromium.json','browser-firefox.json','receipt.json']);
  execFileSync('unzip',['-q',archive,'-d',dir]);writeFileSync(join(dir,'archive-identity.json'),JSON.stringify({source,run,artifactId:x.id,digest:x.digest},null,2)+'\n',{flag:'wx'});
 }
-const identity=JSON.parse(file('archive-identity.json'));assert.equal(identity.source,source);assert.equal(identity.run,run);assert.match(identity.digest,/^sha256:[a-f0-9]{64}$/);assert.ok(Number.isSafeInteger(identity.artifactId));assert.equal('sha256:'+sha(file('archive.zip')),identity.digest);
+const identity=JSON.parse(file('archive-identity.json')),run=identity.run;assert.equal(identity.source,source);assert.ok(Number.isSafeInteger(run)&&run>0);assert.match(identity.digest,/^sha256:[a-f0-9]{64}$/);assert.ok(Number.isSafeInteger(identity.artifactId));assert.equal('sha256:'+sha(file('archive.zip')),identity.digest);
 assert.deepEqual(readdirSync(dir).sort(),['archive-identity.json','archive.zip','batch-04.patch','browser-chromium.json','browser-firefox.json','receipt.json']);
 // Ensure extracted files still exactly match the authenticated archive, even across jobs.
 for(const p of ['batch-04.patch','browser-chromium.json','browser-firefox.json','receipt.json'])assert.deepEqual(file(p),execFileSync('unzip',['-p',join(dir,'archive.zip'),p],{maxBuffer:16*1024*1024}));
