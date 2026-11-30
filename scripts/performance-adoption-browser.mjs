@@ -24,10 +24,10 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.body.scrollWidth<=innerWidth));
   }
   const completion=page.getByRole('region',{name:'Lesson completion'}),button=completion.getByRole('button',{name:'Mark complete',exact:true});await completion.waitFor();assert.ok(await button.isDisabled());
-  const quiz=page.getByRole('region',{name:'Knowledge check'});await quiz.waitFor();
+  const quiz=page.getByRole('region',{name:'Practice knowledge check'});await quiz.waitFor();
   const text=readFileSync(join(root,'src/content/lessons',id+'.mdx'),'utf8'),answer=Number(text.match(/correctIndex=\{([0-3])\}/)?.[1]);assert.ok(Number.isInteger(answer));
   await quiz.getByRole('radio').nth(answer).check();await quiz.getByRole('button',{name:'Check answer'}).click();
-  await completion.getByRole('status').getByText(/Knowledge check passed/).waitFor();assert.ok(await button.isDisabled());
+  await completion.getByText(/Knowledge check passed/).waitFor();assert.ok(await button.isDisabled());
   const boxes=completion.getByRole('checkbox');assert.equal(await boxes.count(),3);for(let i=0;i<3;i++)await boxes.nth(i).check();
   await button.click();await completion.getByRole('button',{name:'Completed',exact:true}).waitFor();
   await page.reload({waitUntil:'domcontentloaded'});await page.getByRole('region',{name:'Lesson completion'}).getByRole('button',{name:'Completed',exact:true}).waitFor();

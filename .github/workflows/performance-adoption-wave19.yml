@@ -6,6 +6,7 @@ on:
       - '.github/workflows/performance-adoption-wave19.yml'
       - 'scripts/performance-adoption-*.mjs'
       - 'scripts/prepare-performance-adoption.mjs'
+      - 'tests/performance-adoption-provenance.test.mjs'
 permissions:
   contents: read
   actions: read
@@ -27,6 +28,7 @@ jobs:
         with:
           node-version: '24.11.1'
           cache: npm
+      - run: node --test tests/performance-adoption-provenance.test.mjs tests/automated-release-provenance.test.mjs tests/nested-test-environment.test.mjs
       - name: Verify actual completed qualification and fetch exact artifacts
         env:
           GH_TOKEN: ${{ github.token }}
