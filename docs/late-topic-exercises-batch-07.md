@@ -30,7 +30,10 @@ Added topic-specific exercise files for the final 19 unmapped P5–P7 modules. T
 ## Evidence boundaries
 
 - The earlier 247 topic-specific receipts passed all 31 module jobs at exact head 201558e.
-- The 152 new tests are not qualified until the new exact-head 50-module matrix passes.
+- All 399 mapped topics, including the final 152, passed the bounded partial exercise matrix on exact source commit `d15e8736e1fb0f03a98523270180501dc32ffdf3`: [run 46327508858](https://github.com/Vaydelux/Full-Stack-Academy/actions/runs/46327508858), 50/50 jobs and 50 matching unexpired evidence artifacts at inspection. The verifier requires a successful TAP result and exact topic inventory, validates plan fields, and preserves `runtimeQualified: false` and `publicationApproved: false`.
+- [Run 46327508777](https://github.com/Vaydelux/Full-Stack-Academy/actions/runs/46327508777) passed both integrated P1 and independent P2 runtime jobs on the same exact source commit, with both evidence artifacts uploaded.
+- [Phase-wide run 46327116715](https://github.com/Vaydelux/Full-Stack-Academy/actions/runs/46327116715) passed 4/4 on `be666fe`; the only intervening source change was a test variable rename to satisfy lint. [PITR/reading practice](https://github.com/Vaydelux/Full-Stack-Academy/actions/runs/46326616357) and [strict root audit](https://github.com/Vaydelux/Full-Stack-Academy/actions/runs/46326616384) passed on `2e19c93`. Do not relabel those earlier runs as exact-head evidence.
+- Artifact metadata and job outcomes were inspected; individual archived log contents were not independently downloaded and replayed. Evidence is for the tested commits, not the later documentation-only reconciliation.
 - The React test suite installs pinned React 19, Testing Library, user-event and jsdom into a temporary runner directory; it does not claim Vitest or MSW qualification.
 - Chromium tests are browser-emulated checks, not native Android/iOS device acceptance.
 - SQLite FTS, coordinate bounding-box queries and synthetic vectors are not PostgreSQL FTS/PostGIS/pgvector.

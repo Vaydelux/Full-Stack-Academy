@@ -10,8 +10,8 @@
   },
   "development": {
     "branch": "publication/p1-review-handoff",
-    "state": "399-late-phase-topics-mapped-automated-qualification-pending",
-    "note": "Exact-head run 46292394726 passed all 31 previous module jobs; integrated P1/P2, P5-P7, PITR and reading-practice workflows also passed at 201558e. Added the final 152 topic-specific exercises across 19 modules, taking the late-phase map to 399/399 across 50 modules. The 152 new receipts are pending exact-head qualification. Existing 247 receipts remain qualified. All exercise receipts now bind their imported local fixture/model dependencies by SHA-256. No topic or module publication is implied."
+    "state": "399-late-phase-topic-exercises-automated-passed-review-pending",
+    "note": "At exact source head d15e8736e1fb0f03a98523270180501dc32ffdf3, run 46327508858 passed 50/50 module jobs covering 399/399 mapped nonhistorical topics (including the final 152), with 50 named evidence artifacts; run 46327508777 passed both integrated P1 and P2 runtime jobs. Phase-wide P5-P7 run 46327116715 passed 4/4 at be666feb46f223bf190869b20938a31bae3902e1; the subsequent change was a test-only lint correction. PITR/reading practice run 46326616357 and strict root audit run 46326616384 passed at 2e19c939c7edf48dc7fcc27393d0a5c82e5cb7f8. These are bounded partial topic-specific receipts, not full lab/runtime, editorial or publication approval. Evidence refers to the tested source commits, not this documentation update."
   },
   "snapshot": {
     "tracks": 28,
@@ -82,6 +82,6 @@
     "devHighFindings": 14,
     "exceptionExpires": "2026-12-02"
   },
-  "nextMilestone": "Qualify all 399 late-phase exercises across 50 independent module jobs; then complete full lab/runtime acceptance and independent human review before any publication.",
+  "nextMilestone": "Complete remaining full lab/runtime acceptance, platform/provider-specific obligations and independent human review; retain partial exercise evidence and requalify changed source before any guarded publication.",
   "status": "qualification-pending"
 }
