@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 SELECT postgis_full_version();
 CREATE TABLE places(id text PRIMARY KEY,tenant text NOT NULL,point geography(Point,4326) NOT NULL);
 INSERT INTO places VALUES('near','alpha',ST_SetSRID(ST_MakePoint(-179.9,0),4326)),('far','alpha',ST_SetSRID(ST_MakePoint(170,0),4326)),('foreign','beta',ST_SetSRID(ST_MakePoint(179.9,0),4326));
-DO $ DECLARE rejected boolean:=false; BEGIN
+DO $$ DECLARE rejected boolean:=false; BEGIN
  IF NOT EXISTS(SELECT 1 FROM places WHERE ST_SRID(point::geometry)=4326 AND GeometryType(point::geometry)='POINT') THEN RAISE EXCEPTION 'geography type'; END IF;
  BEGIN INSERT INTO places VALUES('bad','alpha',ST_SetSRID(ST_MakePoint(1,1),3857)); EXCEPTION WHEN OTHERS THEN rejected:=true; RAISE NOTICE 'Projected geography rejected: % %',SQLSTATE,SQLERRM; END;
  IF NOT rejected THEN RAISE EXCEPTION 'projected SRID accepted'; END IF;
