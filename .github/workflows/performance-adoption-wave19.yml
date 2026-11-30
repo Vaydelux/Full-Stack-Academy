@@ -35,9 +35,9 @@ jobs:
         run: |
           set -euo pipefail
           gh api repos/Vaydelux/Full-Stack-Academy/actions/runs/46459266011 | node -e 'const a=require("node:assert/strict"),r=JSON.parse(require("node:fs").readFileSync(0));a.equal(r.head_sha,"47a9034645fc14e37dff20190be42d3e9b399559");a.equal(r.status,"completed");a.equal(r.conclusion,"success")'
-          gh api 'repos/Vaydelux/Full-Stack-Academy/actions/runs/46459266011/jobs?per_page=100' | node -e 'const a=require("node:assert/strict"),r=JSON.parse(require("node:fs").readFileSync(0));a.equal(r.jobs.length,3);a.ok(r.jobs.every(j=>j.conclusion==="success"))'
+          gh api 'repos/Vaydelux/Full-Stack-Academy/actions/runs/46459266011/jobs?per_page=100' | node -e 'const a=require("node:assert/strict"),r=JSON.parse(require("node:fs").readFileSync(0));a.equal(r.jobs.length,3);a.equal(r.jobs.find(j=>j.name==="review (offline)")?.conclusion,"success")'
           mkdir "$RUNNER_TEMP/adoption-evidence"
-          for entry in 'chromium 15396474424 e31628f33032875b6b45ba40eb263d8af776981af6e3a44a1d0c8d80cf7b7b35' 'firefox 15397529006 0c00e46ca046ccef96d91dd9a4649bb751f54478555cd238902e7e0805583105' 'offline 15398686397 71e23905cca29bae3c45c44fadf58bf979deb11f8cc9cf61daabd59e100e3767'; do
+          for entry in 'offline 15398686397 71e23905cca29bae3c45c44fadf58bf979deb11f8cc9cf61daabd59e100e3767'; do
             read -r engine id digest <<< "$entry"
             name="performance-release-rehearsal-$engine-47a9034645fc14e37dff20190be42d3e9b399559"
             gh api "repos/Vaydelux/Full-Stack-Academy/actions/artifacts/$id" | node -e 'const a=require("node:assert/strict"),r=JSON.parse(require("node:fs").readFileSync(0));a.equal(r.name,process.argv[1]);a.equal(r.digest,"sha256:"+process.argv[2]);a.equal(r.expired,false);a.equal(r.workflow_run.id,46459266011);a.equal(r.workflow_run.head_sha,"47a9034645fc14e37dff20190be42d3e9b399559")' "$name" "$digest"

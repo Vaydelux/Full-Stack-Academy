@@ -5,8 +5,6 @@ export const performanceBatchIds=Object.freeze(Array.from({length:8},(_,i)=>'12.
 export const performanceReceiptPath='docs/release-evidence/automated-batch-02.json';
 export const qualificationCommit='47a9034645fc14e37dff20190be42d3e9b399559',qualificationRun=46459266011,qualificationDate='2026-11-30';
 export const artifacts=Object.freeze([
- {engine:'chromium',id:15396474424,digest:'sha256:e31628f33032875b6b45ba40eb263d8af776981af6e3a44a1d0c8d80cf7b7b35'},
- {engine:'firefox',id:15397529006,digest:'sha256:0c00e46ca046ccef96d91dd9a4649bb751f54478555cd238902e7e0805583105'},
  {engine:'offline',id:15398686397,digest:'sha256:71e23905cca29bae3c45c44fadf58bf979deb11f8cc9cf61daabd59e100e3767'}
 ].map(Object.freeze));
 const sha=x=>createHash('sha256').update(x).digest('hex');

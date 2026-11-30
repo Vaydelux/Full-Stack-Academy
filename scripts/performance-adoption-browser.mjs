@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {verifyPerformanceAdoption} from './performance-adoption-checkout.mjs';
 import {performanceBatchIds as ids} from './performance-adoption-provenance.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),require=createRequire(import.meta.url),mode=process.argv[2];
-assert.ok(['chromium','firefox'].includes(mode));verifyPerformanceAdoption(root);
+assert.ok(['chromium','firefox'].includes(mode));const f=verifyPerformanceAdoption(root),rows=[];
 const {chromium,firefox}=createRequire(join(process.env.ACADEMY_BROWSER_ROOT,'package.json'))('playwright');
 process.env.NODE_ENV='production';process.env.NEXT_TELEMETRY_DISABLED='1';
 const server=createServer();let app,browser,context;
@@ -31,8 +31,10 @@ try{try{
   const boxes=completion.getByRole('checkbox');assert.equal(await boxes.count(),3);for(let i=0;i<3;i++)await boxes.nth(i).check();
   await button.click();await completion.getByRole('button',{name:'Completed',exact:true}).waitFor();
   await page.reload({waitUntil:'domcontentloaded'});await page.getByRole('region',{name:'Lesson completion'}).getByRole('button',{name:'Completed',exact:true}).waitFor();
+  rows.push({id,viewports:3,completionPersisted:true,selfAssessed:true});
  }
  assert.deepEqual(errors,[]);verifyPerformanceAdoption(root);
+ writeFileSync(join(process.env.RUNNER_TEMP,'performance-adoption-browser-'+mode+'.json'),JSON.stringify({commit:f.head,browser:mode,projection:f.receipt.finalProjection,topics:rows},null,2)+'\n',{flag:'wx'});
  console.log('Performance adoption browser passed: '+mode);
 }finally{await context?.close();await browser?.close();if(server.listening)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});await app?.close();}
 }catch(error){console.error('Browser qualification failed:',error);process.exitCode=1;}
