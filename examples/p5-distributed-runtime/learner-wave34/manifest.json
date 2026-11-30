@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    "16.01",
+    "16.02",
+    "16.03",
+    "16.04"
+  ],
+  "topics": [
+    {
+      "id": "16.01.01",
+      "title": "Shared cache",
+      "remaining": "Representative database workload and production latency pending."
+    },
+    {
+      "id": "16.01.02",
+      "title": "Redis expiry",
+      "remaining": "Wider type design and capacity pending."
+    },
+    {
+      "id": "16.01.03",
+      "title": "Cache-aside missing record",
+      "remaining": "Persistence adapter and outage fallback pending."
+    },
+    {
+      "id": "16.01.04",
+      "title": "Generation-safe invalidation",
+      "remaining": "Database commit/invalidation crash window pending."
+    },
+    {
+      "id": "16.01.05",
+      "title": "Single-flight",
+      "remaining": "Process-local coalescing; distributed lease/crash recovery pending."
+    },
+    {
+      "id": "16.01.06",
+      "title": "Tenant-qualified key",
+      "remaining": "Trusted actor authentication pending."
+    },
+    {
+      "id": "16.01.07",
+      "title": "Hit ratio",
+      "remaining": "Representative metrics and coalesced attribution pending."
+    },
+    {
+      "id": "16.01.08",
+      "title": "Shared hot read expiry",
+      "remaining": "Actual HTTP/database workload and outage load pending."
+    },
+    {
+      "id": "16.02.01",
+      "title": "Connection reuse",
+      "remaining": "Production pool sizing and reconnect pending."
+    },
+    {
+      "id": "16.02.02",
+      "title": "Eviction and TTL policy",
+      "remaining": "Alternative eviction policy saturation pending."
+    },
+    {
+      "id": "16.02.03",
+      "title": "Snapshot diagnostic",
+      "remaining": "Restore after process loss and AOF comparison pending."
+    },
+    {
+      "id": "16.02.04",
+      "title": "Read-only ACL",
+      "remaining": "TLS, firewall and credential rotation pending."
+    },
+    {
+      "id": "16.02.05",
+      "title": "Topology classification",
+      "remaining": "Real multi-node cluster/failover pending."
+    },
+    {
+      "id": "16.02.06",
+      "title": "Atomic window counter",
+      "remaining": "Sliding windows and trusted proxy identity pending."
+    },
+    {
+      "id": "16.02.07",
+      "title": "Counter distribution",
+      "remaining": "Real cluster node load and latency pending."
+    },
+    {
+      "id": "16.02.08",
+      "title": "Stale read correction",
+      "remaining": "Database transaction/invalidation crash window pending."
+    },
+    {
+      "id": "16.03.01",
+      "title": "Queue consumer",
+      "remaining": "External business effect pending."
+    },
+    {
+      "id": "16.03.02",
+      "title": "Payload validation",
+      "remaining": "Versioned producer validation pending."
+    },
+    {
+      "id": "16.03.03",
+      "title": "Worker concurrency",
+      "remaining": "Multiprocess resource load pending."
+    },
+    {
+      "id": "16.03.04",
+      "title": "Retry backoff",
+      "remaining": "Jitter and external retry budget pending."
+    },
+    {
+      "id": "16.03.05",
+      "title": "Delayed job",
+      "remaining": "Recurring scheduling and timezone pending."
+    },
+    {
+      "id": "16.03.06",
+      "title": "Job deduplication",
+      "remaining": "Durable consumer idempotency after job removal pending."
+    },
+    {
+      "id": "16.03.07",
+      "title": "Exhausted attempts",
+      "remaining": "Operator redrive monitoring pending."
+    },
+    {
+      "id": "16.03.08",
+      "title": "Consent-gated dispatch",
+      "remaining": "Actual mail provider and uncertain delivery pending."
+    },
+    {
+      "id": "16.04.01",
+      "title": "Atomic outbox intent",
+      "remaining": "Polling dispatcher and lag monitoring pending."
+    },
+    {
+      "id": "16.04.02",
+      "title": "Durable consumer effect",
+      "remaining": "External side-effect acknowledgment semantics pending."
+    },
+    {
+      "id": "16.04.03",
+      "title": "Queue status projection",
+      "remaining": "Persistent UI reconciliation pending."
+    },
+    {
+      "id": "16.04.04",
+      "title": "Explicit redrive",
+      "remaining": "Separate DLQ retention and human authorization pending."
+    },
+    {
+      "id": "16.04.05",
+      "title": "Graceful worker drain",
+      "remaining": "SIGTERM deadlines and stalled recovery pending."
+    },
+    {
+      "id": "16.04.06",
+      "title": "Shared worker load",
+      "remaining": "Autoscaling and database capacity pending."
+    },
+    {
+      "id": "16.04.07",
+      "title": "Durable dispatch marker",
+      "remaining": "Actual process outage/restart and atomic dispatch acknowledgment pending."
+    },
+    {
+      "id": "16.04.08",
+      "title": "Transactional webhook replay",
+      "remaining": "Actual signed provider endpoint and external effect pending."
+    }
+  ],
+  "publicationApproved": false,
+  "fullAcceptanceApproved": false
+}

@@ -1,0 +1,3 @@
+# Wave 34 — distributed learner coverage
+
+Wave 32 and 33 passed 87 editable P5 topic contracts. The final 32 P5 contracts cover four Redis, operations, BullMQ and PostgreSQL outbox modules. Each default test targets editable learner code; qualification executes red and green variants with exact TAP summaries and source/dependency hashes, including pinned runtime lockfiles. Jobs independently provision guarded loopback disposable Redis 7.4 and PostgreSQL 17; queue jobs use the actual BullMQ runtime. Single-flight is explicitly process-local, and production topology, provider effects and human review remain outstanding. No registry promotion, merge or deployment.

@@ -1,0 +1,6 @@
+/** 16.01.04 Generation-safe invalidation — partial local reference. */
+import assert from 'node:assert/strict';
+import {redisCatalog,cacheKeys} from '../../cache.mjs';
+import {consumeOnce} from '../../outbox.mjs';
+import {CacheAsideCatalog} from '../../../p5-cache-jobs/cache.mjs';
+export const solve=(c,t,i)=>c.invalidate(t,i);
