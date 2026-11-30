@@ -71,23 +71,23 @@ if(process.argv[1]&&resolve(process.argv[1])===self){
    const receipt=verifySuiteLog(item.suite,bytes.toString('utf8'));
    for(const row of receipt.topics)add(item,row.id,'partial-disposable-exercise',bytes,row.remaining);
   }else if(['pg-performance','pg-operations'].includes(item.suite)){
-   const receipt=JSON.parse(bytes),module=modules.find(m=>m.id===receipt.moduleId);
-   assert.ok(module);assert.equal(receipt.commit,index.sourceCommit);assert.equal(receipt.publicationApproved,false);assert.equal(receipt.runtimeQualified,false);
+   const receipt=JSON.parse(bytes),courseModule=modules.find(m=>m.id===receipt.moduleId);
+   assert.ok(courseModule);assert.equal(receipt.commit,index.sourceCommit);assert.equal(receipt.publicationApproved,false);assert.equal(receipt.runtimeQualified,false);
    assert.equal(receipt.artifacts.length,item.suite==='pg-performance'?8:5);
    for(const record of receipt.artifacts){
     const artifact=find(dir,'pg-review-'+record.name),topic=batch.records.find(r=>r.id===record.id);
     assert.ok(topic&&topic.runtime.includes(record.kind));assert.equal(hash(artifact),record.sha256);
-    const raw=JSON.parse(artifact),projection=batch.modules.find(m=>m.id===module.id);
+    const raw=JSON.parse(artifact),projection=batch.modules.find(m=>m.id===courseModule.id);
     // The isolated module projection has its own fingerprint, not the combined overlay fingerprint.
     // Reconstruct using the original module projection function.
     const {projectPersistenceReview}=await import('./persistence-review-projection.mjs');
-    const single=projectPersistenceReview(module,catalog,read,exists);
-    assert.equal(raw.projectionFingerprint,single.fingerprint);assert.equal(projection.sourceFingerprint,module.fingerprint);
-    validatePgArtifact(artifact,{commit:index.sourceCommit,moduleId:module.id,sourceFingerprint:module.fingerprint,projectionFingerprint:single.fingerprint,lessonId:topic.id,kind:record.kind,acceptanceSha256:topic.acceptanceSha256});
+    const single=projectPersistenceReview(courseModule,catalog,read,exists);
+    assert.equal(raw.projectionFingerprint,single.fingerprint);assert.equal(projection.sourceFingerprint,courseModule.fingerprint);
+    validatePgArtifact(artifact,{commit:index.sourceCommit,moduleId:courseModule.id,sourceFingerprint:courseModule.fingerprint,projectionFingerprint:single.fingerprint,lessonId:topic.id,kind:record.kind,acceptanceSha256:topic.acceptanceSha256});
     add(item,topic.id,record.kind,artifact,['independent acceptance and human review']);
    }
    for(const row of receipt.supplemental??[]){
-    const topic=module.topics.find(t=>t.id===row.id);assert.ok(topic&&['12.05.05','12.05.06'].includes(row.id));assert.ok(row.checks.length&&row.remaining.length);
+    const topic=courseModule.topics.find(t=>t.id===row.id);assert.ok(topic&&['12.05.05','12.05.06'].includes(row.id));assert.ok(row.checks.length&&row.remaining.length);
     const lab='drafts/postgresql/labs/'+topic.slug+'/';
     assert.equal(row.sourceDigest,hash(JSON.stringify([read('drafts/postgresql/lessons/'+row.id+'.mdx'),read(lab+'starter.sql'),read(lab+'solution.sql'),read(lab+'acceptance.md')])));
     add(item,row.id,'supplemental-operations',bytes,row.remaining);

@@ -27,7 +27,7 @@ const receipts=ids.map(id=>{
  return {id,receiptSha256:hash(bytes),runtimeCommit:historical};
 });
 const cp=JSON.parse(read('docs/checkpoint.json')),catalog=JSON.parse(read('data/curriculum.json'));assert.equal(cp.snapshot.publishedLessons,410);
-const module=buildPersistencePlan(catalog,read).modules.find(m=>m.id==='12.04'),project=projectPersistenceReview(module,catalog,read,exists),writes=new Map(project.writes);
+const courseModule=buildPersistencePlan(catalog,read).modules.find(m=>m.id==='12.04'),project=projectPersistenceReview(courseModule,catalog,read,exists),writes=new Map(project.writes);
 const enc=x=>JSON.stringify(x,null,2)+'\n';
 for(const id of ids){
  const slug='persistence-'+id.replaceAll('.','-'),dir='labs/'+slug+'/',labId='lab.node.'+slug,command='npm run lab:'+slug,metaPath='src/content/lessons/'+id+'.meta.json',articlePath='src/content/lessons/'+id+'.mdx';

@@ -16,7 +16,7 @@ export function verifyPackets(batch,packets,summary){
  assert.deepEqual(packets.map(p=>p.moduleId).sort(),batch.modules.map(m=>m.id).sort());
  let count=0;const ids=new Set();
  for(const p of packets){
-  const module=batch.modules.find(m=>m.id===p.moduleId);assert.equal(p.sourceFingerprint,module.sourceFingerprint);
+  const courseModule=batch.modules.find(m=>m.id===p.moduleId);assert.equal(p.sourceFingerprint,courseModule.sourceFingerprint);
   assert.equal(p.sourceCommit,original);assert.equal(p.currentCommit,historical);assert.equal(p.publicationApproved,false);assert.equal(p.runtimeQualified,false);
   const expected=batch.records.filter(r=>r.id.startsWith(p.moduleId+'.'));assert.deepEqual(p.topics.map(t=>t.id),expected.map(t=>t.id));
   for(const t of p.topics){
