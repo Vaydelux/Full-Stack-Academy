@@ -1,0 +1,3 @@
+# Wave 39 — 32 mobile, offline and desktop learner contracts
+
+Four modules add 32 editable starter/reference/test/README sets. The offline tests exercise actual account-bound device and workspace SQLite stores, reopen, invalid acknowledgments and lost-ack replay. Desktop and mobile contracts include actual signature checks, file operations and mobile Chromium geometry/accessibility-name observations. Native runtime, hardware, store signing, distribution, and independent human review remain unqualified. The lexical path exercise does not claim symlink-race resistance. No registry promotion, merge or deployment.

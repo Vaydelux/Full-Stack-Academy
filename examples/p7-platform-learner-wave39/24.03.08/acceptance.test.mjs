@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createDecipheriv,generateKeyPairSync,sign} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {dbFixture,httpFixture as localHttp} from '../../p6-runtime/topic-local-fixture.mjs';
+import {fixture,op,editor,fault} from '../../p7-runtime/topic-security-fixture.mjs';
+import {openDevice} from '../../p7-runtime/device.mjs';
+import {devFixture,mobile} from '../fixture.mjs';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+test("24.03.08 Desktop entrypoint smoke",{timeout:30000},async t=>{const f=await localHttp(t,(req,res)=>res.end('<main>Portable TaskFlow</main>')),bad=await localHttp(t,(req,res)=>res.writeHead(503).end());assert.equal(await solve(f.request),true);assert.equal(await solve(bad.request),false);});

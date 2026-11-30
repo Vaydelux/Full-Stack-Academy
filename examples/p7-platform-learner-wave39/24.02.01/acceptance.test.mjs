@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createDecipheriv,generateKeyPairSync,sign} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {dbFixture,httpFixture as localHttp} from '../../p6-runtime/topic-local-fixture.mjs';
+import {fixture,op,editor,fault} from '../../p7-runtime/topic-security-fixture.mjs';
+import {openDevice} from '../../p7-runtime/device.mjs';
+import {devFixture,mobile} from '../fixture.mjs';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+test("24.02.01 Durable operation enqueue",{timeout:30000},async t=>{const f=devFixture(t),d=openDevice(f,'alpha-editor');try{solve(d,op());assert.equal(d.list().length,1);}finally{d.close();}const raw=new DatabaseSync(f);try{assert.equal(raw.prepare('PRAGMA journal_mode').get().journal_mode,'wal');assert.equal(raw.prepare('SELECT count(*) n FROM queue').get().n,1);}finally{raw.close();}});

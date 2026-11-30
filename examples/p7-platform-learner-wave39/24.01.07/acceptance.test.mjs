@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createDecipheriv,generateKeyPairSync,sign} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {dbFixture,httpFixture as localHttp} from '../../p6-runtime/topic-local-fixture.mjs';
+import {fixture,op,editor,fault} from '../../p7-runtime/topic-security-fixture.mjs';
+import {openDevice} from '../../p7-runtime/device.mjs';
+import {devFixture,mobile} from '../fixture.mjs';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+test("24.01.07 Encrypted local token",{timeout:30000},async t=>{const {db}=dbFixture(t),key=randomBytes(32),token='synthetic-token';db.exec('CREATE TABLE tokens(iv BLOB,bytes BLOB,tag BLOB)');solve(db,key,token);const row=db.prepare('SELECT * FROM tokens').get();assert.notDeepEqual(Buffer.from(row.bytes),Buffer.from(token));const d=createDecipheriv('aes-256-gcm',key,row.iv);d.setAuthTag(row.tag);assert.equal(Buffer.concat([d.update(row.bytes),d.final()]).toString(),token);});
