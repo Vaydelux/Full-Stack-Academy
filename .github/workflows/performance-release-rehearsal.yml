@@ -13,6 +13,9 @@ on:
       - 'scripts/validate-content.mjs'
       - 'scripts/run-local-labs.mjs'
       - 'scripts/qualify-p3-isolated.sh'
+      - 'scripts/verify-offline.mjs'
+      - 'tests/course-routes.test.mjs'
+      - 'tests/offline-verification.test.mjs'
 permissions:
   contents: read
   actions: read
@@ -99,6 +102,7 @@ jobs:
           path: |
             ${{ runner.temp }}/performance-release-*.json
             ${{ runner.temp }}/performance-offline-fixture.json
+            ${{ runner.temp }}/performance-offline-diagnostics.json
             ${{ runner.temp }}/academy-browser/package-lock.json
             ${{ runner.temp }}/academy-browser/npm-audit.json
           if-no-files-found: warn

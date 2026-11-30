@@ -1,6 +1,10 @@
 // Single-machine release-candidate quality gate.
 // Runs only repository-owned local npm scripts. Does not contact Vercel or GitHub Actions.
 import { spawnSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { verifyPerformanceReview } from './performance-rehearsal-guard.mjs';
 import { requireReleaseNodeRuntime } from './release-runtime.mjs';
 
 const steps = [
@@ -97,6 +101,10 @@ try {
   process.exit(1);
 }
 
+// Collect all failures only in a verified detached review. Production keeps fail-fast behavior.
+const diagnostics=process.env.ACADEMY_PERFORMANCE_OFFLINE==='YES';
+if(diagnostics)verifyPerformanceReview(fileURLToPath(new URL('../',import.meta.url)));
+const outcomes=[];
 const isWindows = process.platform === 'win32';
 for (const name of steps) {
   console.log(`\n=== OFFLINE QUALITY GATE: ${name} ===`);
@@ -104,11 +112,18 @@ for (const name of steps) {
   const command = isWindows ? (process.env.ComSpec || 'cmd.exe') : 'npm';
   const args = isWindows ? ['/d', '/s', '/c', `npm run ${name}`] : ['run', name];
   const result = spawnSync(command, args, { stdio: 'inherit', env: process.env });
+  outcomes.push({name,passed:!result.error&&!result.signal&&result.status===0,status:result.status,signal:result.signal??null});
   if (result.error || result.status !== 0) {
     console.error(`OFFLINE QUALITY GATE FAILED: ${name}`, result.error?.message ?? `exit ${result.status}`);
     process.exitCode = 1;
-    break;
+    if(!diagnostics)break;
   }
+}
+if(diagnostics){
+  verifyPerformanceReview(fileURLToPath(new URL('../',import.meta.url)));
+  const failed=outcomes.filter(row=>!row.passed).map(row=>row.name);
+  writeFileSync(join(process.env.RUNNER_TEMP,'performance-offline-diagnostics.json'),JSON.stringify({commit:process.env.GITHUB_SHA,checks:outcomes,failed,allPassed:failed.length===0&&outcomes.length===steps.length,reviewOnly:true,publicationApproved:false},null,2)+'\n',{flag:'wx'});
+  console.log(JSON.stringify({completed:outcomes.length,failed}));
 }
 if (!process.exitCode) {
   console.log('\nLocal scripted checks passed. This does NOT verify physical accessibility, browser interactions, or a hosted deployment.');
