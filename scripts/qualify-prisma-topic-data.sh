@@ -1,6 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
-[[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_OS:-}" == Linux ]]
+[[ "$(uname -s)" == Linux ]]
+mode=""
+if [[ $# -gt 0 ]]; then
+ mode="$1"
+ case "$mode" in
+  --learner) [[ $# == 3 && "$2" =~ ^13\.02\.0[1-8]$ && -f "$3" && ! -L "$3" ]]; learner_id="$2"; learner_file=$(realpath "$3") ;;
+  --learner-self-test) [[ $# == 2 && "$2" =~ ^13\.02\.0[1-8]$ && "${GITHUB_ACTIONS:-}" == true ]]; learner_id="$2" ;;
+  *) exit 2 ;;
+ esac
+ export ACADEMY_TOPIC_SUITE=data
+else
+ [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_OS:-}" == Linux ]]
+fi
+if [[ "${GITHUB_ACTIONS:-}" != true ]]; then
+ [[ "$mode" == --learner && "${ACADEMY_PRISMA_LEARNER_LOCAL:-}" == YES ]]
+fi
+unset ACADEMY_PRISMA_LEARNER_ID ACADEMY_PRISMA_LEARNER_FILE ACADEMY_PRISMA_LEARNER_DISPOSABLE
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 [[ -z "${DOCKER_HOST:-}" && -z "${DOCKER_CONTEXT:-}" ]]
 [[ "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" == unix://* ]]
@@ -17,8 +33,11 @@ owner_password=$(secret)
 learner_password=$(secret)
 port=$(node -e 'const s=require("node:net").createServer();s.listen(0,"127.0.0.1",()=>{process.stdout.write(String(s.address().port));s.close()})')
 container=''
-cleanup(){ if [[ -n "$container" ]]; then docker rm -f "$container" >/dev/null; fi; }
+learner_tmp=''
+cleanup(){ status=$?; trap - EXIT; if [[ -n "$container" ]]; then docker rm -fv "$container" >/dev/null || status=1; fi; if [[ -n "$learner_tmp" ]]; then rm -rf -- "$learner_tmp"; fi; exit "$status"; }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 container=$(docker run --rm -d --network host -e POSTGRES_PASSWORD postgres:17 -c listen_addresses=127.0.0.1 -c "port=$port")
 unset POSTGRES_PASSWORD
 ready=0
@@ -85,6 +104,28 @@ GRANT SELECT ON public.tasks TO academy_prisma_learner;
 SQL
 export ACADEMY_PRISMA_URL="postgres://academy_prisma_learner:${learner_password}@127.0.0.1:${port}/academy_test_prisma"
 unset learner_password
+if [[ -n "$mode" ]]; then
+ export ACADEMY_PRISMA_LEARNER_DISPOSABLE=YES
+ export ACADEMY_PRISMA_LEARNER_ID="$learner_id"
+ if [[ "$mode" == --learner ]]; then
+  export ACADEMY_PRISMA_LEARNER_FILE="$learner_file"
+  node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/acceptance.test.mjs"
+ else
+  learner_tmp=$(mktemp -d "$RUNNER_TEMP/prisma-learner.XXXXXXXX")
+  node scripts/prisma-learner-fixtures.mjs "$learner_id" "$learner_tmp"
+  export ACADEMY_PRISMA_LEARNER_FILE="$learner_tmp/wrong.ts"
+  if node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/acceptance.test.mjs" > "$learner_tmp/wrong.log" 2>&1; then
+   echo 'Wrong learner implementation unexpectedly passed' >&2; exit 1
+  fi
+  grep -F "not ok 1 - $learner_id" "$learner_tmp/wrong.log"
+  if grep -q 'LEARNER_RESULT ' "$learner_tmp/wrong.log"; then exit 1; fi
+  export ACADEMY_PRISMA_LEARNER_FILE="$learner_tmp/correct.ts"
+  node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/acceptance.test.mjs" | tee "$learner_tmp/correct.log"
+  node scripts/prisma-learner-fixtures.mjs "$learner_id" "$learner_tmp" --verify
+ fi
+ test -z "$(git status --porcelain=v1 --untracked-files=all)"
+ exit 0
+fi
 case "${ACADEMY_TOPIC_SUITE:-data}" in
  data) node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/acceptance.test.mjs" ;;
  isolation) node --experimental-transform-types --test --test-reporter=tap "$prefix/topic-data/integration-isolation.test.mjs" ;;

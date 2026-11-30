@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {randomBytes} from 'node:crypto';
+import {readFileSync,lstatSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
 import {PrismaClient} from '../generated/topic-data/client.ts';
 import {PrismaPg} from '@prisma/adapter-pg';
@@ -11,7 +12,8 @@ import {pgConfig,preflightPg} from '../../guard.mjs';
 import {loadPair} from './load-pair.mjs';
 const url=pgConfig(),db=new PrismaClient({adapter:new PrismaPg({connectionString:url}),log:[{emit:'event',level:'query'}]});
 let queries=0;db.$on('query',()=>queries++);
-const pairs=await Promise.all(Array.from({length:8},(_,i)=>loadPair(i+1)));
+const learnerId=process.env.ACADEMY_PRISMA_LEARNER_ID,learnerPath=process.env.ACADEMY_PRISMA_LEARNER_FILE;
+if(learnerId||learnerPath){assert.equal(process.env.ACADEMY_PRISMA_LEARNER_DISPOSABLE,'YES');assert.match(learnerId??'',/^13\.02\.0[1-8]$/);assert.ok(learnerPath&&lstatSync(learnerPath).isFile()&&!lstatSync(learnerPath).isSymbolicLink()&&lstatSync(learnerPath).size<=65536);}
 const secret='synthetic-secret-never-return',a='alpha',b='beta';
 const owner=(id)=>({id,displayName:'Owner '+id,passwordHash:secret,internalRole:'internal'});
 const task=(id,tenantId,projectId=1)=>({id,tenantId,title:'Task '+id,ownerId:tenantId===a?1:2,projectId,createdAt:new Date('2026-01-01T00:00:00Z')});
@@ -28,7 +30,16 @@ try{
  assert.equal(rows[0].can_create,false);assert.equal(rows[0].role,'academy_prisma_learner');
 }finally{await pre.end();}
 test.after(async()=>{await db.$disconnect();});
-const check=(i,fn)=>test('13.02.0'+i,{timeout:60000},async()=>{await reset();await fn(pairs[i-1]);console.log('TOPIC '+JSON.stringify({id:'13.02.0'+i,sourceDigest:pairs[i-1].sourceDigest,positivePassed:true,negativePassed:true,publicationApproved:false}));});
+const check=(i,fn)=>{
+ const id='13.02.0'+i;
+ if(learnerId&&learnerId!==id)return;
+ test(id,{timeout:60000},async()=>{
+  const pair=await loadPair(i,learnerId?readFileSync(learnerPath,'utf8'):undefined);
+  await reset();await fn(pair);
+  if(learnerId){assert.match(pair.learnerSha256,/^[a-f0-9]{64}$/);console.log('LEARNER_RESULT '+JSON.stringify({id,learnerSha256:pair.learnerSha256,positivePassed:true,negativePassed:true,publicationApproved:false}));}
+  else console.log('TOPIC '+JSON.stringify({id,sourceDigest:pair.sourceDigest,positivePassed:true,negativePassed:true,publicationApproved:false}));
+ });
+};
 async function request(exercise,kind,id,identity=a){
  const token=randomBytes(24).toString('hex'),betaToken=randomBytes(24).toString('hex');
  assert.ok([a,b].includes(identity));

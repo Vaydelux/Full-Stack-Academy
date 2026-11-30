@@ -1,0 +1,41 @@
+name: Wave 17 editable Prisma data labs
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/prisma-learner-wave17.yml'
+      - 'scripts/prisma-learner-fixtures.mjs'
+      - 'scripts/qualify-prisma-topic-data.sh'
+      - 'examples/p4-runtime/prisma/topic-data/load-pair.mjs'
+      - 'examples/p4-runtime/prisma/topic-data/acceptance.test.mjs'
+permissions:
+  contents: read
+jobs:
+  learner:
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: ['13.02.01','13.02.02','13.02.03','13.02.04','13.02.05','13.02.06','13.02.07','13.02.08']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      TOPIC: ${{ matrix.topic }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          set -euo pipefail
+          bash -n scripts/qualify-prisma-topic-data.sh
+          bash scripts/qualify-prisma-topic-data.sh --learner-self-test "$TOPIC" 2>&1 | tee "$RUNNER_TEMP/prisma-learner.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prisma-learner-${{ matrix.topic }}-${{ github.sha }}
+          path: ${{ runner.temp }}/prisma-learner.log
+          if-no-files-found: warn
+          retention-days: 30
