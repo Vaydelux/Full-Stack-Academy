@@ -3,6 +3,8 @@ on:
   push:
     branches: [publication/p1-review-handoff]
     paths:
+      - 'docs/qualification-wave.json'
+      - 'scripts/late-topic-static-dependencies.mjs'
       - '.github/workflows/late-topic-exercises.yml'
       - 'package.json'
       - 'scripts/late-topic-exercises.mjs'

@@ -59,5 +59,5 @@ test('manifest drift or missing direct integrity blocks audit before execution',
 });
 
 test('release audits include every newly locked service workspace', () => {
-  assert.deepEqual(WORKSPACES, ['examples/forms-query-vertical/react-client', 'examples/nestjs-vertical', 'examples/p5-distributed-runtime', 'examples/p6-runtime/websocket']);
+  assert.deepEqual(WORKSPACES, ['examples/forms-query-vertical/react-client', 'examples/nestjs-vertical', 'examples/p4-runtime/prisma', 'examples/p5-distributed-runtime', 'examples/p6-runtime/websocket']);
 });

@@ -1,8 +1,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {resolve,relative} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {collectStaticDependencies} from './late-topic-static-dependencies.mjs';
 import {FAMILIES,manuscriptPath,checkManuscript} from './late-phase-plan.mjs';
 const root=new URL('../',import.meta.url);
 const catalog=JSON.parse(readFileSync(new URL('data/curriculum.json',root),'utf8'));
@@ -34,9 +33,8 @@ export function topicPlan(id){
  assert.match(id,/^\d{2}\.\d{2}\.0[1-8]$/);assert.ok(Object.hasOwn(files,id.slice(0,5)),'Unmapped topic');
  assert.ok(topicIds(id.slice(0,5)).includes(id),'Historical or unmapped topic');const topic=catalog.lessons.find(t=>t.id===id);assert.ok(topic&&Object.hasOwn(FAMILIES,topic.trackId));
  const source=manuscriptPath(id),manuscriptSha256=checkManuscript(topic,readFileSync(new URL(source,root),'utf8'));
- const exercise=files[id.slice(0,5)],exerciseBytes=readFileSync(new URL(exercise,root)),exerciseSha256=createHash('sha256').update(exerciseBytes).digest('hex'),exerciseSource=exerciseBytes.toString('utf8');
- const dependencyPaths=dependencyFiles[id.slice(0,5)]??[];
- if(dependencyPaths.length){const rootPath=fileURLToPath(root),imports=[...exerciseSource.matchAll(/from\s+['"](\.\.?\/[^'"]+)['"]/g)].map(([,specifier])=>relative(rootPath,resolve(rootPath,exercise.slice(0,exercise.lastIndexOf('/')),specifier))).filter(path=>path!=='scripts/late-topic-exercises.mjs');for(const path of imports)assert.ok(dependencyPaths.includes(path),'Unbound local exercise dependency: '+id+' -> '+path);}
+ const exercise=files[id.slice(0,5)],exerciseBytes=readFileSync(new URL(exercise,root)),exerciseSha256=createHash('sha256').update(exerciseBytes).digest('hex');
+ const dependencyPaths=collectStaticDependencies(exercise,dependencyFiles[id.slice(0,5)]??[],path=>readFileSync(new URL(path,root)));
  const dependencies=dependencyPaths.map(path=>({path,sha256:createHash('sha256').update(readFileSync(new URL(path,root))).digest('hex')}));
  return {id,title:topic.title,source,manuscriptSha256,exercise,exerciseSha256,dependencies,scope:'partial-topic-specific-exercise',publicationApproved:false};
 }

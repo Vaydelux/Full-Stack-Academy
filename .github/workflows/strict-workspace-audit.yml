@@ -1,0 +1,66 @@
+name: Strict independent workspace dependency audits
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/strict-workspace-audit.yml'
+      - 'docs/qualification-wave.json'
+      - 'scripts/audit-release-workspaces.mjs'
+      - 'scripts/root-audit-report.mjs'
+      - 'tests/audit-release-workspaces.test.mjs'
+      - 'examples/**/package.json'
+      - 'examples/**/package-lock.json'
+      - 'examples/nestjs-vertical/scripts/lock-integrity.mjs'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace:
+          - examples/forms-query-vertical/react-client
+          - examples/nestjs-vertical
+          - examples/p4-runtime/prisma
+          - examples/p5-distributed-runtime
+          - examples/p6-runtime/websocket
+        scope: [runtime, all]
+    env:
+      WORKSPACE: ${{ matrix.workspace }}
+      SCOPE: ${{ matrix.scope }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Validate exact manifest and lock without installing code
+        run: |
+          set -euo pipefail
+          node --test tests/audit-release-workspaces.test.mjs tests/root-audit-report.test.mjs
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";import {WORKSPACES} from "./scripts/audit-release-workspaces.mjs";import {inspectLockManifest} from "./examples/nestjs-vertical/scripts/lock-integrity.mjs";const w=process.env.WORKSPACE;assert.ok(WORKSPACES.includes(w));const r=inspectLockManifest(JSON.parse(fs.readFileSync(w+"/package.json")),JSON.parse(fs.readFileSync(w+"/package-lock.json")));assert.ok(r.valid,r.issues.join("; "));'
+      - name: Audit workspace without lifecycle execution or exceptions
+        run: |
+          set -euo pipefail
+          args=(--json --audit-level=high)
+          if [[ "$SCOPE" == runtime ]]; then args+=(--omit=dev); fi
+          set +e
+          (cd "$WORKSPACE" && npm audit "${args[@]}") > "$RUNNER_TEMP/workspace-audit.json"
+          status=$?
+          set -e
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";import {validateRootAudit} from "./scripts/root-audit-report.mjs";const report=validateRootAudit({status:Number(process.argv[1]),stdout:fs.readFileSync(process.argv[2],"utf8")});console.log(JSON.stringify(report.metadata.vulnerabilities));assert.equal(report.metadata.vulnerabilities.high,0);assert.equal(report.metadata.vulnerabilities.critical,0);assert.equal(Number(process.argv[1]),0);' "$status" "$RUNNER_TEMP/workspace-audit.json"
+      - name: Name evidence
+        if: always()
+        id: evidence
+        run: printf 'name=%s\n' "$(printf '%s' "$WORKSPACE" | tr / -)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-audit-${{ steps.evidence.outputs.name }}-${{ matrix.scope }}-${{ github.sha }}
+          path: ${{ runner.temp }}/workspace-audit.json
+          if-no-files-found: error
+          retention-days: 7

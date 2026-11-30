@@ -1,4 +1,10 @@
-# Dependency security review — 2026-11-18
+# Dependency security review — historical exception closed
+
+**2026-11-30 update:** [Strict root audit run 46326616384](https://github.com/Vaydelux/Full-Stack-Academy/actions/runs/46326616384) on `2e19c939c7edf48dc7fcc27393d0a5c82e5cb7f8` reported zero findings at every severity in both runtime and full scopes (job logs inspected). The root script now has no exception path; high/critical findings, malformed reports and command errors fail closed. The former December 2 exception is historical, not extended. Root results do not establish workspace security or later registry state. Wave 08 requests fresh root and five independent workspace audits, with strict lock checks and no forced fixes.
+
+---
+
+## Historical review — 2026-11-18 (superseded)
 ## Evidence
 - GitHub Actions run 44240847936, job 134588124106: npm audit --omit=dev reports zero findings at all severities; full audit reports 14 high, zero critical.
 - All affected lockfile nodes have dev:true, including both picomatch versions 2.3.2 and 4.0.7.
