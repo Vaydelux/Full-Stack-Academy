@@ -52,3 +52,11 @@ test('P10 extended PostgreSQL lessons retain applied walkthrough and independent
   }
  }
 });
+
+test('provisional performance copies never count as published P3 source lessons',()=>{
+ const report=inspectExtendedPostgresDrafts(),rows=report.items.filter(t=>t.id.startsWith('12.04.'));
+ assert.equal(rows.length,8);
+ assert.ok(rows.every(t=>t.publication===(process.env.ACADEMY_PERFORMANCE_OFFLINE==='YES'?'review-fixture':'draft')));
+ assert.ok(report.items.filter(t=>t.id.startsWith('12.05.')).every(t=>t.publication==='draft'));
+ assert.equal(report.readyToPublish,false);
+});
