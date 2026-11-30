@@ -1,0 +1,72 @@
+name: Wave 19 automated performance adoption patch
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/performance-adoption-wave19.yml'
+      - 'scripts/performance-adoption-*.mjs'
+      - 'scripts/prepare-performance-adoption.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  adopt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      ACADEMY_PERFORMANCE_REVIEW: YES
+      ACADEMY_PERFORMANCE_ADOPTION: YES
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Verify actual completed qualification and fetch exact artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Vaydelux/Full-Stack-Academy/actions/runs/46459266011 | node -e 'const a=require("node:assert/strict"),r=JSON.parse(require("node:fs").readFileSync(0));a.equal(r.head_sha,"47a9034645fc14e37dff20190be42d3e9b399559");a.equal(r.status,"completed");a.equal(r.conclusion,"success")'
+          gh api 'repos/Vaydelux/Full-Stack-Academy/actions/runs/46459266011/jobs?per_page=100' | node -e 'const a=require("node:assert/strict"),r=JSON.parse(require("node:fs").readFileSync(0));a.equal(r.jobs.length,3);a.ok(r.jobs.every(j=>j.conclusion==="success"))'
+          mkdir "$RUNNER_TEMP/adoption-evidence"
+          for entry in 'chromium 15396474424 e31628f33032875b6b45ba40eb263d8af776981af6e3a44a1d0c8d80cf7b7b35' 'firefox 15397529006 0c00e46ca046ccef96d91dd9a4649bb751f54478555cd238902e7e0805583105' 'offline 15398686397 71e23905cca29bae3c45c44fadf58bf979deb11f8cc9cf61daabd59e100e3767'; do
+            read -r engine id digest <<< "$entry"
+            name="performance-release-rehearsal-$engine-47a9034645fc14e37dff20190be42d3e9b399559"
+            gh api "repos/Vaydelux/Full-Stack-Academy/actions/artifacts/$id" | node -e 'const a=require("node:assert/strict"),r=JSON.parse(require("node:fs").readFileSync(0));a.equal(r.name,process.argv[1]);a.equal(r.digest,"sha256:"+process.argv[2]);a.equal(r.expired,false);a.equal(r.workflow_run.id,46459266011);a.equal(r.workflow_run.head_sha,"47a9034645fc14e37dff20190be42d3e9b399559")' "$name" "$digest"
+            gh run download 46459266011 --repo Vaydelux/Full-Stack-Academy --name "$name" --dir "$RUNNER_TEMP/adoption-evidence/$engine"
+          done
+          mkdir "$RUNNER_TEMP/performance-evidence"
+          for i in {1..8}; do
+            id="12.04.0$i"
+            gh run download 46444310834 --repo Vaydelux/Full-Stack-Academy --name "persistence-exact-$id-0f39149ca1fa5064f635b1f7b2ef797a95a4c54f" --dir "$RUNNER_TEMP/performance-evidence/$id"
+          done
+      - name: Install browser and isolated PostgreSQL prerequisites
+        run: |
+          set -euo pipefail
+          bash scripts/install-pg17-runner-client.sh
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"; cd "$browser"
+          printf '{"name":"academy-adoption-browser","version":"1.0.0","private":true}\n' > package.json
+          version=$(npm view playwright@1 version --json | node -e 'const raw=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log((Array.isArray(raw)?raw:[raw]).filter(x=>/^1\.\d+\.\d+$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).at(-1))')
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
+          npm audit --audit-level=high --json > "$browser/npm-audit.json"
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium firefox
+          echo "ACADEMY_CHROME_BIN=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+          echo 'ACADEMY_NATIVE_BROWSER_DRIVER=playwright' >> "$GITHUB_ENV"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Prepare and strictly qualify final 418-lesson adoption patch
+        run: bash scripts/qualify-p3-isolated.sh --performance-adoption
+      - uses: actions/upload-artifact@v4
+        with:
+          name: performance-adoption-418-${{ github.sha }}
+          path: ${{ runner.temp }}/performance-adoption-output/
+          if-no-files-found: error
+          retention-days: 30

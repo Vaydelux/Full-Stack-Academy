@@ -14,7 +14,7 @@ const root=realpathSync(fileURLToPath(new URL('../',import.meta.url))),read=p=>r
 assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.ACADEMY_PERFORMANCE_REVIEW,'YES');
 const head=assertP1Checkout(root,{reviewOnly:true}),historical='0f39149ca1fa5064f635b1f7b2ef797a95a4c54f';
 assert.equal(head,process.env.GITHUB_SHA);
-const evidence=process.argv[2],offline=process.argv[3]==='--offline';assert.ok(evidence&&(process.argv.length===3||offline&&process.argv.length===4));
+const evidence=process.argv[2],offline=process.argv[3]==='--offline',projectOnly=process.argv[3]==='--project-only';assert.ok(evidence&&(process.argv.length===3||(offline||projectOnly)&&process.argv.length===4));if(projectOnly)assert.equal(process.env.ACADEMY_PERFORMANCE_ADOPTION,'YES');
 if(offline)assert.equal(process.env.ACADEMY_PERFORMANCE_OFFLINE,'YES');
 const ids=Array.from({length:8},(_,i)=>'12.04.0'+(i+1));
 const git=(...args)=>execFileSync('git',args,{cwd:root,maxBuffer:32*1024*1024});
@@ -67,6 +67,10 @@ verify();
 const mdx=readdirSync(join(root,'src/content/lessons')).filter(n=>n.endsWith('.meta.json')).map(n=>JSON.parse(read('src/content/lessons/'+n)).id);
 const authored=read('src/lib/academy/authored-content.ts').match(/export const AUTHORED_LESSON_IDS\s*=\s*\[([^\]]+)\]/);assert.ok(authored);
 assert.equal(mdx.length,417);assert.equal(new Set([...mdx,...[...authored[1].matchAll(/'([^']+)'/g)].map(m=>m[1])]).size,418);
+if(projectOnly){
+ writeFileSync(join(process.env.RUNNER_TEMP,'performance-prepared-projection.json'),enc({commit:head,topics:ids,receipts,projection:{...projectionFingerprint(fingerprintWrites),reviewRouteSha256:hash(writes.get(route)),totalFiles:writes.size},reviewOnly:true,publicationApproved:false,fullOfflineGatePassed:false}),{flag:'wx'});
+ process.exit(0);
+}
 if(offline){
  writeFileSync(join(process.env.RUNNER_TEMP,'performance-offline-fixture.json'),enc({commit:head,topics:ids,files:[...writes].map(([path,value])=>({path,sha256:hash(value)})),reviewOnly:true,publicationApproved:false}),{flag:'wx'});
  for(const script of ['verify:content','checkpoint:check','verify:offline']){execFileSync('npm',['run',script],{cwd:root,stdio:'inherit',timeout:3600000});verify();}

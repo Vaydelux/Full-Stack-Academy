@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {verifyPerformanceAdoption} from './performance-adoption-checkout.mjs';
+import {performanceBatchIds as ids} from './performance-adoption-provenance.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url)),require=createRequire(import.meta.url),mode=process.argv[2];
+assert.ok(['chromium','firefox'].includes(mode));verifyPerformanceAdoption(root);
+const {chromium,firefox}=createRequire(join(process.env.ACADEMY_BROWSER_ROOT,'package.json'))('playwright');
+process.env.NODE_ENV='production';process.env.NEXT_TELEMETRY_DISABLED='1';
+const server=createServer();let app,browser,context;
+try{
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+ const port=server.address().port,base='http://127.0.0.1:'+port;app=require('next')({dev:false,dir:root,hostname:'127.0.0.1',port});await app.prepare();server.on('request',app.getRequestHandler());
+ browser=await (mode==='chromium'?chromium:firefox).launch();context=await browser.newContext({reducedMotion:'reduce'});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ for(const id of ids){
+  for(const viewport of [{width:320,height:780},{width:812,height:375},{width:1440,height:900}]){
+   await page.setViewportSize(viewport);assert.equal((await page.goto(base+'/learn/'+id,{waitUntil:'domcontentloaded'}))?.status(),200);
+   await page.getByText('Automated-qualified release.',{exact:true}).waitFor();
+   await page.getByRole('heading',{name:'Try it yourself — verified lab path',exact:true}).waitFor();
+   assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(),0);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.body.scrollWidth<=innerWidth));
+  }
+  const completion=page.getByRole('region',{name:'Lesson completion'}),button=completion.getByRole('button',{name:'Mark complete',exact:true});await completion.waitFor();assert.ok(await button.isDisabled());
+  const quiz=page.getByRole('region',{name:'Knowledge check'});await quiz.waitFor();
+  const text=readFileSync(join(root,'src/content/lessons',id+'.mdx'),'utf8'),answer=Number(text.match(/correctIndex=\{([0-3])\}/)?.[1]);assert.ok(Number.isInteger(answer));
+  await quiz.getByRole('radio').nth(answer).check();await quiz.getByRole('button',{name:'Check answer'}).click();
+  await completion.getByRole('status').getByText(/Knowledge check passed/).waitFor();assert.ok(await button.isDisabled());
+  const boxes=completion.getByRole('checkbox');assert.equal(await boxes.count(),3);for(let i=0;i<3;i++)await boxes.nth(i).check();
+  await button.click();await completion.getByRole('button',{name:'Completed',exact:true}).waitFor();
+  await page.reload({waitUntil:'domcontentloaded'});await page.getByRole('region',{name:'Lesson completion'}).getByRole('button',{name:'Completed',exact:true}).waitFor();
+ }
+ assert.deepEqual(errors,[]);verifyPerformanceAdoption(root);
+}finally{await context?.close();await browser?.close();if(server.listening)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});await app?.close();}

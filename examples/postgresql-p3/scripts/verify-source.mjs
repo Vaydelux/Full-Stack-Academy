@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { isSqlContract } from '../../../scripts/persistence-release-plan.mjs';
 import { inspectPublishedSql } from '../../../scripts/pg-promotion-guard.mjs';
 import { readPersistencePublishedCount } from '../../../scripts/persistence-publication-baseline.mjs';
+import { hasPerformanceAdoptionProvenance } from '../../../scripts/performance-adoption-provenance.mjs';
 import { verifyPerformanceReview } from '../../../scripts/performance-rehearsal-guard.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
@@ -75,12 +76,13 @@ export function inspectExtendedPostgresDrafts(){
     if(!meta.officialReferences?.length||!meta.officialReferences.every(url=>url.startsWith('https://www.postgresql.org/docs/')&&article.includes(url)))
       issue(id,'Official PostgreSQL documentation references missing');
     const pageExists=exists('src/content/lessons/'+id+'.mdx'),metaExists=exists('src/content/lessons/'+id+'.meta.json');
+    const adopted=mod.id==='12.04'&&pageExists&&metaExists&&hasPerformanceAdoptionProvenance(json('src/content/lessons/'+id+'.meta.json'),read);
     if(/<LabGate\b|<script\b|dangerouslySetInnerHTML/.test(article))
       issue(id,'Unsafe original draft MDX');
     if(mod.id!=='12.03'){
      if(reviewIds.has(id)){
       if(!pageExists||!metaExists)issue(id,'Incomplete guarded review fixture');
-     }else if(pageExists||metaExists)issue(id,'Draft improperly published');
+     }else if((pageExists||metaExists)&&!adopted)issue(id,'Draft improperly published');
     }
     const kind=lab.qualificationKind;
     if(meta.evidenceMode&&meta.evidenceMode!==kind)issue(id,'Evidence type mismatch');
@@ -97,7 +99,7 @@ export function inspectExtendedPostgresDrafts(){
          read(folder+'/acceptance.md').length<400)
        issue(id,'Missing explicit manual-review evidence boundary');
     }else issue(id,'Unsupported qualification type '+String(kind));
-    const publication=mod.id==='12.03'?inspectPublishedSql({id,title:row.title,slug},{exists,read}):reviewIds.has(id)?'review-fixture':'draft';
+    const publication=mod.id==='12.03'?inspectPublishedSql({id,title:row.title,slug},{exists,read}):reviewIds.has(id)?'review-fixture':adopted?'published':'draft';
     items.push({id,slug,kind,sourceStatus:'draft-unverified',publication});
    }catch(error){issue(id,error.message);}
   }
