@@ -64,7 +64,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
         </ol></nav>
       </details>}
       <CurriculumContext lesson={lesson} catalog={accessCatalog} manuscriptPrerequisites={reading.prerequisites} />
-      <ReadingPracticePanel lessonId={lesson.id} group={reading.group} />
+      <ReadingPracticePanel lessonId={lesson.id} group={reading.group} source={reading.source} />
       <ReadingEditionArticle source={reading.source} title={lesson.title} />
       <CurriculumContinuation lesson={lesson} catalog={accessCatalog} />
     </DocShell>;

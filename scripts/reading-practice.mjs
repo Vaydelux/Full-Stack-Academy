@@ -1,3 +1,4 @@
+import {learnerReading} from './learner-reading-wave35.mjs';
 /** Fixed local command allowlist. Never derive shell commands from manuscript text. */
 export function readingPractice(id,group){
  if(typeof id!=='string'||!/^\d{2}\.\d{2}\.\d{2}$/.test(id))return null;
@@ -65,6 +66,7 @@ export function readingPractice(id,group){
  }[moduleId];
  if(exact&&group===exact[0]){
   const command='node --test --test-name-pattern='+id.replaceAll('.','[.]')+' '+exact[1];
+  const learner=learnerReading(id,group);if(learner)return {...learner,command:'node scripts/late-topic-exercises.mjs --plan '+id,runCommand:command};
   if(['16.01','16.02','16.03','16.04','19.02','19.03','20.01','22.01','24.04','27.01'].includes(moduleId))return {scope:'isolated-service-topic-exercise',command:'node scripts/late-topic-exercises.mjs --plan '+id,runCommand:command,note:'Topic-specific service test; only a dedicated disposable runner with the required pinned workspace and disposable services configured is supported. Partial evidence, not certification.'};
   return {scope:'topic-specific-exercise',command,note:'Topic-specific executable local test using synthetic data. Actual external runtime and independent review remain required; no course credit.'};
  }
