@@ -1,0 +1,11 @@
+CREATE TABLE events_by_tenant (id UInt64, tenant String, amount UInt64) ENGINE=MergeTree ORDER BY (tenant,id);
+CREATE TABLE events_by_id (id UInt64, tenant String, amount UInt64) ENGINE=MergeTree ORDER BY (id,tenant);
+INSERT INTO events_by_tenant SELECT number, if(number%2=0,'alpha','beta'), number%10 FROM numbers(100000);
+INSERT INTO events_by_id SELECT * FROM events_by_tenant;
+SELECT throwIf(count()!=50000 OR sum(amount)!=200000,'unexpected known aggregate') FROM events_by_tenant WHERE tenant='alpha';
+SELECT throwIf(count()!=50000 OR sum(amount)!=200000,'different sort key changed result') FROM events_by_id WHERE tenant='alpha';
+EXPLAIN indexes=1 SELECT sum(amount) FROM events_by_tenant WHERE tenant='alpha';
+EXPLAIN indexes=1 SELECT sum(amount) FROM events_by_id WHERE tenant='alpha';
+INSERT INTO events_by_tenant VALUES (0,'alpha',0);
+SELECT throwIf(count()!=2,'MergeTree sort key unexpectedly unique') FROM events_by_tenant WHERE id=0 AND tenant='alpha';
+SELECT 'ACADEMY_SPECIALIZED_PASS 25.01.05' FORMAT TSVRaw;
