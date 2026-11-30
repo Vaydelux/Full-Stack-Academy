@@ -1,0 +1,7 @@
+/** 17.01.03 Replay cursor status handling. Reference solution, partial local acceptance only. */
+import assert from 'node:assert/strict';
+import {createHash,randomBytes,createHmac,timingSafeEqual,verify} from 'node:crypto';
+import {policy,op,editor} from '../../p7-runtime/topic-security-fixture.mjs';
+import {body} from '../../p6-runtime/topic-local-fixture.mjs';
+import {frames} from '../fixture.mjs';
+export const solve=r=>r.status===409?'snapshot':r.status===400?'invalid':r.status===200?'resume':'denied';

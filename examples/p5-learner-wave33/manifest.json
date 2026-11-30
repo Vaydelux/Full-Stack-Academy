@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    "15.01",
+    "15.02",
+    "15.03",
+    "15.04",
+    "17.01",
+    "17.02",
+    "17.03"
+  ],
+  "topics": [
+    {
+      "id": "15.01.01",
+      "title": "Threat-control observation",
+      "remaining": "Actual HTTP control observations; complete STRIDE and availability assessment pending."
+    },
+    {
+      "id": "15.01.02",
+      "title": "Authentication and authorization",
+      "remaining": "External identity provider, full security review and production controls remain unverified."
+    },
+    {
+      "id": "15.01.03",
+      "title": "Control evidence boundary",
+      "remaining": "Actual HTTP observations; version-specific ASVS mapping and independent cryptography review pending."
+    },
+    {
+      "id": "15.01.04",
+      "title": "Trusted input boundary",
+      "remaining": "External identity provider, full security review and production controls remain unverified."
+    },
+    {
+      "id": "15.01.05",
+      "title": "Default-deny policy",
+      "remaining": "External identity provider, full security review and production controls remain unverified."
+    },
+    {
+      "id": "15.01.06",
+      "title": "Fail-closed secret configuration",
+      "remaining": "Synthetic secret validation; managed vault, rotation and client bundle inspection pending."
+    },
+    {
+      "id": "15.01.07",
+      "title": "Public response projection",
+      "remaining": "External identity provider, full security review and production controls remain unverified."
+    },
+    {
+      "id": "15.01.08",
+      "title": "Threat model acceptance decision",
+      "remaining": "Real HTTP observations; human threat model and residual-risk signoff pending."
+    },
+    {
+      "id": "15.02.01",
+      "title": "Role matrix",
+      "remaining": "External identity provider, full security review and production controls remain unverified."
+    },
+    {
+      "id": "15.02.02",
+      "title": "Attribute policy",
+      "remaining": "External identity provider, full security review and production controls remain unverified."
+    },
+    {
+      "id": "15.02.03",
+      "title": "Object authorization adapter",
+      "remaining": "External identity provider, full security review and production controls remain unverified."
+    },
+    {
+      "id": "15.02.05",
+      "title": "Signed claim verification",
+      "remaining": "Actual synthetic RSA signature; not a JWT/JWKS/OIDC library."
+    },
+    {
+      "id": "15.02.06",
+      "title": "SSO post-verification mapping",
+      "remaining": "Post-verification model; actual SAML/XML signature protocol pending."
+    },
+    {
+      "id": "15.02.07",
+      "title": "Provisioning revocation",
+      "remaining": "Actual database deprovisioning; SCIM provider pending."
+    },
+    {
+      "id": "15.02.08",
+      "title": "Object isolation regression",
+      "remaining": "External identity provider, full security review and production controls remain unverified."
+    },
+    {
+      "id": "15.03.01",
+      "title": "HTML text encoding",
+      "remaining": "Text context only; real browser context and CSP pending."
+    },
+    {
+      "id": "15.03.02",
+      "title": "Mutation origin and token policy",
+      "remaining": "Local policy; real cookie attributes and middleware integration pending."
+    },
+    {
+      "id": "15.03.03",
+      "title": "Tenant parameter binding",
+      "remaining": "Actual SQLite binding; production driver and restricted database role pending."
+    },
+    {
+      "id": "15.03.04",
+      "title": "Outbound destination allowlist",
+      "remaining": "Offline URL policy; DNS, redirect and network egress verification pending."
+    },
+    {
+      "id": "15.03.05",
+      "title": "File input constraints",
+      "remaining": "Header and filename boundary only; full parser, scanner and quarantine pending."
+    },
+    {
+      "id": "15.03.06",
+      "title": "Trusted rate-limit identity",
+      "remaining": "Local identity model; distributed Redis limiter and proxy trust pending."
+    },
+    {
+      "id": "15.03.07",
+      "title": "Dependency metadata validation",
+      "remaining": "Metadata validation only; actual advisory scan and package provenance pending."
+    },
+    {
+      "id": "15.03.08",
+      "title": "API security response contract",
+      "remaining": "External identity provider, full security review and production controls remain unverified."
+    },
+    {
+      "id": "15.04.01",
+      "title": "Audit anchor verification",
+      "remaining": "Actual anchored audit; remote immutable logging and key management pending."
+    },
+    {
+      "id": "15.04.02",
+      "title": "Session containment",
+      "remaining": "Actual synthetic HTTP session revocation; incident response rehearsal pending."
+    },
+    {
+      "id": "15.04.03",
+      "title": "Bounded key rotation verification",
+      "remaining": "Synthetic HMAC rotation; vault/provider expiry pending."
+    },
+    {
+      "id": "15.04.04",
+      "title": "Patch release predicate",
+      "remaining": "Decision model; actual dependency upgrade and regression pending."
+    },
+    {
+      "id": "15.04.05",
+      "title": "API security headers",
+      "remaining": "Actual local API headers; TLS/HSTS/CSP and frontend framing pending."
+    },
+    {
+      "id": "15.04.06",
+      "title": "Restore with tenant checks",
+      "remaining": "Actual SQLite restore; encrypted backups and operator ACL pending."
+    },
+    {
+      "id": "15.04.07",
+      "title": "Explicit local test authorization",
+      "remaining": "Offline authorization scope only; written approval and independent testing pending."
+    },
+    {
+      "id": "15.04.08",
+      "title": "Fail-closed security release decision",
+      "remaining": "Actual local evidence, independent security review and deployment approval pending."
+    },
+    {
+      "id": "17.01.01",
+      "title": "Distinguish stream and JSON responses",
+      "remaining": "Actual HTTP SSE and JSON; WebSocket and polling comparison pending."
+    },
+    {
+      "id": "17.01.02",
+      "title": "Ordered event projection",
+      "remaining": "Actual tenant SSE; distributed ordering pending."
+    },
+    {
+      "id": "17.01.03",
+      "title": "Replay cursor status handling",
+      "remaining": "Actual resume and cursor denial; persistent log pending."
+    },
+    {
+      "id": "17.01.04",
+      "title": "Channel access handling",
+      "remaining": "Actual synthetic identity and revocation; provider policy pending."
+    },
+    {
+      "id": "17.01.05",
+      "title": "Stream lifecycle cleanup",
+      "remaining": "Actual connection cleanup; device presence and heartbeat policy pending."
+    },
+    {
+      "id": "17.01.06",
+      "title": "Resume from last confirmed frame",
+      "remaining": "Actual SSE disconnect and resumed frame; network outage and jitter pending."
+    },
+    {
+      "id": "17.01.07",
+      "title": "Duplicate event reduction",
+      "remaining": "Actual duplicate replay; persisted browser reducer pending."
+    },
+    {
+      "id": "17.01.08",
+      "title": "Bounded activity feed recovery",
+      "remaining": "Actual bounded SSE replay; durable log/browser/proxy pending."
+    },
+    {
+      "id": "17.02.01",
+      "title": "Recipient notification uniqueness",
+      "remaining": "Actual SQLite uniqueness; PostgreSQL migrations pending."
+    },
+    {
+      "id": "17.02.02",
+      "title": "Recipient read transition",
+      "remaining": "Actual SQLite recipient transition; multi-device sync pending."
+    },
+    {
+      "id": "17.02.03",
+      "title": "Notification provider adapter",
+      "remaining": "Actual loopback provider adapter; external receipts pending."
+    },
+    {
+      "id": "17.02.04",
+      "title": "Notification text encoding",
+      "remaining": "Text interpolation only; actual email client and localization pending."
+    },
+    {
+      "id": "17.02.05",
+      "title": "Active tenant fan-out",
+      "remaining": "Actual SQL fan-out; partitioned scaling/backpressure pending."
+    },
+    {
+      "id": "17.02.06",
+      "title": "Consent and quiet hours",
+      "remaining": "Local overnight policy; timezone/DST and audited consent pending."
+    },
+    {
+      "id": "17.02.07",
+      "title": "Conditional delivery claim",
+      "remaining": "Actual durable conditional transition; distributed lease recovery pending."
+    },
+    {
+      "id": "17.02.08",
+      "title": "Authenticated notification center",
+      "remaining": "Actual loopback recipient boundary; real identity provider and browser push pending."
+    },
+    {
+      "id": "17.03.01",
+      "title": "Optimistic rollback",
+      "remaining": "State model; actual React component and network transition pending."
+    },
+    {
+      "id": "17.03.02",
+      "title": "Compare-and-swap document save",
+      "remaining": "Actual SQLite CAS; concurrent PostgreSQL writers pending."
+    },
+    {
+      "id": "17.03.03",
+      "title": "Presence lease query",
+      "remaining": "Actual durable presence query; provider clock skew pending."
+    },
+    {
+      "id": "17.03.04",
+      "title": "Operation set merge",
+      "remaining": "Operation-set model; actual Yjs updates/tombstones pending."
+    },
+    {
+      "id": "17.03.05",
+      "title": "Document membership query",
+      "remaining": "Actual SQLite membership; RLS and concurrent ACL changes pending."
+    },
+    {
+      "id": "17.03.06",
+      "title": "Three-way conflict detection",
+      "remaining": "Three-way scalar merge; rich text and accessible conflict UX pending."
+    },
+    {
+      "id": "17.03.07",
+      "title": "Offline operation replay",
+      "remaining": "Actual SQLite durable identity; device lifecycle and network partition pending."
+    },
+    {
+      "id": "17.03.08",
+      "title": "Authenticated collaborative save",
+      "remaining": "Actual loopback CAS; Yjs and WebSocket integration pending."
+    }
+  ],
+  "publicationApproved": false,
+  "fullAcceptanceApproved": false
+}
