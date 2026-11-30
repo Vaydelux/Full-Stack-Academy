@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
-[[ $# == 1 && "$GITHUB_ACTIONS" == true && "$RUNNER_OS" == Linux ]]
+[[ $# == 1 && "$(uname -s)" == Linux ]]
+if [[ "${GITHUB_ACTIONS:-}" != true ]]; then
+ [[ "${ACADEMY_EXACT_LOCAL:-}" == YES && "$1" =~ ^12\.04\.0[1-8]$ ]]
+ export RUNNER_TEMP
+ RUNNER_TEMP=$(mktemp -d /tmp/academy-performance.XXXXXXXX)
+ export GITHUB_SHA
+ GITHUB_SHA=$(git -C "$(dirname "$0")/.." rev-parse HEAD)
+ printf "Local disposable lab output: %s\n" "$RUNNER_TEMP"
+else
+ [[ "$RUNNER_OS" == Linux ]]
+fi
 cd "$(dirname "$0")/.."
 id=$1
 [[ "$id" =~ ^12\.(04\.0[1-8]|05\.0[5678])$ ]]
@@ -20,8 +30,10 @@ secret(){ node -e 'process.stdout.write(require("node:crypto").randomBytes(24).t
 export POSTGRES_PASSWORD
 POSTGRES_PASSWORD=$(secret)
 password=$(secret)
-echo "::add-mask::$POSTGRES_PASSWORD"
-echo "::add-mask::$password"
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+ echo "::add-mask::$POSTGRES_PASSWORD"
+ echo "::add-mask::$password"
+fi
 docker pull postgres:17
 image=$(docker image inspect postgres:17 --format '{{index .RepoDigests 0}}')
 [[ "$image" =~ @sha256:[a-f0-9]{64}$ ]]

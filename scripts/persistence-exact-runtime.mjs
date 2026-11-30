@@ -123,7 +123,7 @@ function execute(id,c,out){
  return {...result,archiveSha256:digest,checksumParity:true,ownerParity:true,extensionParity:true,extensionProvisionedSeparately:true,restoredContentSha256:expectedDigest,corruptionRejected:true,dumpMs,restoreMs};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const [id,out,...extra]=process.argv.slice(2);assert.ok(out&&!extra.length&&process.env.GITHUB_ACTIONS==='true');
+ const [id,out,...extra]=process.argv.slice(2);assert.ok(out&&!extra.length&&(process.env.GITHUB_ACTIONS==='true'||(process.env.ACADEMY_EXACT_LOCAL==='YES'&&/^12\.04\.0[1-8]$/.test(id))));
  const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();assert.equal(commit,process.env.GITHUB_SHA);
  const contract=loadContract(id),result=validateObservation(id,execute(id,contract,out));
  const bindings=[...contract.bindings,...['scripts/persistence-exact-runtime.mjs','scripts/qualify-persistence-exact.sh','scripts/persistence-sql-runner.mjs','scripts/pg-performance-evidence.mjs','scripts/persistence-pooler-fixture.mjs','examples/p5-distributed-runtime/package-lock.json','.github/workflows/persistence-exact-wave.yml'].map(path=>({path,sha256:hash(read(path))}))];
