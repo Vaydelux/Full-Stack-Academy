@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    "19.04",
+    "20.02",
+    "20.03",
+    "20.04",
+    "22.03",
+    "23.04"
+  ],
+  "topics": [
+    {
+      "id": "19.04.01",
+      "title": "Bounded concurrent request workload",
+      "remaining": "Real loopback concurrency; k6 arrival-rate and dropped iterations pending."
+    },
+    {
+      "id": "19.04.02",
+      "title": "Tail latency threshold",
+      "remaining": "Deterministic samples; representative k6 measurements pending."
+    },
+    {
+      "id": "19.04.03",
+      "title": "Batched database load",
+      "remaining": "Actual SQLite workload; PostgreSQL concurrent load pending."
+    },
+    {
+      "id": "19.04.04",
+      "title": "Worker concurrency ceiling",
+      "remaining": "Actual async work; worker processes and saturation pending."
+    },
+    {
+      "id": "19.04.05",
+      "title": "Fault observation rate",
+      "remaining": "Real loopback failures; network partition chaos pending."
+    },
+    {
+      "id": "19.04.06",
+      "title": "Authorized negative HTTP test",
+      "remaining": "Actual HTTP denial; scanner and threat review pending."
+    },
+    {
+      "id": "19.04.07",
+      "title": "Stable shard assignment",
+      "remaining": "Deterministic assignment; actual CI timing balance pending."
+    },
+    {
+      "id": "19.04.08",
+      "title": "Measured SLO decision",
+      "remaining": "Local SLO evidence; live window and alerting pending."
+    },
+    {
+      "id": "20.02.01",
+      "title": "Complete CI matrix",
+      "remaining": "Local evidence gate; live CI scheduling pending."
+    },
+    {
+      "id": "20.02.02",
+      "title": "Child process gate",
+      "remaining": "Real exit codes; full lint/type/test pipeline pending."
+    },
+    {
+      "id": "20.02.03",
+      "title": "Runtime and lock cache key",
+      "remaining": "Actual digest; cache restore/invalidation pending."
+    },
+    {
+      "id": "20.02.04",
+      "title": "Allowlisted CI log",
+      "remaining": "Local projection; actual Actions masking pending."
+    },
+    {
+      "id": "20.02.05",
+      "title": "Lock integrity inventory",
+      "remaining": "Actual tracked lock; advisory/provenance scan pending."
+    },
+    {
+      "id": "20.02.06",
+      "title": "Artifact tamper rejection",
+      "remaining": "Actual hash; signed attestation pending."
+    },
+    {
+      "id": "20.02.07",
+      "title": "Stale commit evidence",
+      "remaining": "Exact commit gate; branch rules pending."
+    },
+    {
+      "id": "20.02.08",
+      "title": "Workflow safeguards inspection",
+      "remaining": "Actual workflow text; independent live release policy pending."
+    },
+    {
+      "id": "20.03.01",
+      "title": "Staging-only approval predicate",
+      "remaining": "Policy model; protected environment and human approval pending."
+    },
+    {
+      "id": "20.03.02",
+      "title": "Expand and backfill",
+      "remaining": "Actual additive SQLite change; PostgreSQL lock/contract pending."
+    },
+    {
+      "id": "20.03.03",
+      "title": "Health-gated traffic switch",
+      "remaining": "Actual loopback probe; real rolling deployment pending."
+    },
+    {
+      "id": "20.03.04",
+      "title": "Independent readiness and health",
+      "remaining": "Actual loopback probes; platform timing pending."
+    },
+    {
+      "id": "20.03.05",
+      "title": "Digest-bound rollback selection",
+      "remaining": "Actual digests, modeled rollback; signed artifact and deploy pending."
+    },
+    {
+      "id": "20.03.06",
+      "title": "Tenant-specific kill switch",
+      "remaining": "Actual SQLite flags; distribution and propagation pending."
+    },
+    {
+      "id": "20.03.07",
+      "title": "Incident-ready release gate",
+      "remaining": "Decision model; incident drill and operator signoff pending."
+    },
+    {
+      "id": "20.03.08",
+      "title": "Smoke-triggered rollback",
+      "remaining": "Real loopback failure; immutable deployment rollback pending."
+    },
+    {
+      "id": "20.04.01",
+      "title": "Restrictive file permissions",
+      "remaining": "Actual Linux permissions; dedicated service account pending."
+    },
+    {
+      "id": "20.04.02",
+      "title": "Bounded reverse proxy adapter",
+      "remaining": "Actual loopback proxy; Caddy and TLS pending."
+    },
+    {
+      "id": "20.04.03",
+      "title": "Certificate validity predicate",
+      "remaining": "Certificate policy model; real ACME and hostname verification pending."
+    },
+    {
+      "id": "20.04.04",
+      "title": "Routing host allowlist",
+      "remaining": "Routing model; real DNS/CDN pending."
+    },
+    {
+      "id": "20.04.05",
+      "title": "Topology hardening",
+      "remaining": "Policy model; firewall, patches and SSH pending."
+    },
+    {
+      "id": "20.04.06",
+      "title": "Idempotent desired state reconciliation",
+      "remaining": "Diff model; actual OpenTofu sandbox pending."
+    },
+    {
+      "id": "20.04.07",
+      "title": "State disclosure minimization",
+      "remaining": "Local projection; encrypted state/locking pending."
+    },
+    {
+      "id": "20.04.08",
+      "title": "Topology review gate",
+      "remaining": "Topology model; deployed VPS verification pending."
+    },
+    {
+      "id": "22.03.01",
+      "title": "Explicit cache purge",
+      "remaining": "Actual loopback cached response; real CDN invalidation pending."
+    },
+    {
+      "id": "22.03.02",
+      "title": "Two-tier cache population",
+      "remaining": "Local cache model; real Redis process coherence pending."
+    },
+    {
+      "id": "22.03.03",
+      "title": "Refresh authoritative version",
+      "remaining": "Actual SQLite refresh; distributed invalidation pending."
+    },
+    {
+      "id": "22.03.04",
+      "title": "Round-robin loopback routing",
+      "remaining": "Actual two loopback instances; health-aware routing pending."
+    },
+    {
+      "id": "22.03.05",
+      "title": "Scaling with headroom",
+      "remaining": "Capacity model; real autoscaling pending."
+    },
+    {
+      "id": "22.03.06",
+      "title": "Cost ceiling decision",
+      "remaining": "Synthetic cost model; provider pricing and workload pending."
+    },
+    {
+      "id": "22.03.07",
+      "title": "Relative regression budget",
+      "remaining": "Threshold model; reproducible benchmark distribution pending."
+    },
+    {
+      "id": "22.03.08",
+      "title": "Capacity forecast",
+      "remaining": "Forecast model; measured service capacity pending."
+    },
+    {
+      "id": "23.04.01",
+      "title": "Partition and convergence",
+      "remaining": "Explicit model; actual network partition pending."
+    },
+    {
+      "id": "23.04.02",
+      "title": "Service endpoint replacement",
+      "remaining": "Actual local HTTP replacement; real service discovery pending."
+    },
+    {
+      "id": "23.04.03",
+      "title": "Bounded safe retry",
+      "remaining": "Actual retry; distributed deadlines pending."
+    },
+    {
+      "id": "23.04.04",
+      "title": "Durable duplicate effect",
+      "remaining": "Actual SQLite dedupe; actual NATS/Kafka pending."
+    },
+    {
+      "id": "23.04.05",
+      "title": "Scoped partition routing",
+      "remaining": "Actual SQLite partitioned tables; rebalancing pending."
+    },
+    {
+      "id": "23.04.06",
+      "title": "Regional latency budget",
+      "remaining": "Synthetic latency budget; actual regional measurements pending."
+    },
+    {
+      "id": "23.04.07",
+      "title": "Extraction readiness",
+      "remaining": "Decision model; operational/ownership evidence pending."
+    },
+    {
+      "id": "23.04.08",
+      "title": "Distributed design review",
+      "remaining": "Graph and review model; real distributed system review pending."
+    }
+  ],
+  "publicationApproved": false,
+  "fullAcceptanceApproved": false
+}
