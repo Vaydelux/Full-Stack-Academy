@@ -1,0 +1,100 @@
+name: Wave 31 compiled late-phase lesson candidates and preview matrix
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-candidate-wave31.yml'
+      - 'scripts/late-*-wave31.mjs'
+      - 'tests/late-candidate-wave31.test.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5, P6, P7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PHASE: ${{ matrix.phase }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/late-candidate-wave31.test.mjs
+      - run: node scripts/late-collect-wave31.mjs "$PHASE" "$RUNNER_TEMP/compiled-candidates"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave31-candidate-${{ matrix.phase }}
+          path: ${{ runner.temp }}/compiled-candidates/
+          if-no-files-found: error
+          retention-days: 30
+  preview:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        phase: [P5, P6, P7]
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PHASE: ${{ matrix.phase }}
+      ENGINE: ${{ matrix.engine }}
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave31-candidate-${{ matrix.phase }}
+          path: ${{ runner.temp }}/candidate-input
+      - name: Build and verify real compiled candidate routes in a detached checkout
+        run: |
+          set -euo pipefail
+          source="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$GITHUB_SHA"
+          pid=''
+          cleanup() { if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi; git worktree remove --force "$candidate"; }
+          trap cleanup EXIT
+          cd "$candidate"
+          node scripts/late-preview-wave31.mjs "$PHASE" "$RUNNER_TEMP/candidate-input"
+          npm ci
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"
+          (cd "$browser"; printf '{"name":"academy-wave31","version":"1.0.0","private":true}\n' > package.json; npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1; npm audit --audit-level=high; npm ci --ignore-scripts --no-audit --no-fund; ./node_modules/.bin/playwright install --with-deps "$ENGINE")
+          export ACADEMY_BROWSER_ROOT="$browser"
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 4319 > "$RUNNER_TEMP/next.log" 2>&1 &
+          pid=$!
+          for i in {1..90}; do if curl --fail --silent http://127.0.0.1:4319/learn >/dev/null; then break; fi; sleep 1; done
+          export ACADEMY_BASE_URL=http://127.0.0.1:4319
+          node scripts/late-preview-browser-wave31.mjs "$ENGINE" "$RUNNER_TEMP/candidate-input" "$RUNNER_TEMP/preview.json"
+          cd "$source"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave31-preview-${{ matrix.phase }}-${{ matrix.engine }}
+          path: ${{ runner.temp }}/preview.json
+          if-no-files-found: error
+          retention-days: 30
