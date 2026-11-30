@@ -1,0 +1,80 @@
+name: Wave 14 P4 fresh runtime evidence matrix
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/p4-wave14.yml'
+      - 'scripts/p4-wave14-receipts.mjs'
+      - 'tests/p4-wave14-receipts.test.mjs'
+      - 'examples/p4-runtime/**'
+      - 'examples/p5-distributed-runtime/**'
+      - 'drafts/p4/**'
+permissions:
+  contents: read
+jobs:
+  suite:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [data, advanced, history, multi, setup, boundaries, config, role, migrations, isolation, supabase, supabase-architecture, supabase-lifecycle, supabase-browser-auth, supabase-auth, supabase-realtime, supabase-server, supabase-api]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: supabase/setup-cli@v3
+        if: ${{ startsWith(matrix.suite, 'supabase') }}
+        with:
+          version: '2.98.2'
+      - name: Reproduce isolated suite and retain source-bound evidence
+        run: |
+          set -euo pipefail
+          node --test tests/p4-wave14-receipts.test.mjs
+          out="$RUNNER_TEMP/p4-wave14"
+          mkdir "$out"
+          if [[ "$SUITE" == supabase* ]]; then
+            mkdir "$RUNNER_TEMP/supabase-evidence"
+            export ACADEMY_SUPABASE_SUITE=baseline
+            if [[ "$SUITE" != supabase ]]; then export ACADEMY_SUPABASE_SUITE="$(printf '%s' "$SUITE" | cut -c10-)"; fi
+            bash scripts/qualify-supabase-local.sh "$RUNNER_TEMP/supabase-evidence" 2>&1 | tee "$out/execution.log"
+          else
+            ACADEMY_TOPIC_SUITE="$SUITE" bash scripts/qualify-prisma-topic-data.sh 2>&1 | tee "$out/execution.log"
+          fi
+          node scripts/p4-wave14-receipts.mjs "$SUITE" "$out/execution.log" "$out/receipt.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p4-wave14-${{ matrix.suite }}-${{ github.sha }}
+          path: ${{ runner.temp }}/p4-wave14/
+          if-no-files-found: warn
+          retention-days: 30
+  consolidate:
+    needs: suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: p4-wave14-*-${{ github.sha }}
+          path: ${{ runner.temp }}/p4-wave14-inputs
+      - run: node scripts/p4-wave14-receipts.mjs --merge "$RUNNER_TEMP/p4-wave14-inputs" "$RUNNER_TEMP/p4-wave14-modules.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p4-wave14-module-packets-${{ github.sha }}
+          path: ${{ runner.temp }}/p4-wave14-modules.json
+          if-no-files-found: error
+          retention-days: 30
