@@ -6,10 +6,11 @@ if [[ $# -gt 0 ]]; then
  mode="$1"
  case "$mode" in
   --learner) [[ $# == 3 && "$2" =~ ^13\.02\.0[1-8]$ && -f "$3" && ! -L "$3" ]]; learner_id="$2"; learner_file=$(realpath "$3") ;;
+  --setup-project) [[ $# == 2 && "${GITHUB_ACTIONS:-}" == true && "$2" =~ ^(schema|relations|generation-config|seed)$ ]]; setup_project="$2" ;;
   --learner-self-test) [[ $# == 2 && "$2" =~ ^13\.02\.0[1-8]$ && "${GITHUB_ACTIONS:-}" == true ]]; learner_id="$2" ;;
   *) exit 2 ;;
  esac
- export ACADEMY_TOPIC_SUITE=data
+ if [[ "$mode" == --setup-project ]]; then export ACADEMY_TOPIC_SUITE=setup-project; else export ACADEMY_TOPIC_SUITE=data; fi
 else
  [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_OS:-}" == Linux ]]
 fi
@@ -63,6 +64,15 @@ if [[ "${ACADEMY_TOPIC_SUITE:-data}" == role ]]; then
   node "$prefix/topic-data/restricted-role.mjs" --receipt
   test -z "$(git status --porcelain=v1 --untracked-files=all)"
   exit 0
+fi
+if [[ "$mode" == --setup-project ]]; then
+ docker exec -i "$container" psql -X -h /var/run/postgresql -p "$port" -U postgres -d postgres <<'SQL'
+CREATE DATABASE academy_test_prisma_shadow OWNER academy_prisma_owner;
+REVOKE ALL ON DATABASE academy_test_prisma_shadow FROM PUBLIC;
+SQL
+ node --experimental-transform-types "$prefix/topic-data/setup-project.mjs" "$setup_project"
+ test -z "$(git status --porcelain=v1 --untracked-files=all)"
+ exit 0
 fi
 if [[ "${ACADEMY_TOPIC_SUITE:-data}" == migrations ]]; then
   docker exec -i "$container" psql -X -h /var/run/postgresql -p "$port" -v ON_ERROR_STOP=1 -U postgres -d postgres <<SQL

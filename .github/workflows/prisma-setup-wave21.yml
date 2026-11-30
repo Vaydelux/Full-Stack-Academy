@@ -1,0 +1,43 @@
+name: Wave 21 exact Prisma setup learner projects
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/prisma-setup-wave21.yml'
+      - 'examples/p4-runtime/prisma/topic-data/setup-project.mjs'
+      - 'scripts/qualify-prisma-topic-data.sh'
+permissions:
+  contents: read
+jobs:
+  project:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [schema, relations, generation-config, seed]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Install pinned TypeScript compiler
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Execute exact learner project
+        run: |
+          set -euo pipefail
+          bash -n scripts/qualify-prisma-topic-data.sh
+          bash scripts/qualify-prisma-topic-data.sh --setup-project "$MODE" 2>&1 | tee "$RUNNER_TEMP/prisma-setup-project.log"
+          test "$(grep -c '^SETUP_PROJECT ' "$RUNNER_TEMP/prisma-setup-project.log")" = "$(if [[ "$MODE" == generation-config ]]; then echo 2; else echo 1; fi)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisma-setup-project-${{ matrix.mode }}-${{ github.sha }}
+          path: ${{ runner.temp }}/prisma-setup-project.log
+          if-no-files-found: error
+          retention-days: 30
