@@ -25,7 +25,7 @@ export function validateObservation(id,result){
  if(id==='12.04.07'){assert.equal(result.remaining,19500);assert.equal(result.vacuumObserved,true);}
  if(id==='12.04.08'){assert.equal(result.baseline.samples,20);assert.equal(result.indexed.samples,20);assert.equal(result.resultParity,true);assert.equal(result.performanceWinAsserted,false);}
  if(id==='12.05.05'){assert.equal(result.createRoleSqlstate,'42501');assert.equal(result.privateSchemaSqlstate,'42501');}
- if(id==='12.05.06'){assert.equal(result.actualPoolerTested,true);assert.equal(result.transactionModeTempTableLost,true);assert.equal(result.sessionModeTempTableRetained,true);}
+ if(id==='12.05.06'){assert.equal(result.actualPoolerTested,true);assert.equal(result.transactionModeTempTableLost,true);assert.equal(result.sessionModeTempTableRetained,true);assert.deepEqual(result.sessionFeatures,{temp:true,listening:true,prepared:true,advisory:true});assert.deepEqual(result.transactionFeatures,{temp:false,listening:false,prepared:false,advisory:false});assert.equal(result.clientCount,12);assert.ok(result.backendCount>=1&&result.backendCount<=2);}
  if(['12.05.07','12.05.08'].includes(id)){assert.equal(result.checksumParity,true);assert.equal(result.ownerParity,true);assert.equal(result.extensionParity,true);assert.equal(result.corruptionRejected,true);}
  return result;
 }
@@ -119,7 +119,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [id,out,...extra]=process.argv.slice(2);assert.ok(out&&!extra.length&&process.env.GITHUB_ACTIONS==='true');
  const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();assert.equal(commit,process.env.GITHUB_SHA);
  const contract=loadContract(id),result=validateObservation(id,execute(id,contract,out));
- const bindings=[...contract.bindings,...['scripts/persistence-exact-runtime.mjs','scripts/qualify-persistence-exact.sh','scripts/persistence-sql-runner.mjs','scripts/pg-performance-evidence.mjs','.github/workflows/persistence-exact-wave.yml'].map(path=>({path,sha256:hash(read(path))}))];
+ const bindings=[...contract.bindings,...['scripts/persistence-exact-runtime.mjs','scripts/qualify-persistence-exact.sh','scripts/persistence-sql-runner.mjs','scripts/pg-performance-evidence.mjs','scripts/persistence-pooler-fixture.mjs','examples/p5-distributed-runtime/package-lock.json','.github/workflows/persistence-exact-wave.yml'].map(path=>({path,sha256:hash(read(path))}))];
  const receipt={schemaVersion:1,commit,id,bindings,engine:readFileSync(join(out,'engine.txt'),'utf8').trim(),result,scope:'exact-excerpt-and-disposable-acceptance-candidate',humanReview:false,publicationApproved:false};
  writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,2)+'\n',{flag:'wx'});
  console.log(JSON.stringify({id,publicationApproved:false,instructorPassed:true,starterDeficiencyObserved:true}));

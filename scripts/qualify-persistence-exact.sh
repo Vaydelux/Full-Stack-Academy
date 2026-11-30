@@ -46,6 +46,7 @@ GRANT CONNECT,TEMPORARY,CREATE ON DATABASE academy_test_exact TO academy_runtime
 GRANT CONNECT,TEMPORARY,CREATE ON DATABASE academy_test_restore TO academy_runtime;
 SQL
 docker exec -i "$container" psql -X -h /var/run/postgresql -p "$port" -U postgres -d academy_test_exact -v ON_ERROR_STOP=1 <<'SQL'
+GRANT CREATE ON SCHEMA public TO academy_runtime;
 CREATE SCHEMA private_fixture;
 CREATE TABLE private_fixture.secret(value text);
 INSERT INTO private_fixture.secret VALUES('synthetic protected row');
@@ -59,6 +60,10 @@ export PG_TEST_URL="postgres://academy_runtime:$password@127.0.0.1:$port/academy
 export PG_RESTORE_TEST_URL="postgres://academy_runtime:$password@127.0.0.1:$port/academy_test_restore"
 unset password
 export ACADEMY_EXACT_DIR="$work"
+if [[ "$id" == 12.05.06 ]]; then
+ npm ci --prefix examples/p5-distributed-runtime --ignore-scripts --no-audit --no-fund
+ node scripts/persistence-pooler-fixture.mjs "$out"
+fi
 node scripts/persistence-exact-runtime.mjs "$id" "$out" | tee "$out/execution.log"
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 test -z "$(git status --porcelain=v1 --untracked-files=all)"
