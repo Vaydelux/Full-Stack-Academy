@@ -1,0 +1,3 @@
+# Wave 35 — P5 outbox retry and P6 executable labs
+
+The 24 Redis/BullMQ topics passed. The final outbox redrive observation read an intermediate/stale completed result; require actual worker completion and persisted recovered return value, keeping the negative unapproved redrive assertion. Retry only the 16.04 module. Four P6 modules (32 topics) now have separate editable starters, reference answers, executable assertions and README files. Real loopback HTTP, SQLite, process results, gzip, metrics and bounded resilience checks where applicable; modeled behaviors explicitly remain local. No public registry, deployment, human assessment, or external-provider certification.
