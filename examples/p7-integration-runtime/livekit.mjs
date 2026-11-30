@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {jwt,secret,request,pass} from './common.mjs';
+const now=Math.floor(Date.now()/1000),make=(video,exp=now+120)=>jwt({iss:'academy-fixture',sub:'fixture-admin',nbf:now-120,exp,video},secret());
+const rpc=(name,key,body={},expected=[200])=>request('/twirp/livekit.RoomService/'+name,{method:'POST',key,body,expected});
+const admin=make({roomCreate:true,roomList:true,roomAdmin:true});
+const room=await rpc('CreateRoom',admin,{name:'academy-alpha',empty_timeout:300,max_participants:4});
+assert.equal(room.name,'academy-alpha');
+const listed=await rpc('ListRooms',admin,{names:['academy-alpha']});
+assert.deepEqual(listed.rooms.map(r=>r.name),['academy-alpha']);
+const participant=make({roomJoin:true,room:'academy-alpha',canPublish:true,canSubscribe:true});
+await rpc('ListRooms',participant,{},[401,403]);
+await rpc('ListRooms',make({roomList:true},now-60),{},[401,403]);
+await rpc('ListRooms',jwt({iss:'academy-fixture',exp:now+120,video:{roomList:true}},'invalid-fixture-key'),{},[401,403]);
+await rpc('DeleteRoom',admin,{room:'academy-alpha'});
+const after=await rpc('ListRooms',admin,{names:['academy-alpha']});
+assert.equal((after.rooms??[]).length,0);
+pass('25.04.04');
