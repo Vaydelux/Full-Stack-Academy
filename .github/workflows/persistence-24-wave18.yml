@@ -1,16 +1,6 @@
 name: Wave 19 prerequisite-closed persistence candidate
+# Historical 410-lesson projection: do not trigger on 418+ source updates.
 on:
-  push:
-    branches: [qualification/integration-wave-10]
-    paths:
-      - 'scripts/persistence-24-candidate.mjs'
-      - 'scripts/persistence-24-runtime.mjs'
-      - 'scripts/persistence-24-consolidate.mjs'
-      - 'scripts/qualify-prisma-topic-data.sh'
-      - 'scripts/prisma-learner-fixtures.mjs'
-      - 'tests/persistence-24-candidate.test.mjs'
-      - 'scripts/nested-test-environment.mjs'
-      - 'tests/nested-test-environment.test.mjs'
   workflow_dispatch:
 permissions:
   contents: read

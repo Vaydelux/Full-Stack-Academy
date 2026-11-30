@@ -7,6 +7,7 @@ elif [[ $# -eq 1 && "$1" == --rehearse-sql ]]; then mode=rehearse
 elif [[ $# -eq 1 && "$1" == --integrated-p1 ]]; then mode=integrated
 elif [[ $# -eq 1 && "$1" == --performance ]]; then mode=performance
 elif [[ $# -eq 1 && "$1" == --operations ]]; then mode=operations
+elif [[ $# -eq 1 && "$1" == --operations-adoption ]]; then mode=operations_adoption
 elif [[ $# -eq 1 && "$1" == --performance-adoption ]]; then mode=performance_adoption
 elif [[ $# -eq 1 && "$1" == --performance-offline ]]; then mode=performance_offline
 elif [[ $# -ne 0 ]]; then echo 'Usage: qualify-p3-isolated.sh [--rehearse-sql|--automated-batch|--integrated-p1]' >&2; exit 2; fi
@@ -77,6 +78,20 @@ if [[ "$mode" == integrated ]]; then
   npm run qualify:academy:local -- --run-p1
   for module in 11.01 11.02 11.03 11.04; do node scripts/verify-academy-browser.mjs --nest-module "$module"; done
   for module in 12.01 12.02 12.03; do node scripts/verify-academy-browser.mjs --postgres-module "$module"; done
+elif [[ "$mode" == operations_adoption ]]; then
+  [[ "$GITHUB_ACTIONS" == true && "$ACADEMY_OPERATIONS_ADOPTION" == YES ]]
+  export ACADEMY_OPERATIONS_SOURCE_ROOT
+  ACADEMY_OPERATIONS_SOURCE_ROOT=$(pwd -P)
+  review=$(mktemp -d "$RUNNER_TEMP/academy-operations-adoption.XXXXXXXX")
+  git worktree add --detach "$review" "$head"
+  (
+   cd "$review"
+   npm ci
+   for prefix in examples/forms-query-vertical/react-client examples/nestjs-vertical examples/p5-distributed-runtime; do npm ci --prefix "$prefix"; done
+   node scripts/prepare-operations-adoption.mjs
+  )
+  git worktree remove --force "$review"
+  review=''
 elif [[ "$mode" == performance_adoption ]]; then
   [[ "$GITHUB_ACTIONS" == true && "$ACADEMY_PERFORMANCE_REVIEW" == YES && "$ACADEMY_PERFORMANCE_ADOPTION" == YES ]]
   export ACADEMY_PERFORMANCE_SOURCE_ROOT

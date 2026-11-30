@@ -1,23 +1,7 @@
 name: Wave 14 performance release-shape rehearsal
+# Historical 410-lesson projection: do not trigger on 418+ source updates.
 on:
-  push:
-    branches: [qualification/integration-wave-10]
-    paths:
-      - '.github/workflows/performance-release-rehearsal.yml'
-      - 'scripts/rehearse-performance-release.mjs'
-      - 'scripts/performance-release-browser.mjs'
-      - 'scripts/persistence-exact-runtime.mjs'
-      - 'scripts/qualify-persistence-exact.sh'
-      - 'scripts/performance-lab-runner.mjs'
-      - 'scripts/performance-rehearsal-guard.mjs'
-      - 'scripts/validate-content.mjs'
-      - 'scripts/run-local-labs.mjs'
-      - 'scripts/qualify-p3-isolated.sh'
-      - 'scripts/verify-offline.mjs'
-      - 'tests/course-routes.test.mjs'
-      - 'tests/offline-verification.test.mjs'
-      - 'examples/postgresql-p3/scripts/verify-source.mjs'
-      - 'examples/postgresql-p3/tests/source.test.mjs'
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
