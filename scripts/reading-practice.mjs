@@ -40,11 +40,30 @@ export function readingPractice(id,group){
   '17.01':['realtime','examples/p6-runtime/topic-stream.test.mjs'],
   '21.01':['p6-operations','examples/p6-runtime/topic-observability.test.mjs'],
   '19.01':['p6-quality','examples/p6-runtime/topic-testing.test.mjs'],
-  '24.02':['p7-platforms','examples/p7-runtime/topic-offline.test.mjs']
+  '24.02':['p7-platforms','examples/p7-runtime/topic-offline.test.mjs'],
+  '17.02':['realtime','examples/p6-runtime/topic-notifications.test.mjs'],
+  '17.03':['realtime','examples/p6-runtime/topic-collaboration.test.mjs'],
+  '18.03':['integrations','examples/p6-runtime/topic-search.test.mjs'],
+  '19.02':['p6-quality','examples/p6-runtime/topic-component-testing.test.mjs'],
+  '19.04':['p6-quality','examples/p6-runtime/topic-load-testing.test.mjs'],
+  '21.03':['p6-operations','examples/p6-runtime/topic-incident-ops.test.mjs'],
+  '24.01':['p7-platforms','examples/p7-platforms/topic-capacitor.test.mjs'],
+  '24.03':['p7-platforms','examples/p7-platforms/topic-tauri.test.mjs'],
+  '24.04':['p7-platforms','examples/p7-platforms/topic-mobile-quality.test.mjs'],
+  '25.01':['p7-platforms','examples/p7-platforms/topic-analytics.test.mjs'],
+  '25.02':['p7-platforms','examples/p7-platforms/topic-ai-systems.test.mjs'],
+  '25.03':['p7-platforms','examples/p7-platforms/topic-geo.test.mjs'],
+  '25.04':['p7-platforms','examples/p7-platforms/topic-media.test.mjs'],
+  '26.03':['p7-enterprise','examples/p7-runtime/topic-privacy.test.mjs'],
+  '27.01':['p7-enterprise','examples/p7-runtime/topic-capstone-web.test.mjs'],
+  '27.02':['p7-enterprise','examples/p7-runtime/topic-capstone-api.test.mjs'],
+  '27.03':['p7-enterprise','examples/p7-runtime/topic-capstone-workspace.test.mjs'],
+  '27.04':['p7-enterprise','examples/p7-runtime/topic-capstone-delivery.test.mjs'],
+  '27.05':['p7-enterprise','examples/p7-runtime/topic-final-assessment.test.mjs'],
  }[moduleId];
  if(exact&&group===exact[0]){
   const command='node --test --test-name-pattern='+id.replaceAll('.','[.]')+' '+exact[1];
-  if(['16.01','16.02','16.03','16.04','19.03','20.01','22.01'].includes(moduleId))return {scope:'isolated-service-topic-exercise',command:'node scripts/late-topic-exercises.mjs --plan '+id,runCommand:command,note:'Topic-specific service test; only a dedicated disposable runner with the required pinned workspace and disposable services configured is supported. Partial evidence, not certification.'};
+  if(['16.01','16.02','16.03','16.04','19.02','19.03','20.01','22.01','24.04','27.01'].includes(moduleId))return {scope:'isolated-service-topic-exercise',command:'node scripts/late-topic-exercises.mjs --plan '+id,runCommand:command,note:'Topic-specific service test; only a dedicated disposable runner with the required pinned workspace and disposable services configured is supported. Partial evidence, not certification.'};
   return {scope:'topic-specific-exercise',command,note:'Topic-specific executable local test using synthetic data. Actual external runtime and independent review remain required; no course credit.'};
  }
  const entry={

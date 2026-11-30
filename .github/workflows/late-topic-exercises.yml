@@ -4,6 +4,7 @@ on:
     branches: [publication/p1-review-handoff]
     paths:
       - '.github/workflows/late-topic-exercises.yml'
+      - 'package.json'
       - 'scripts/late-topic-exercises.mjs'
       - 'scripts/qualify-p5-distributed-local.sh'
       - 'drafts/p7-enterprise/**'
@@ -16,6 +17,12 @@ on:
       - 'examples/p7-runtime/topic-security-fixture.mjs'
       - 'examples/p7-runtime/workspace.mjs'
       - 'examples/p7-runtime/http.mjs'
+      - 'examples/p7-platforms/labs.mjs'
+      - 'scripts/reading-practice.mjs'
+      - 'tests/reading-practice.test.mjs'
+      - 'tests/late-topic-exercises.test.mjs'
+      - 'docs/checkpoint.json'
+      - 'docs/NEXT_TODO.md'
       - 'examples/p6-quality/labs.mjs'
       - 'examples/p6-operations/labs.mjs'
       - 'examples/p6-runtime/Dockerfile'
@@ -34,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ['15.01', '15.02', '15.03', '15.04', '16.01', '16.02', '16.03', '16.04', '17.01', '18.01', '18.02', '18.04', '19.01', '19.03', '20.01', '20.02', '20.03', '20.04', '21.01', '21.02', '22.01', '22.02', '22.03', '23.01', '23.02', '23.03', '23.04', '24.02', '26.01', '26.02', '26.04']
+        module: ['15.01', '15.02', '15.03', '15.04', '16.01', '16.02', '16.03', '16.04', '17.01', '17.02', '17.03', '18.01', '18.02', '18.03', '18.04', '19.01', '19.02', '19.03', '19.04', '20.01', '20.02', '20.03', '20.04', '21.01', '21.02', '21.03', '22.01', '22.02', '22.03', '23.01', '23.02', '23.03', '23.04', '24.01', '24.02', '24.03', '24.04', '25.01', '25.02', '25.03', '25.04', '26.01', '26.02', '26.03', '26.04', '27.01', '27.02', '27.03', '27.04', '27.05']
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -99,6 +106,31 @@ jobs:
             23.01) file=examples/p6-runtime/topic-architecture.test.mjs ;;
             23.02) file=examples/p6-runtime/topic-modularity.test.mjs ;;
             23.04) file=examples/p6-runtime/topic-distributed.test.mjs ;;
+            17.02) file=examples/p6-runtime/topic-notifications.test.mjs ;;
+            17.03) file=examples/p6-runtime/topic-collaboration.test.mjs ;;
+            18.03) file=examples/p6-runtime/topic-search.test.mjs ;;
+            19.02)
+              export ACADEMY_TESTING_ROOT="$RUNNER_TEMP/topic-testing"
+              npm install --prefix "$ACADEMY_TESTING_ROOT" --no-audit --no-fund --save-exact react@19.1.1 react-dom@19.1.1 @testing-library/react@16.3.0 @testing-library/user-event@14.6.1 jsdom@26.1.0
+              file=examples/p6-runtime/topic-component-testing.test.mjs ;;
+            19.04) file=examples/p6-runtime/topic-load-testing.test.mjs ;;
+            21.03) file=examples/p6-runtime/topic-incident-ops.test.mjs ;;
+            24.01) file=examples/p7-platforms/topic-capacitor.test.mjs ;;
+            24.03) file=examples/p7-platforms/topic-tauri.test.mjs ;;
+            24.04|27.01)
+              export ACADEMY_BROWSER_ROOT="$RUNNER_TEMP/topic-browser"
+              npm install --prefix "$ACADEMY_BROWSER_ROOT" --no-audit --no-fund --save-exact playwright@1.56.1
+              "$ACADEMY_BROWSER_ROOT/node_modules/.bin/playwright" install --with-deps chromium
+              if [[ "$MODULE" == "24.04" ]]; then file=examples/p7-platforms/topic-mobile-quality.test.mjs; else file=examples/p7-runtime/topic-capstone-web.test.mjs; fi ;;
+            25.01) file=examples/p7-platforms/topic-analytics.test.mjs ;;
+            25.02) file=examples/p7-platforms/topic-ai-systems.test.mjs ;;
+            25.03) file=examples/p7-platforms/topic-geo.test.mjs ;;
+            25.04) file=examples/p7-platforms/topic-media.test.mjs ;;
+            26.03) file=examples/p7-runtime/topic-privacy.test.mjs ;;
+            27.02) file=examples/p7-runtime/topic-capstone-api.test.mjs ;;
+            27.03) file=examples/p7-runtime/topic-capstone-workspace.test.mjs ;;
+            27.04) file=examples/p7-runtime/topic-capstone-delivery.test.mjs ;;
+            27.05) file=examples/p7-runtime/topic-final-assessment.test.mjs ;;
             26.04) file=examples/p7-runtime/topic-admin.test.mjs ;;
             26.02) file=examples/p7-runtime/topic-billing.test.mjs ;;
             17.01) file=examples/p6-runtime/topic-stream.test.mjs ;;
