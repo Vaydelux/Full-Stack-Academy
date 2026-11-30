@@ -32,7 +32,8 @@ jobs:
           node-version: '24.11.1'
       - name: Check fixture and receipt contracts
         run: |
-          bash -n scripts/qualify-specialized-runtime.sh examples/p7-specialized-runtime/media.sh
+          bash -n scripts/qualify-specialized-runtime.sh
+          bash -n examples/p7-specialized-runtime/media.sh
           node --test tests/specialized-runtime-receipts.test.mjs
       - name: Ensure media tools on disposable runner
         if: ${{ matrix.suite == 'hls' || matrix.suite == 'thumbnail' }}

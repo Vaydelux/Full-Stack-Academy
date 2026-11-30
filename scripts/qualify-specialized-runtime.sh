@@ -31,7 +31,9 @@ if [[ -n "$image" ]]; then
  [[ "$digest" =~ @sha256:[a-f0-9]{64}$ ]]
  printf '%s\n' "$digest" > "$out/engine.txt"
  if [[ "$suite" == clickhouse ]]; then
-  timeout --signal=TERM --kill-after=10s 180s docker run --rm -i --network none --memory 2g --cpus 2 --entrypoint clickhouse "$digest" local --max_threads 2 --multiquery < "$fixture/clickhouse.sql" 2>&1 | tee "$out/execution.log"
+  container=$(docker create -i --network none --memory 2g --cpus 2 --entrypoint clickhouse "$digest" local --max_threads 2 --multiquery)
+  timeout --signal=TERM --kill-after=10s 180s docker start -ai "$container" < "$fixture/clickhouse.sql" 2>&1 | tee "$out/execution.log"
+  test "$(docker inspect --format '{{.State.ExitCode}}' "$container")" = 0
  else
   export POSTGRES_PASSWORD
   POSTGRES_PASSWORD=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')

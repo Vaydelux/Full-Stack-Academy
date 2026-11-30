@@ -3,9 +3,9 @@ CREATE TABLE events(id text PRIMARY KEY, tenant text NOT NULL, amount integer NO
 INSERT INTO events VALUES('a','alpha',10),('b','alpha',15),('c','beta',99);
 CREATE MATERIALIZED VIEW daily_totals AS SELECT tenant,sum(amount) total FROM events GROUP BY tenant;
 CREATE UNIQUE INDEX daily_tenant ON daily_totals(tenant);
-DO $$ BEGIN IF (SELECT total FROM daily_totals WHERE tenant='alpha') <> 25 THEN RAISE EXCEPTION 'initial aggregate'; END IF; END $$;
+DO $$ BEGIN IF (SELECT total FROM daily_totals WHERE tenant='alpha') IS DISTINCT FROM 25::bigint THEN RAISE EXCEPTION 'initial aggregate'; END IF; END $$;
 INSERT INTO events VALUES('d','alpha',5);
-DO $$ BEGIN IF (SELECT total FROM daily_totals WHERE tenant='alpha') <> 25 THEN RAISE EXCEPTION 'unexpected freshness'; END IF; END $$;
+DO $$ BEGIN IF (SELECT total FROM daily_totals WHERE tenant='alpha') IS DISTINCT FROM 25::bigint THEN RAISE EXCEPTION 'unexpected freshness'; END IF; END $$;
 REFRESH MATERIALIZED VIEW CONCURRENTLY daily_totals;
 DO $$ BEGIN
  IF (SELECT total FROM daily_totals WHERE tenant='alpha') IS DISTINCT FROM 30::bigint OR (SELECT total FROM daily_totals WHERE tenant='beta') IS DISTINCT FROM 99::bigint THEN RAISE EXCEPTION 'refresh mismatch'; END IF;
