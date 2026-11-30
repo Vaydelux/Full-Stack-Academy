@@ -8,6 +8,7 @@ import {spawnSync,execFileSync} from 'node:child_process';
 import {performance} from 'node:perf_hooks';
 import {connectionEnvironment,runSqlPair} from './persistence-sql-runner.mjs';
 import {latencySummary} from './pg-performance-evidence.mjs';
+import {archiveDigest,restoreVerifiedArchive} from './pg-backup-integrity.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),read=p=>readFileSync(join(root,p),'utf8'),hash=x=>createHash('sha256').update(x).digest('hex');
 export const supported=['12.04.01','12.04.02','12.04.03','12.04.04','12.04.05','12.04.06','12.04.07','12.04.08','12.05.03','12.05.04','12.05.05','12.05.06','12.05.07','12.05.08'];
 export function loadContract(id,readSource=read){
@@ -114,14 +115,18 @@ function execute(id,c,out){
  cmd('pg_dump',['--no-password','--format=custom','--schema=recovery_fixture','--file='+archive]);const dumpMs=performance.now()-start;
  assert.ok(statSync(archive).size<=8*1024*1024);const bytes=readFileSync(archive),digest=hash(bytes);assert.equal(bytes.subarray(0,5).toString(),'PGDMP');
  const damaged=Buffer.from(bytes);damaged[damaged.length-1]^=1;assert.notEqual(hash(damaged),digest);
- assert.equal(hash(readFileSync(archive)),digest);const restoreStart=performance.now();
- cmd('pg_restore',['--no-password','--exit-on-error','--single-transaction','--dbname='+target.PGDATABASE,archive],undefined,target);const restoreMs=performance.now()-restoreStart;
+ const damagedPath=join(process.env.ACADEMY_EXACT_DIR,'damaged.dump');writeFileSync(damagedPath,damaged,{flag:'wx',mode:0o600});
+ assert.equal(archiveDigest(bytes),digest);let restoreCalls=0;
+ const restore=path=>{restoreCalls++;return cmd('pg_restore',['--no-password','--exit-on-error','--single-transaction','--dbname='+target.PGDATABASE,path],undefined,target);};
+ assert.throws(()=>restoreVerifiedArchive(damagedPath,digest,restore),/Archive checksum mismatch/);assert.equal(restoreCalls,0);
+ assert.equal(sql("SELECT to_regclass('recovery_fixture.ops_tasks') IS NULL",target),'t');
+ const restoreStart=performance.now();restoreVerifiedArchive(archive,digest,restore);const restoreMs=performance.now()-restoreStart;assert.equal(restoreCalls,1);
  assert.equal(sql('SET search_path=recovery_fixture; '+c.green,target),green);
  const owner=e=>sql("SELECT tableowner FROM pg_tables WHERE schemaname='recovery_fixture' AND tablename='ops_tasks'",e);
  assert.equal(owner(env),'academy_runtime');assert.equal(owner(target),owner(env));
  const extension=e=>sql("SELECT extversion FROM pg_extension WHERE extname='pgcrypto'",e);
  assert.ok(extension(env));assert.equal(extension(target),extension(env));assert.equal(content(target),expectedDigest);
- return {...result,archiveSha256:digest,checksumParity:true,ownerParity:true,extensionParity:true,extensionProvisionedSeparately:true,restoredContentSha256:expectedDigest,corruptionRejected:true,dumpMs,restoreMs};
+ return {...result,archiveSha256:digest,checksumParity:true,ownerParity:true,extensionParity:true,extensionProvisionedSeparately:true,restoredContentSha256:expectedDigest,corruptionRejected:true,checksumEnforcedBeforeRestore:true,damagedRestoreCalls:0,validRestoreCalls:restoreCalls,dumpMs,restoreMs};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [id,out,...extra]=process.argv.slice(2);assert.ok(out&&!extra.length&&(process.env.GITHUB_ACTIONS==='true'||(process.env.ACADEMY_EXACT_LOCAL==='YES'&&/^12\.04\.0[1-8]$/.test(id))));

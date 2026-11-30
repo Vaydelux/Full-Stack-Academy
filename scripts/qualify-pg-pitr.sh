@@ -37,7 +37,9 @@ test "$(wc -l < "$RUNNER_TEMP/pitr-starter.txt")" -eq 2
 test "$(wc -l < "$RUNNER_TEMP/pitr-solution.txt")" -eq 4
 grep -q '^archive_command|' "$RUNNER_TEMP/pitr-solution.txt"
 printf "CREATE TABLE public.academy_pitr_probe(id int PRIMARY KEY,title text NOT NULL); INSERT INTO public.academy_pitr_probe VALUES (1,'base');\n" | sql "$primary"
+backup_started=$(date +%s%3N)
 docker exec -u postgres "$primary" pg_basebackup -U postgres -D /evidence/base -X stream --no-password
+backup_ms=$(( $(date +%s%3N) - backup_started ))
 printf "INSERT INTO public.academy_pitr_probe VALUES (2,'recover me');\nSELECT pg_create_restore_point('academy_before_delete');\nDELETE FROM public.academy_pitr_probe;\n" | sql "$primary" >/dev/null
 segment=$(printf 'SELECT pg_walfile_name(pg_current_wal_insert_lsn());\n' | sql "$primary")
 [[ "$segment" =~ ^[A-F0-9]{24}$ ]]
@@ -49,6 +51,7 @@ for ((i=0;i<90;i++)); do
  sleep 1
 done
 test "$ready" = 1
+restore_started=$(date +%s%3N)
 docker run -d --name "$restore" --network "$network" -v "$volume:/evidence:ro" postgres:17 bash -ec 'cp -a /evidence/base/. "$PGDATA/"; chown -R postgres:postgres "$PGDATA"; chmod 700 "$PGDATA"; rm -f "$PGDATA/postmaster.pid" "$PGDATA/standby.signal"; touch "$PGDATA/recovery.signal"; chown postgres:postgres "$PGDATA/recovery.signal"; exec gosu postgres postgres -c archive_mode=off -c "restore_command=cp /evidence/archive/%f %p" -c recovery_target_name=academy_before_delete -c recovery_target_action=promote' >/dev/null
 wait_ready "$restore"
 ready=0
@@ -61,5 +64,6 @@ test "$(printf 'SELECT id,title FROM public.academy_pitr_probe ORDER BY id;\n' |
 test "$(printf 'SELECT count(*) FROM public.academy_pitr_probe;\n' | sql "$primary")" = 0
 test "$(git rev-parse HEAD)" = "$head"
 test -z "$(git status --porcelain=v1 --untracked-files=all)"
+export ACADEMY_PITR_BACKUP_MS="$backup_ms" ACADEMY_PITR_RESTORE_MS="$(( $(date +%s%3N) - restore_started ))" ACADEMY_PITR_WAL_SEGMENT="$segment"
 node scripts/pg-pitr-source.mjs --receipt > "$RUNNER_TEMP/pg-pitr-receipt.json"
 cat "$RUNNER_TEMP/pg-pitr-receipt.json"

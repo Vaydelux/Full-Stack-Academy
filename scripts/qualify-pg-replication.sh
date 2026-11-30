@@ -77,7 +77,13 @@ printf "INSERT INTO public.academy_repl_probe VALUES (2,'streamed');\n" | sql "$
 wait_rows 2
 # Simulate bounded transport interruption by stopping only this standby.
 docker stop "$standby" >/dev/null
+outage_started=$(date +%s%3N)
+before_lsn=$(printf "SELECT pg_current_wal_lsn();\n" | sql "$primary")
 printf "INSERT INTO public.academy_repl_probe VALUES (3,'during outage');\n" | sql "$primary"
+after_lsn=$(printf "SELECT pg_current_wal_lsn();\n" | sql "$primary")
+[[ "$before_lsn" =~ ^[A-F0-9]+/[A-F0-9]+$ && "$after_lsn" =~ ^[A-F0-9]+/[A-F0-9]+$ ]]
+wal_bytes=$(printf "SELECT pg_wal_lsn_diff(\x27%s\x27,\x27%s\x27)::bigint;\n" "$after_lsn" "$before_lsn" | sql "$primary")
+[[ "$wal_bytes" =~ ^[0-9]+$ && "$wal_bytes" -gt 0 ]]
 docker start "$standby" >/dev/null
 wait_replica
 wait_rows 3
@@ -86,5 +92,12 @@ test "$(printf "SELECT count(*) FROM pg_stat_wal_receiver WHERE status='streamin
 test "$(printf "SELECT pg_last_wal_replay_lsn() IS NOT NULL;\n" | sql "$standby")" = t
 test "$(git rev-parse HEAD)" = "$head"
 test -z "$(git status --porcelain=v1 --untracked-files=all)"
+replayed=0
+for ((i=0;i<90;i++)); do
+ if [[ "$(printf "SELECT pg_last_wal_replay_lsn() >= '%s'::pg_lsn;\n" "$after_lsn" | sql "$standby")" == t ]]; then replayed=1; break; fi
+ sleep 1
+done
+test "$replayed" = 1
+export ACADEMY_REPL_OUTAGE_MS="$(( $(date +%s%3N) - outage_started ))" ACADEMY_REPL_WAL_BYTES="$wal_bytes" ACADEMY_REPL_REPLAY_TARGET="$after_lsn"
 node scripts/pg-replication-source.mjs --receipt > "$RUNNER_TEMP/pg-review-12.05.02-replication.json"
 cat "$RUNNER_TEMP/pg-review-12.05.02-replication.json"
