@@ -1,0 +1,40 @@
+{
+  "id": "12.05.06",
+  "title": "Connection pooler configuration",
+  "description": "A connection pooler mediates many application sessions over fewer backend connections. The right mode and pool size depend on transaction/session semantics, replica count, memory and operational headroom.",
+  "trackId": "12",
+  "moduleId": "12.05",
+  "level": "Intermediate",
+  "estimatedMinutes": 65,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17"
+  },
+  "prerequisites": [
+    "12.05.05"
+  ],
+  "objectives": [
+    "A connection pooler mediates many application sessions over fewer backend connections. The right mode and pool size depend on transaction/session semantics, replica count, memory and operational headroom.",
+    "Document the number of app replicas, per-process pools, pooler mode, backend connection budget and load-test traces. Verify session features (temporary tables, LISTEN, prepared statements, advisory locks) against the chosen pooling mode.",
+    "A settings SELECT cannot establish PgBouncer configuration or throughput. Do not assume transaction pooling preserves session state. Pooler testing needs a separate running pooler and load generator."
+  ],
+  "labId": "lab.node.persistence-12-05-06",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://www.postgresql.org/docs/current/backup.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

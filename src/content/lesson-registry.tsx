@@ -1,3 +1,11 @@
+import PersistenceLesson120501 from './lessons/12.05.01.mdx';
+import PersistenceLesson120502 from './lessons/12.05.02.mdx';
+import PersistenceLesson120503 from './lessons/12.05.03.mdx';
+import PersistenceLesson120504 from './lessons/12.05.04.mdx';
+import PersistenceLesson120505 from './lessons/12.05.05.mdx';
+import PersistenceLesson120506 from './lessons/12.05.06.mdx';
+import PersistenceLesson120507 from './lessons/12.05.07.mdx';
+import PersistenceLesson120508 from './lessons/12.05.08.mdx';
 import PersistenceLesson120401 from './lessons/12.04.01.mdx';
 import PersistenceLesson120402 from './lessons/12.04.02.mdx';
 import PersistenceLesson120403 from './lessons/12.04.03.mdx';
@@ -845,6 +853,14 @@ export function LessonArticle({lessonId}: {lessonId:string}) {
     case '12.04.06': return <PersistenceLesson120406 />;
     case '12.04.07': return <PersistenceLesson120407 />;
     case '12.04.08': return <PersistenceLesson120408 />;
+    case '12.05.01': return <PersistenceLesson120501 />;
+    case '12.05.02': return <PersistenceLesson120502 />;
+    case '12.05.03': return <PersistenceLesson120503 />;
+    case '12.05.04': return <PersistenceLesson120504 />;
+    case '12.05.05': return <PersistenceLesson120505 />;
+    case '12.05.06': return <PersistenceLesson120506 />;
+    case '12.05.07': return <PersistenceLesson120507 />;
+    case '12.05.08': return <PersistenceLesson120508 />;
     default: return null;
   }
 }
