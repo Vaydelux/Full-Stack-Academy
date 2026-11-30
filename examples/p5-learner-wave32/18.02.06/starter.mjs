@@ -5,4 +5,4 @@ import {inspectUpload,issueUploadToken,verifyUploadToken,assetReadAllowed,record
 import {retry,circuit} from '../../p6-runtime/resilience.mjs';
 import {body} from '../../p6-runtime/topic-local-fixture.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
-export const solve=(db,tenant,id)=>db.prepare('INSERT INTO mail VALUES(?,?)').run(tenant,id).changes;
+export const solve=(db,tenant,id)=>db.prepare('INSERT OR REPLACE INTO mail VALUES(?,?)').run(tenant,id).changes;

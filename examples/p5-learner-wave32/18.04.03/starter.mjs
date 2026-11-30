@@ -5,4 +5,4 @@ import {inspectUpload,issueUploadToken,verifyUploadToken,assetReadAllowed,record
 import {retry,circuit} from '../../p6-runtime/resilience.mjs';
 import {body} from '../../p6-runtime/topic-local-fixture.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
-export const solve=async (operation,idempotent)=>operation({});
+export const solve=async (operation,idempotent)=>{try{return await operation({});}catch{return 'failed';}};
