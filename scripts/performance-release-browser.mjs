@@ -22,7 +22,7 @@ try{
    await page.setViewportSize(viewport);assert.equal((await page.goto(base+'/learn/'+id,{waitUntil:'domcontentloaded'}))?.status(),200);
    await page.getByRole('heading',{name:t.title,level:1,exact:true}).waitFor();
    await page.getByRole('heading',{name:'Try it yourself — verified lab path',exact:true}).waitFor();
-   await page.getByText('ACADEMY_EXACT_LOCAL=YES npm run lab:persistence-'+id.replaceAll('.','-'),{exact:true}).waitFor();
+   await page.getByText('npm run lab:persistence-'+id.replaceAll('.','-'),{exact:true}).waitFor();
    assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(),1);
    assert.equal(await page.getByRole('region',{name:'Lesson completion'}).count(),0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.body.scrollWidth<=innerWidth));

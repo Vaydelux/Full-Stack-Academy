@@ -7,6 +7,7 @@ elif [[ $# -eq 1 && "$1" == --rehearse-sql ]]; then mode=rehearse
 elif [[ $# -eq 1 && "$1" == --integrated-p1 ]]; then mode=integrated
 elif [[ $# -eq 1 && "$1" == --performance ]]; then mode=performance
 elif [[ $# -eq 1 && "$1" == --operations ]]; then mode=operations
+elif [[ $# -eq 1 && "$1" == --performance-offline ]]; then mode=performance_offline
 elif [[ $# -ne 0 ]]; then echo 'Usage: qualify-p3-isolated.sh [--rehearse-sql|--automated-batch|--integrated-p1]' >&2; exit 2; fi
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 [[ "$(uname -s)" = Linux && -z "${DOCKER_HOST:-}" && -z "${DOCKER_CONTEXT:-}" ]]
@@ -75,6 +76,21 @@ if [[ "$mode" == integrated ]]; then
   npm run qualify:academy:local -- --run-p1
   for module in 11.01 11.02 11.03 11.04; do node scripts/verify-academy-browser.mjs --nest-module "$module"; done
   for module in 12.01 12.02 12.03; do node scripts/verify-academy-browser.mjs --postgres-module "$module"; done
+elif [[ "$mode" == performance_offline ]]; then
+  [[ "$GITHUB_ACTIONS" == true && "$ACADEMY_PERFORMANCE_REVIEW" == YES && "$ACADEMY_PERFORMANCE_OFFLINE" == YES ]]
+  export ACADEMY_PERFORMANCE_SOURCE_ROOT
+  ACADEMY_PERFORMANCE_SOURCE_ROOT=$(pwd -P)
+  review=$(mktemp -d "$RUNNER_TEMP/academy-performance-offline.XXXXXXXX")
+  git worktree add --detach "$review" "$head"
+  (
+   cd "$review"
+   npm ci
+   for prefix in examples/forms-query-vertical/react-client examples/nestjs-vertical examples/p5-distributed-runtime; do npm ci --prefix "$prefix"; done
+   node scripts/rehearse-performance-release.mjs "$RUNNER_TEMP/performance-evidence" --offline
+   node scripts/performance-release-browser.mjs chromium
+  )
+  git worktree remove --force "$review"
+  review=''
 elif [[ "$mode" == performance || "$mode" == operations ]]; then
   node scripts/qualify-pg-review-batch.mjs "$mode"
 elif [[ "$mode" != runtime ]]; then

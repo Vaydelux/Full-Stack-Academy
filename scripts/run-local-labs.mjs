@@ -13,6 +13,7 @@ const files=[];
 const browserFiles=[];
 const nestFiles=[];
 const sqlFiles=[];
+const performanceFiles=[];
 const seen=new Set();
 for(const entry of fs.readdirSync(labsRoot,{withFileTypes:true}).filter(x=>x.isDirectory()).sort((a,b)=>a.name.localeCompare(b.name))){
  const manifestPath=path.join(labsRoot,entry.name,'lab.json');
@@ -30,11 +31,14 @@ for(const entry of fs.readdirSync(labsRoot,{withFileTypes:true}).filter(x=>x.isD
  if(manifest.runtime==='postgresql-17-local'){
   sqlLabTimeout(testFile);
   sqlFiles.push(testFile);
+ }else if(manifest.runtime==='postgresql-17-disposable-docker'){
+  if(!/^labs\/persistence-12-04-0[1-8]\/solution\.test\.mjs$/.test(testFile))throw Error('Unexpected performance lab path: '+testFile);
+  performanceFiles.push(testFile);
  }else if(typeof manifest.runtime==='string'&&manifest.runtime==='node-24-nestjs-12-typescript-6')nestFiles.push(testFile);
  else if(typeof manifest.runtime==='string'&&manifest.runtime.includes('browser'))browserFiles.push(testFile);
  else files.push(testFile);
 }
-if(!files.length&&!browserFiles.length&&!nestFiles.length&&!sqlFiles.length)throw new Error('No local labs discovered');
+if(!files.length&&!browserFiles.length&&!nestFiles.length&&!sqlFiles.length&&!performanceFiles.length)throw new Error('No local labs discovered');
 
 const batchSize=20;
 for(let i=0;i<files.length;i+=batchSize){
@@ -82,5 +86,10 @@ if(!process.exitCode){
   if(result.error||result.status!==0){console.error('PostgreSQL lab failed:',result.error?.message??'exit '+result.status);process.exitCode=1;break;}
  }
 }
-if(!process.exitCode)console.log('All '+(files.length+browserFiles.length+nestFiles.length+sqlFiles.length)+' instructor lab test files completed successfully.');
+if(!process.exitCode)for(const file of performanceFiles){
+ console.log('\n=== Disposable performance lab: '+file+' ===');
+ const result=spawnSync(process.execPath,['--test',file],{cwd:root,env:process.env,stdio:'inherit',timeout:200000});
+ if(result.error||result.status!==0){console.error('Performance lab failed:',result.error?.message??'exit '+result.status);process.exitCode=1;break;}
+}
+if(!process.exitCode)console.log('All '+(files.length+browserFiles.length+nestFiles.length+sqlFiles.length+performanceFiles.length)+' instructor lab test files completed successfully.');
 

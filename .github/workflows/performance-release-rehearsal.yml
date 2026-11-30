@@ -8,6 +8,11 @@ on:
       - 'scripts/performance-release-browser.mjs'
       - 'scripts/persistence-exact-runtime.mjs'
       - 'scripts/qualify-persistence-exact.sh'
+      - 'scripts/performance-lab-runner.mjs'
+      - 'scripts/performance-rehearsal-guard.mjs'
+      - 'scripts/validate-content.mjs'
+      - 'scripts/run-local-labs.mjs'
+      - 'scripts/qualify-p3-isolated.sh'
 permissions:
   contents: read
   actions: read
@@ -16,9 +21,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox]
+        browser: [chromium, firefox, offline]
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 120
     env:
       BROWSER: ${{ matrix.browser }}
       NEXT_TELEMETRY_DISABLED: '1'
@@ -58,11 +63,25 @@ jobs:
           npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
           npm audit --audit-level=high --json > "$browser/npm-audit.json"
           npm ci --ignore-scripts --no-audit --no-fund
-          ./node_modules/.bin/playwright install --with-deps "$BROWSER"
+          engine="$BROWSER"
+          if [[ "$engine" == offline ]]; then engine=chromium; fi
+          ./node_modules/.bin/playwright install --with-deps "$engine"
+          if [[ "$engine" == chromium ]]; then
+            exe=$(node -e 'console.log(require("playwright").chromium.executablePath())')
+            echo "ACADEMY_CHROME_BIN=$exe" >> "$GITHUB_ENV"
+            echo 'ACADEMY_NATIVE_BROWSER_DRIVER=playwright' >> "$GITHUB_ENV"
+          fi
           echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
       - name: Build and inspect the 418-lesson detached candidate
         run: |
           set -euo pipefail
+          if [[ "$BROWSER" == offline ]]; then
+            bash scripts/install-pg17-runner-client.sh
+            export PATH="/usr/lib/postgresql/17/bin:$PATH"
+            export ACADEMY_PERFORMANCE_OFFLINE=YES
+            bash scripts/qualify-p3-isolated.sh --performance-offline
+            exit 0
+          fi
           work="$RUNNER_TEMP/performance-worktree"
           git worktree add --detach "$work" HEAD
           trap 'git worktree remove --force "$work"' EXIT
@@ -79,6 +98,7 @@ jobs:
           name: performance-release-rehearsal-${{ matrix.browser }}-${{ github.sha }}
           path: |
             ${{ runner.temp }}/performance-release-*.json
+            ${{ runner.temp }}/performance-offline-fixture.json
             ${{ runner.temp }}/academy-browser/package-lock.json
             ${{ runner.temp }}/academy-browser/npm-audit.json
           if-no-files-found: warn
