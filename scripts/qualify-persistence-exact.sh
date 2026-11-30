@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
-[[ $# == 1 && "$(uname -s)" == Linux ]]
+[[ "$(uname -s)" == Linux && $# -ge 1 && $# -le 3 ]]
+mode="${2:-}"
+learner_file=''
+case "$mode" in
+ '') [[ $# == 1 ]] ;;
+ --learner) [[ $# == 3 && "$1" =~ ^12\.(04\.0[2346]|05\.0[34])$ ]]; learner_file=$(realpath "$3"); [[ -f "$learner_file" && ! -L "$3" ]] ;;
+ --self-test) [[ $# == 2 && "${GITHUB_ACTIONS:-}" == true && "$1" =~ ^12\.(04\.0[2346]|05\.0[34])$ ]] ;;
+ *) exit 2 ;;
+esac
 if [[ "${GITHUB_ACTIONS:-}" != true ]]; then
- [[ "${ACADEMY_EXACT_LOCAL:-}" == YES && "$1" =~ ^12\.04\.0[1-8]$ ]]
+ [[ "${ACADEMY_EXACT_LOCAL:-}" == YES && ( "$1" =~ ^12\.04\.0[1-8]$ || ( "$mode" == --learner && "$1" =~ ^12\.05\.0[34]$ ) ) ]]
  export RUNNER_TEMP
  RUNNER_TEMP=$(mktemp -d /tmp/academy-performance.XXXXXXXX)
  export GITHUB_SHA
@@ -76,6 +84,15 @@ if [[ "$id" == 12.05.06 ]]; then
  npm ci --prefix examples/p5-distributed-runtime --ignore-scripts --no-audit --no-fund
  node scripts/persistence-pooler-fixture.mjs "$out"
 fi
-node scripts/persistence-exact-runtime.mjs "$id" "$out" | tee "$out/execution.log"
+if [[ "$mode" == --learner || "$mode" == --self-test ]]; then
+ export ACADEMY_LEARNER_DISPOSABLE=YES
+ if [[ "$mode" == --learner ]]; then
+  node scripts/persistence-learner-check.mjs "$id" "$mode" "$learner_file" | tee "$out/learner.log"
+ else
+  node scripts/persistence-learner-check.mjs "$id" "$mode" | tee "$out/learner.log"
+ fi
+else
+ node scripts/persistence-exact-runtime.mjs "$id" "$out" | tee "$out/execution.log"
+fi
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 test -z "$(git status --porcelain=v1 --untracked-files=all)"

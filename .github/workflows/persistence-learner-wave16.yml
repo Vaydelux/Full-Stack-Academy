@@ -1,0 +1,42 @@
+name: Wave 16 editable SQL learner acceptance
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/persistence-learner-wave16.yml'
+      - 'scripts/persistence-learner-check.mjs'
+      - 'scripts/qualify-persistence-exact.sh'
+      - 'tests/persistence-learner-check.test.mjs'
+permissions:
+  contents: read
+jobs:
+  learner:
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ['12.04.02','12.04.03','12.04.04','12.04.06','12.05.03','12.05.04']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TOPIC: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          set -euo pipefail
+          node --test tests/persistence-learner-check.test.mjs
+          bash -n scripts/qualify-persistence-exact.sh
+          bash scripts/install-pg17-runner-client.sh
+          export PATH="/usr/lib/postgresql/17/bin:$PATH"
+          bash scripts/qualify-persistence-exact.sh "$TOPIC" --self-test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: learner-${{ matrix.id }}-${{ github.sha }}
+          path: ${{ runner.temp }}/persistence-exact-${{ matrix.id }}/learner.log
+          if-no-files-found: warn
