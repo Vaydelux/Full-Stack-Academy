@@ -19,4 +19,4 @@ Container services are synthetic, disposable, bind only to numeric loopback, and
 
 References: https://specs.meilisearch.dev/specifications/text/0089-tenant-tokens.html ; https://typesense.org/docs/28.0/api/api-keys.html ; https://mailpit.axllent.org/docs/api-v1/ ; https://docs.livekit.io/reference/other/roomservice-api/ ; https://docs.yjs.dev/api/document-updates ; https://ai-sdk.dev/docs/ai-sdk-core/testing.
 
-Status: candidate awaiting hosted execution.
+Status: run 46418947270 passed Meilisearch, Mailpit, LiveKit, Yjs and React Email (5/8). Typesense did not publish 8108/tcp; use a disposable /data volume and default CORS setting, retain safe exit-state diagnostics. Docker Hub MinIO pull was denied; try the same historical release at quay.io/minio/minio, subject to registry availability. AI SDK candidate was stopped before installation by one high finding; resolve the highest stable v6 candidate and apply exactly the same strict audit and lock validation before executing. No waived findings, forced audit fix or assertion bypass. Remediation awaiting hosted results.
