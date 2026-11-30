@@ -14,13 +14,14 @@ assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.RUNNER_
 const prefix=fileURLToPath(new URL('../',import.meta.url)),root=fileURLToPath(new URL('../../../../',import.meta.url));
 const url=pgConfig();assert.equal(new URL(url).username,'academy_prisma_owner');
 const shadow=new URL(url);shadow.pathname='/academy_test_prisma_shadow';
-const dir=mkdtempSync(join(prefix,'node_modules','.academy-setup-project-')),schema=join(dir,'prisma','schema.prisma'),config=join(dir,'prisma.config.ts'),history=join(dir,'prisma','migrations');
+const tempRoot=join(prefix,'generated');mkdirSync(tempRoot,{recursive:true});
+const dir=mkdtempSync(join(tempRoot,'.academy-setup-project-')),schema=join(dir,'prisma','schema.prisma'),config=join(dir,'prisma.config.ts'),history=join(dir,'prisma','migrations');
 const cli=join(prefix,'node_modules','prisma','build','index.js'),tsc=join(root,'node_modules','typescript','bin','tsc'),sha=x=>createHash('sha256').update(x).digest('hex');
 const env={...process.env,CI:'true',DATABASE_URL:url};delete env.NODE_TEST_CONTEXT;delete env.NEXT_PUBLIC_DATABASE_URL;
 function command(program,args,options={}){
  const expected=options.expected??0,r=spawnSync(process.execPath,[program,...args],{cwd:dir,env:options.env??env,encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
  assert.ok(!r.error&&!r.signal,'Child process failed to execute');
- if(expected===0)assert.equal(r.status,0,'Expected pinned CLI/compiler success: '+args.slice(0,2).join(' '));
+ if(expected===0&&r.status!==0){const output=(r.stdout??'')+'\n'+(r.stderr??'');const categories=['ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING','ERR_MODULE_NOT_FOUND','ERR_UNKNOWN_FILE_EXTENSION','P2002','P1001','P1012','P2021','P2022','MODULE_NOT_FOUND','SyntaxError'].filter(x=>output.includes(x));throw Error('Pinned CLI/compiler failed: '+args.slice(0,2).join(' ')+'; diagnostic categories: '+(categories.join(',')||'unclassified')+'; exit '+r.status);}
  else assert.ok(Number.isInteger(r.status)&&r.status!==0,'Expected negative CLI/compiler result');
  return r;
 }
