@@ -1,0 +1,40 @@
+{
+  "id": "14.01.07",
+  "title": "Free tier vs production operations",
+  "description": "Free-tier resources are excellent learning environments but do not automatically supply production recovery, capacity, compliance or availability guarantees. Evaluate operations against actual business needs and current provider limits.",
+  "trackId": "14",
+  "moduleId": "14.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17"
+  },
+  "prerequisites": [
+    "14.01.06"
+  ],
+  "objectives": [
+    "Free-tier resources are excellent learning environments but do not automatically supply production recovery, capacity, compliance or availability guarantees. Evaluate operations against actual business needs and current provider limits.",
+    "Require explicit verified evidence for backup/restore, monitoring, budgets, security and load capacity. Treat current pricing and quotas as external facts to recheck before a release.",
+    "A boolean checklist is a planning tool, not a certified SLA or compliance claim. Some paid features may be necessary for certain recovery objectives."
+  ],
+  "labId": "lab.node.persistence-14-01-07",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://supabase.com/pricing"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://supabase.com/docs/guides/local-development"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

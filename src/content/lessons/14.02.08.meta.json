@@ -1,0 +1,40 @@
+{
+  "id": "14.02.08",
+  "title": "Lab safe login flow",
+  "description": "A secure login flow is more than successful credential entry: server-side verified identity, membership authorization, RLS-backed reads, session refresh and logout must work together.",
+  "trackId": "14",
+  "moduleId": "14.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 100,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17"
+  },
+  "prerequisites": [
+    "14.02.07"
+  ],
+  "objectives": [
+    "A secure login flow is more than successful credential entry: server-side verified identity, membership authorization, RLS-backed reads, session refresh and logout must work together.",
+    "Use a fresh getUser identity, look up resource-scoped membership from a protected table and deny missing memberships. Never use client-editable metadata as an authorization source.",
+    "The membership lookup requires its own RLS policy and Grants. This sample does not automatically secure update/delete endpoints or privileged Prisma access."
+  ],
+  "labId": "lab.node.persistence-14-02-08",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://supabase.com/docs/guides/auth/server-side"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://supabase.com/docs/guides/auth"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

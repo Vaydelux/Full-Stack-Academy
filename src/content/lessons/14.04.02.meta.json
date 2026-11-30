@@ -1,0 +1,40 @@
+{
+  "id": "14.04.02",
+  "title": "Signed upload URLs",
+  "description": "A signed upload URL is a temporary bearer capability. Minting it must happen only after verifying that a caller may create the particular object at a server-chosen path.",
+  "trackId": "14",
+  "moduleId": "14.04",
+  "level": "Intermediate",
+  "estimatedMinutes": 70,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17"
+  },
+  "prerequisites": [
+    "14.04.01"
+  ],
+  "objectives": [
+    "A signed upload URL is a temporary bearer capability. Minting it must happen only after verifying that a caller may create the particular object at a server-chosen path.",
+    "Verify user membership and upload permission, generate a non-caller-controlled path, and issue only a narrowly scoped one-use upload capability. Upload with the SDK's uploadToSignedUrl using that token.",
+    "Upload tokens are bearer secrets valid for a limited window; they must not be logged, embedded in analytics, or mistaken for a permanent ACL. Backend must still validate content independently."
+  ],
+  "labId": "lab.node.persistence-14-04-02",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://supabase.com/docs/reference/javascript/storage-from-createsigneduploadurl"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://supabase.com/docs/guides/realtime/authorization"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

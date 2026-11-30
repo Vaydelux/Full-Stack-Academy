@@ -1,0 +1,40 @@
+{
+  "id": "14.02.01",
+  "title": "Sign up sign in and verification",
+  "description": "Email/password sign-up and sign-in may require a separate email verification step. UI state must distinguish a pending verification from an authenticated session.",
+  "trackId": "14",
+  "moduleId": "14.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 65,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17"
+  },
+  "prerequisites": [
+    "14.01.08"
+  ],
+  "objectives": [
+    "Email/password sign-up and sign-in may require a separate email verification step. UI state must distinguish a pending verification from an authenticated session.",
+    "Inspect error and returned session explicitly, show a neutral verification state when there is no session, and protect data access using actual verified server authentication.",
+    "Never treat a non-null user in a signUp response as permission to read private data. Rate-limit login endpoints and avoid detailed account-enumeration errors."
+  ],
+  "labId": "lab.node.persistence-14-02-01",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://supabase.com/docs/guides/auth/passwords"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://supabase.com/docs/guides/auth/server-side"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

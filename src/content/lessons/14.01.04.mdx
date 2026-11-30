@@ -1,0 +1,113 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["A SQL editor is useful for exploration; migration files establish a reviewable, reproducible schema history. Only one migration owner should control a table's DDL when Prisma and Supabase coexist.","Create a migration through the Supabase CLI, review its SQL in Git, replay it on a disposable local stack, and require an explicit environment review before remote apply.","supabase db reset deletes local data not recreated by migrations/seed. Never run it on a valuable database. Mixing Prisma and Supabase migration writers can cause drift."]} />
+
+## The problem — Architecture problem
+
+**SQL editor vs migrations.** A SQL editor is useful for exploration; migration files establish a reviewable, reproducible schema history. Only one migration owner should control a table's DDL when Prisma and Supabase coexist.
+
+**Unsafe starting point:** The starter suggests pushing database changes without a checked-in, reviewed migration or verifying the project target.
+
+Supabase is not a single unrestricted database client. Different credentials and services have different trust boundaries. This source lesson makes the boundary explicit so a working demonstration does not accidentally teach learners to expose server credentials, ignore RLS, or apply migrations against the wrong project.
+
+## Build the mental model — Mental model and prerequisites
+
+Complete **14.01.03**. A SQL editor is useful for exploration; migration files establish a reviewable, reproducible schema history. Only one migration owner should control a table's DDL when Prisma and Supabase coexist.
+
+The source is **draft-unverified** and intended for a disposable Supabase local stack. Current Supabase API keys, CLI commands and configuration may change, so the runtime test must use the installed version and live official documentation. No private project, production database or user account is needed for the learning exercise.
+
+**Predict:** The starter suggests pushing database changes without a checked-in, reviewed migration or verifying the project target. What concrete failure or unauthorized access could happen? State how a negative test would demonstrate the problem before reviewing the corrected source.
+
+## Guided implementation
+
+<LessonStep number={1} title="Find the incorrect trust assumption" file="labs/persistence-14-01-04/starter.sh" expected="Explain the unsafe effect of the original client, project or schema operation.">
+
+```bash
+# Untracked manual SQL modifications are not reproducible.
+# Example mistake: directly change production with ad hoc SQL.
+supabase db push
+```
+
+**Why this is unsafe:** The starter suggests pushing database changes without a checked-in, reviewed migration or verifying the project target. Identify the code/runtime boundary before attempting the repair.
+
+</LessonStep>
+
+<LessonStep number={2} title="Use scoped configuration or explicit RLS" file="labs/persistence-14-01-04/solution.sh" expected="A clear, reviewable boundary appropriate to the operation.">
+
+```bash
+# Run only in the isolated local project from an initialized repo.
+supabase --help
+supabase migration --help
+supabase migration new add_workspace_table
+# Review the generated timestamped SQL file before using a test DB.
+supabase start
+# Local database reset replays tracked migrations and sample seed data.
+supabase db reset
+```
+
+**Repair:** Create a migration through the Supabase CLI, review its SQL in Git, replay it on a disposable local stack, and require an explicit environment review before remote apply.
+
+</LessonStep>
+
+<LessonStep number={3} title="Verify in an isolated local Supabase stack" file="labs/persistence-14-01-04/acceptance.md" expected="Positive behavior and an independently denied operation are recorded.">
+
+**Positive proof:** Inspect migration history and local replay in Docker-backed Supabase. Record target project, applied SQL hashes and rollback/forward-fix strategy.
+
+**Required negative proof:** Start a fresh local stack from only migrations and seed files; verify the schema is recreated. Ensure no production deployment command runs as part of this draft.
+
+**Remaining boundary:** supabase db reset deletes local data not recreated by migrations/seed. Never run it on a valuable database. Mixing Prisma and Supabase migration writers can cause drift.
+
+The acceptance file is a manual/real-stack qualification plan. It is not an automatically successful integration test and does not qualify a production project.
+
+</LessonStep>
+
+## Operational and security review
+
+A SQL editor is useful for exploration; migration files establish a reviewable, reproducible schema history. Only one migration owner should control a table's DDL when Prisma and Supabase coexist.
+
+Create a migration through the Supabase CLI, review its SQL in Git, replay it on a disposable local stack, and require an explicit environment review before remote apply.
+
+supabase db reset deletes local data not recreated by migrations/seed. Never run it on a valuable database. Mixing Prisma and Supabase migration writers can cause drift.
+
+On an actual full-stack app, draw the flow from browser through the authenticated server endpoint to Supabase Auth or PostgreSQL. Annotate which requests use a publishable key, which need a user JWT, which require database grants, and which should never be allowed outside server infrastructure. Storage and Realtime must be authorized independently of ordinary table policies.
+
+## Applied persistence walkthrough
+
+Reviewed migrations preserve reproducible database changes; the SQL editor is useful for exploration but out-of-band DDL can create drift. Local reset replays migration history and seed data and destroys existing local database contents. The CLI version determines available commands. Never execute reset against an unrelated linked project or assume that local data is disposable.
+
+### Diagnose the concrete failure
+
+Check CLI help and verify the dedicated local project before generating a migration with the installed tool. Review the generated SQL, rebuild the disposable local database, and compare schema and policies. Test replay from a clean environment, not just from the one where the SQL was manually tried.
+
+### Independent exercise and evidence
+
+Plan a release for adding a table and its access policies, including explicit grants and RLS. Record migration order, clean replay result and a forward-repair strategy. Keep platform-managed schemas outside unrelated app DDL changes.
+
+**Qualification boundary:** These are acceptance instructions, not recorded results. Use an isolated local Supabase environment or an explicitly approved disposable project. Preserve the starter and solution; do not treat source review as live platform or security qualification.
+
+## Bug Hunt
+
+1. Reproduce the unsafe setup: The starter suggests pushing database changes without a checked-in, reviewed migration or verifying the project target.
+2. Identify the affected tenant, key, connection or exposed schema.
+3. Apply the minimum safer design: Create a migration through the Supabase CLI, review its SQL in Git, replay it on a disposable local stack, and require an explicit environment review before remote apply.
+4. Test both an allowed call and the forbidden call: Start a fresh local stack from only migrations and seed files; verify the schema is recreated. Ensure no production deployment command runs as part of this draft.
+5. Record the operational limitation: supabase db reset deletes local data not recreated by migrations/seed. Never run it on a valuable database. Mixing Prisma and Supabase migration writers can cause drift.
+
+<Misconception claim={"The starter suggests pushing database changes without a checked-in, reviewed migration or verifying the project target."} correction={"A SQL editor is useful for exploration; migration files establish a reviewable, reproducible schema history. Only one migration owner should control a table's DDL when Prisma and Supabase coexist."} />
+<KnowledgeCheck question={"Which artifact should describe reviewed, repeatable SQL schema changes?"} choices={["Only an editor history","Checked-in migration files","Frontend screenshots","An untracked .env file"]} correctIndex={1} explanation={"Create a migration through the Supabase CLI, review its SQL in Git, replay it on a disposable local stack, and require an explicit environment review before remote apply."} misconception={"supabase db reset deletes local data not recreated by migrations/seed. Never run it on a valuable database. Mixing Prisma and Supabase migration writers can cause drift."} lessonId="14.01.04" />
+
+## Extend the design
+
+Translate this example into a Next.js + NestJS architecture drawing. Include environment separation, role boundaries, and a reproducible local migration process. Then explain why a successful source check is insufficient to establish data confidentiality. For production, obtain release approval only after authenticated API and RLS testing with two real test accounts.
+
+## Guided local lab
+
+**Hosted instructor comparison — not independent learner grading.** This exercise reproduces the source-bound supabase-lifecycle suite on disposable local infrastructure. The retained acceptance document identifies additional operational, independent learner and human review requirements. Never use live infrastructure.
+
+<LabGate lessonId="14.01.04" labId="lab.node.persistence-14-01-04" commands={["npm run lab:persistence-14-01-04"]} interactive={false} hosted={true} />
+
+## Official references
+
+- [Supabase official guide — SQL editor vs migrations](https://supabase.com/docs/guides/local-development/database-migrations)
+- [Supabase local development](https://supabase.com/docs/guides/local-development)

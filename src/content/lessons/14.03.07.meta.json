@@ -1,0 +1,40 @@
+{
+  "id": "14.03.07",
+  "title": "Tenant isolation",
+  "description": "A tenant ID is not authorization by itself. Membership rows must be protected and an RLS predicate must connect the caller's verified Auth identity to a tenant the caller actually belongs to.",
+  "trackId": "14",
+  "moduleId": "14.03",
+  "level": "Intermediate",
+  "estimatedMinutes": 70,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17"
+  },
+  "prerequisites": [
+    "14.03.06"
+  ],
+  "objectives": [
+    "A tenant ID is not authorization by itself. Membership rows must be protected and an RLS predicate must connect the caller's verified Auth identity to a tenant the caller actually belongs to.",
+    "Protect the membership table and use a membership EXISTS predicate to restrict task SELECT to tenants the caller belongs to.",
+    "Membership table RLS and query indexes are part of the security/performance boundary. An application-side tenant parameter must never override the membership policy."
+  ],
+  "labId": "lab.node.persistence-14-03-07",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://supabase.com/docs/guides/database/postgres/testing-row-level-security"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

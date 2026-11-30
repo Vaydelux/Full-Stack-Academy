@@ -1,0 +1,41 @@
+{
+  "id": "13.04.03",
+  "title": "Supabase schemas and RLS boundaries",
+  "description": "An exposed schema plus GRANT exposes an API operation; RLS filters rows for the PostgREST user role. Prisma's direct SQL role is a separate privilege path.",
+  "trackId": "13",
+  "moduleId": "13.04",
+  "level": "Intermediate",
+  "estimatedMinutes": 70,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17",
+    "prisma": "7"
+  },
+  "prerequisites": [
+    "13.04.02"
+  ],
+  "objectives": [
+    "An exposed schema plus GRANT exposes an API operation; RLS filters rows for the PostgREST user role. Prisma's direct SQL role is a separate privilege path.",
+    "Enable RLS and an owner-scoped SELECT policy before granting the client role. Audit all other operations and avoid accidental view/function bypasses.",
+    "SELECT policies do not secure INSERT/UPDATE/DELETE. Verify WITH CHECK and authenticated identity. SECURITY DEFINER and service roles may bypass normal RLS."
+  ],
+  "labId": "lab.node.persistence-13-04-03",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://supabase.com/docs/guides/api/securing-your-api"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://supabase.com/docs/guides/database/postgres/row-level-security"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}
