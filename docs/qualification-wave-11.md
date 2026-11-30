@@ -7,3 +7,7 @@ Native qualification adds three independent hosted jobs: Capacitor Android debug
 References: https://capacitorjs.com/docs/getting-started/environment-setup ; https://capacitorjs.com/docs/ios/spm ; https://v2.tauri.app/start/prerequisites/ ; https://v2.tauri.app/security/capabilities/ .
 
 All new results pending.
+
+## Persistence evidence consolidation
+
+22 exact Wave 08 artifacts are indexed by immutable run/artifact IDs and source SHA. A read-only reconciliation job checks successful run provenance, artifact metadata and unchanged baseline files, verifies all 18 Prisma/Supabase logs against source digests, validates the 13 PostgreSQL artifacts, the two supplemental operations checks and replication/PITR receipts. The intended result is 81 evidence entries across 80 unique topics in 10 module review packets; an incomplete inventory fails closed. This is evidence replay and review preparation, not fresh full acceptance. All publication and human-review fields remain false. Artifact retention is time limited; expired evidence requires requalification.
