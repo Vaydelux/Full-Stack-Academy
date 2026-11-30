@@ -8,6 +8,8 @@ elif [[ $# -eq 1 && "$1" == --integrated-p1 ]]; then mode=integrated
 elif [[ $# -eq 1 && "$1" == --performance ]]; then mode=performance
 elif [[ $# -eq 1 && "$1" == --operations ]]; then mode=operations
 elif [[ $# -eq 1 && "$1" == --prisma-adoption ]]; then mode=prisma_adoption
+elif [[ $# -eq 1 && "$1" == --remaining-offline ]]; then mode=remaining_offline
+elif [[ $# -eq 1 && "$1" == --remaining-baseline-labs ]]; then mode=remaining_baseline_labs
 elif [[ $# -eq 1 && "$1" == --operations-adoption ]]; then mode=operations_adoption
 elif [[ $# -eq 1 && "$1" == --performance-adoption ]]; then mode=performance_adoption
 elif [[ $# -eq 1 && "$1" == --performance-offline ]]; then mode=performance_offline
@@ -79,6 +81,9 @@ if [[ "$mode" == integrated ]]; then
   npm run qualify:academy:local -- --run-p1
   for module in 11.01 11.02 11.03 11.04; do node scripts/verify-academy-browser.mjs --nest-module "$module"; done
   for module in 12.01 12.02 12.03; do node scripts/verify-academy-browser.mjs --postgres-module "$module"; done
+elif [[ "$mode" == remaining_offline || "$mode" == remaining_baseline_labs ]]; then
+  [[ "$GITHUB_ACTIONS" == true && "$ACADEMY_WAVE30_HEAD" =~ ^[a-f0-9]{40}$ && "$(git rev-parse HEAD^)" == "$ACADEMY_WAVE30_HEAD" && "$(git rev-parse --abbrev-ref HEAD)" == HEAD ]]
+  if [[ "$mode" == remaining_offline ]]; then node scripts/remaining-offline-wave30.mjs "$ACADEMY_WAVE30_OFFLINE_SHARD"; else npm run test:labs -- --predecessor; fi
 elif [[ "$mode" == prisma_adoption ]]; then
   [[ "$GITHUB_ACTIONS" == true && "$ACADEMY_PRISMA_ADOPTION" == YES ]]
   export ACADEMY_PRISMA_ADOPTION_SOURCE

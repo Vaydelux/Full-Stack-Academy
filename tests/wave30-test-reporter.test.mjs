@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {verifyReporter} from '../scripts/wave30-test-reporter.mjs';
+const summary=p=>['tests 1','pass 1','fail 0','cancelled 0','skipped 0','todo 0'].map(s=>p+s).join('\n');
+test('accept exact TAP and Node spec summaries; reject absent, duplicated, skipped and failed tests',()=>{for(const p of ['# ','ℹ ']){const s=summary(p);assert.equal(verifyReporter(s),true);assert.throws(()=>verifyReporter(s.replace('pass 1','pass 0')));assert.throws(()=>verifyReporter(s.replace('skipped 0','skipped 1')));assert.throws(()=>verifyReporter(s.replace('fail 0','fail 1')));assert.throws(()=>verifyReporter(s+'\n'+p+'pass 1'));}assert.throws(()=>verifyReporter('exit 0'));});

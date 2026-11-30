@@ -1,0 +1,297 @@
+name: Wave 30 qualify and integrate remaining 48 persistence lessons
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/remaining-persistence-wave30.yml'
+      - 'scripts/*wave30.mjs'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: academy-remaining-persistence-adoption
+  cancel-in-progress: false
+env:
+  ACADEMY_WAVE30_HEAD: ${{ github.sha }}
+  NEXT_TELEMETRY_DISABLED: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Reconstruct and authenticate prior candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --test tests/wave30-test-reporter.test.mjs
+          node scripts/wave29-artifacts.mjs candidate "$RUNNER_TEMP/old-candidate"
+          old="$RUNNER_TEMP/old-source"
+          git worktree add --detach "$old" 5fbd3ce3de62320c7fdc1829365bb2a421b7b56b
+          trap 'git worktree remove --force "$old"' EXIT
+          (cd "$old"; GITHUB_SHA=5fbd3ce3de62320c7fdc1829365bb2a421b7b56b node scripts/remaining-persistence-evidence-wave28.mjs "$RUNNER_TEMP/evidence"; ACADEMY_WAVE28_HEAD=5fbd3ce3de62320c7fdc1829365bb2a421b7b56b node scripts/verify-persistence-candidate-wave28.mjs apply "$RUNNER_TEMP/old-candidate"; cp docs/release-evidence/automated-batch-05.json "$RUNNER_TEMP/old-receipt.json")
+      - name: Rebase onto the actual integrated 442-lesson baseline
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$GITHUB_SHA"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          (cd "$candidate"; node scripts/remaining-candidate-wave30.mjs prepare "$RUNNER_TEMP/candidate-output" "$RUNNER_TEMP/evidence/evidence.json" "$RUNNER_TEMP/old-receipt.json")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave30-rebased-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate-output/
+          if-no-files-found: error
+          retention-days: 30
+  replay:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        suite: [advanced, history, multi, boundaries, config, role, migrations, isolation, supabase, supabase-architecture, supabase-lifecycle, supabase-browser-auth, supabase-auth, supabase-realtime, supabase-server, supabase-api]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - uses: supabase/setup-cli@v3
+        if: ${{ startsWith(matrix.suite, 'supabase') }}
+        with:
+          version: '2.98.2'
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave30-rebased-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate-input
+      - name: Actual candidate instructor wrappers
+        run: |
+          set -euo pipefail
+          source="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$GITHUB_SHA"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          cd "$candidate"
+          node scripts/remaining-candidate-wave30.mjs apply "$RUNNER_TEMP/candidate-input"
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          node "$source/scripts/persistence-replay-wave30.mjs" "$candidate" "$SUITE" "$RUNNER_TEMP/replay.json"
+          node scripts/remaining-candidate-wave30.mjs verify "$RUNNER_TEMP/candidate-input"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave30-replay-${{ matrix.suite }}
+          path: ${{ runner.temp }}/replay.json
+          if-no-files-found: error
+          retention-days: 30
+  offline:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['0', '1', '2']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      ACADEMY_WAVE30_OFFLINE_SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave30-rebased-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate-input
+      - name: Install isolated database and browser prerequisites
+        run: |
+          set -euo pipefail
+          bash scripts/install-pg17-runner-client.sh
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pgbouncer
+          sudo systemctl stop pgbouncer || true
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"; cd "$browser"
+          printf '{"name":"academy-wave30-browser","version":"1.0.0","private":true}\n' > package.json
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npm audit --audit-level=high
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium firefox
+          echo "ACADEMY_CHROME_BIN=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+          echo 'ACADEMY_NATIVE_BROWSER_DRIVER=playwright' >> "$GITHUB_ENV"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: All assigned original offline gates
+        run: |
+          set -euo pipefail
+          source="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$GITHUB_SHA"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          cd "$candidate"
+          node scripts/remaining-candidate-wave30.mjs apply "$RUNNER_TEMP/candidate-input"
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          npm ci
+          for prefix in examples/forms-query-vertical/react-client examples/nestjs-vertical examples/p5-distributed-runtime; do npm ci --prefix "$prefix"; done
+          bash scripts/qualify-p3-isolated.sh --remaining-offline
+          node scripts/remaining-candidate-wave30.mjs verify "$RUNNER_TEMP/candidate-input"
+  baseline-labs:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave30-rebased-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate-input
+      - name: Install isolated database and browser prerequisites
+        run: |
+          set -euo pipefail
+          bash scripts/install-pg17-runner-client.sh
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pgbouncer
+          sudo systemctl stop pgbouncer || true
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"; cd "$browser"
+          printf '{"name":"academy-wave30-browser","version":"1.0.0","private":true}\n' > package.json
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npm audit --audit-level=high
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium firefox
+          echo "ACADEMY_CHROME_BIN=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+          echo 'ACADEMY_NATIVE_BROWSER_DRIVER=playwright' >> "$GITHUB_ENV"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Full predecessor regression in exact rebased candidate
+        run: |
+          set -euo pipefail
+          source="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$GITHUB_SHA"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          cd "$candidate"
+          node scripts/remaining-candidate-wave30.mjs apply "$RUNNER_TEMP/candidate-input"
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          npm ci
+          for prefix in examples/forms-query-vertical/react-client examples/nestjs-vertical examples/p5-distributed-runtime; do npm ci --prefix "$prefix"; done
+          bash scripts/qualify-p3-isolated.sh --remaining-baseline-labs
+          node scripts/remaining-candidate-wave30.mjs verify "$RUNNER_TEMP/candidate-input"
+  browser:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+        shard: ['0','1','2']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ENGINE: ${{ matrix.engine }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave30-rebased-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate-input
+      - name: Exact candidate browser and canary check
+        run: |
+          set -euo pipefail
+          source="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$GITHUB_SHA"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          cd "$candidate"
+          node scripts/remaining-candidate-wave30.mjs apply "$RUNNER_TEMP/candidate-input"
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          npm ci
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"
+          (cd "$browser"; printf '{"name":"academy-wave30-browser","version":"1.0.0","private":true}\n' > package.json; npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1; npm audit --audit-level=high; npm ci --ignore-scripts --no-audit --no-fund; ./node_modules/.bin/playwright install --with-deps "$ENGINE")
+          export ACADEMY_BROWSER_ROOT="$browser"
+          export ACADEMY_CLIENT_CANARY="academy_nonsecret_$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')"
+          DATABASE_URL="postgres://fixture:$ACADEMY_CLIENT_CANARY@127.0.0.1:1/fixture" NEXT_PUBLIC_DATABASE_URL="postgres://fixture:$ACADEMY_CLIENT_CANARY@127.0.0.1:1/fixture" npm run build
+          node scripts/prisma-adoption-client-scan.mjs "$ACADEMY_CLIENT_CANARY"
+          node scripts/remaining-persistence-browser-wave28.mjs "$ENGINE" "$SHARD"
+          node scripts/remaining-candidate-wave30.mjs verify "$RUNNER_TEMP/candidate-input"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave30-browser-${{ matrix.engine }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/persistence-wave28-browser.json
+          if-no-files-found: error
+          retention-days: 30
+  integrate:
+    needs: [prepare,replay,offline,baseline-labs,browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave30-rebased-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate-input
+      - name: Verify all gates and archive; fast-forward draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=refs/heads/qualification/integration-wave-10
+          test "$(git ls-remote origin "$branch" | cut -f1)" = "$GITHUB_SHA"
+          node scripts/remaining-integration-guard-wave30.mjs "$RUNNER_TEMP/candidate-input"
+          node scripts/remaining-candidate-wave30.mjs stage "$RUNNER_TEMP/candidate-input"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'feat: integrate 48 qualified Prisma and Supabase instructor lessons (batch 05)'
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          git push origin "HEAD:$branch"
+          echo "Integrated draft commit: $(git rev-parse HEAD)"
+          echo "No merge or deployment performed."
