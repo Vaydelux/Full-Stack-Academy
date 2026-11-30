@@ -21,7 +21,7 @@ case "$suite" in
  meili) image=getmeili/meilisearch:v1.15.0; port=7700; health=/health ;;
  typesense) image=typesense/typesense:28.0; port=8108; health=/health ;;
  mail) image=axllent/mailpit:v1.27.4; port=8025; health=/api/v1/messages ;;
- storage) image=quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z; port=9000; health=/minio/health/live ;;
+ storage) image=chrislusf/seaweedfs:4.56; port=8333; health=/ ;;
  livekit) image=livekit/livekit-server:v1.9.0; port=7880; health=/ ;;
  yjs|email|ai) image='' ;;
  *) exit 2 ;;
@@ -41,7 +41,7 @@ if [[ -n "$image" ]]; then
   meili) export MEILI_MASTER_KEY="$ACADEMY_SECRET" MEILI_NO_ANALYTICS=true; container=$(docker run -d "${opts[@]}" -e MEILI_MASTER_KEY -e MEILI_NO_ANALYTICS "$digest"); unset MEILI_MASTER_KEY ;;
   typesense) export TYPESENSE_API_KEY="$ACADEMY_SECRET"; container=$(docker run -d "${opts[@]}" -v /data -e TYPESENSE_API_KEY "$digest" --data-dir=/data); unset TYPESENSE_API_KEY ;;
   mail) container=$(docker run -d "${opts[@]}" -p '127.0.0.1::1025' "$digest"); export ACADEMY_SMTP_PORT; ACADEMY_SMTP_PORT=$(docker port "$container" 1025/tcp | sed -n 's/^127\.0\.0\.1://p'); [[ "$ACADEMY_SMTP_PORT" =~ ^[0-9]+$ ]] ;;
-  storage) export MINIO_ROOT_USER=academy-fixture MINIO_ROOT_PASSWORD="$ACADEMY_SECRET"; container=$(docker run -d "${opts[@]}" -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD "$digest" server /data); unset MINIO_ROOT_PASSWORD ;;
+  storage) export AWS_ACCESS_KEY_ID=academy-fixture AWS_SECRET_ACCESS_KEY="$ACADEMY_SECRET"; container=$(docker run -d "${opts[@]}" -v /data -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY "$digest"); unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY ;;
   livekit) export LIVEKIT_KEYS="academy-fixture: $ACADEMY_SECRET"; container=$(docker run -d "${opts[@]}" -e LIVEKIT_KEYS "$digest" --bind 0.0.0.0); unset LIVEKIT_KEYS ;;
  esac
  export ACADEMY_PORT
@@ -49,7 +49,10 @@ if [[ -n "$image" ]]; then
  [[ "$ACADEMY_PORT" =~ ^[0-9]+$ ]]
  ready=0
  for ((i=0;i<90;i++)); do
-  if curl -fsS --noproxy '*' --max-time 2 "http://127.0.0.1:$ACADEMY_PORT$health" >/dev/null 2>&1; then ready=1; break; fi
+  if [[ "$suite" == storage ]]; then
+   code=$(curl -sS --noproxy '*' --max-time 2 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$ACADEMY_PORT/" 2>/dev/null || true)
+   if [[ "$code" == 200 || "$code" == 403 ]]; then ready=1; break; fi
+  elif curl -fsS --noproxy '*' --max-time 2 "http://127.0.0.1:$ACADEMY_PORT$health" >/dev/null 2>&1; then ready=1; break; fi
   sleep 1
  done
  if [[ "$ready" != 1 ]]; then docker inspect --format 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}' "$container" >&2; exit 1; fi
@@ -71,7 +74,7 @@ else
   email) deps='{"@react-email/render":"1.4.0","react":"19.2.7","react-dom":"19.2.7"}' ;;
   ai)
    npm view ai@6 version --json > "$out/ai-versions.json"
-   deps=$(node -e 'const fs=require("node:fs");const x=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const v=(Array.isArray(x)?x:[x]).filter(v=>/^6\.\d+\.\d+$/.test(v)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).at(-1);if(!v)throw Error("No stable AI SDK v6 candidate");process.stdout.write(JSON.stringify({ai:v,zod:"4.1.12"}));' "$out/ai-versions.json")
+   deps=$(node -e 'const fs=require("node:fs");const x=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const v=(Array.isArray(x)?x:[x]).filter(v=>/^6\.\d+\.\d+$/.test(v)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).at(-1);if(!v)throw Error("No stable AI SDK v6 candidate");process.stdout.write(JSON.stringify({ai:v,zod:"4.6.7"}));' "$out/ai-versions.json")
    ;;
  esac
  printf '{"name":"academy-integration-fixture","version":"1.0.0","private":true,"type":"module","dependencies":%s}\n' "$deps" > package.json
