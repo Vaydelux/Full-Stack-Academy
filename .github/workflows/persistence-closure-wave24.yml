@@ -1,0 +1,38 @@
+name: Wave 24 remaining 48-topic acceptance reconciliation
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/persistence-closure-wave24.yml'
+      - 'scripts/persistence-wave24-evidence.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  packet:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [advanced, supabase]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/persistence-wave24-evidence.mjs "$GROUP" "$RUNNER_TEMP/remaining.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave24-remaining-${{ matrix.group }}
+          path: ${{ runner.temp }}/remaining.json
+          if-no-files-found: error
+          retention-days: 30

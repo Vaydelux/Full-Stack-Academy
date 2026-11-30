@@ -1,0 +1,5 @@
+# Wave 24 — simultaneous adoption and evidence closure
+
+Start from the confirmed 426-lesson draft branch. Wave 23 runtime job artifacts are selected independently, verified against the exact GitHub source commit and archive SHA-256, and checked against source digests. The 16-topic Prisma Setup/Data patch requires all 17 selected artifacts, a fresh TLS/pool restricted-role test, the full offline gate (including real instructor lab replay), a synthetic credential client-bundle scan, and Chromium/Firefox completion checks. The resulting patch is detached and must be independently reviewed and applied; no automatic branch update or production deployment occurs. Remaining manual, operational and human acceptance is explicitly not marked complete.
+
+Parallel reconciliation jobs produce source-bound remaining-obligation packets for 16 Prisma Advanced/Integration and 32 Supabase topics. They do not grant publication or full runtime acceptance. Source dependency drift fails closed. The TLS exercise uses a disposable local PostgreSQL 17 instance and a synthetic certificate; it does not certify production poolers or managed-service TLS.
