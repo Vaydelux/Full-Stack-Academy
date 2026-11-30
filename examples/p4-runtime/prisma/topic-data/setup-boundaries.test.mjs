@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createServer} from 'node:http';
 import assert from 'node:assert/strict';
 import {PrismaClient} from '../generated/topic-data/client.ts';
 import {PrismaPg} from '@prisma/adapter-pg';
@@ -38,7 +39,33 @@ test('13.01.08 actual two tenant scoped query',async()=>{
  assert.equal((await execute(p.red,{prisma:db},'return rows;')).length,2);
  for(const [tenant,id,title] of [['alpha',1,'own'],['beta',2,'foreign']])assert.deepEqual(await execute(p.green,{prisma:db,verifiedTenantIdFromRequest:tenant},'return rows;'),[{id,title}]);
  let calls=0;await assert.rejects(execute(p.green,{prisma:{task:{findMany:()=>calls++}},verifiedTenantIdFromRequest:''},'return rows;'),/Missing verified tenant/);assert.equal(calls,0);
- receipt(p,['red unscoped read','green both tenant projections','missing context before query'],['real HTTP actor and browser credential boundary']);
+ const actors=new Map([['Bearer fixture-alpha','alpha'],['Bearer fixture-beta','beta']]);
+ let queries=0;
+ const counted={task:{findMany:async args=>{queries++;return db.task.findMany(args);}}};
+ // A real HTTP boundary around the exact snippet; opaque fixture actors are not a JWT implementation.
+ const server=createServer(async(req,res)=>{
+  const actor=actors.get(req.headers.authorization);
+  const send=(status,body)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(body));};
+  if(!actor)return send(401,{error:'Unauthorized'});
+  try{const target=new URL(req.url,'http://127.0.0.1');
+   if(target.pathname!=='/tasks')return send(404,{error:'Not found'});
+   if(target.searchParams.has('tenant')&&target.searchParams.get('tenant')!==actor)return send(403,{error:'Forbidden'});
+   return send(200,await execute(p.green,{prisma:counted,verifiedTenantIdFromRequest:actor},'return rows;'));
+  }catch{return send(500,{error:'Request failed'});}
+ });
+ try{
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  const base='http://127.0.0.1:'+server.address().port;
+  const request=async(path,authorization,tenant)=>{const headers={};if(authorization)headers.authorization=authorization;if(tenant)headers['x-tenant-id']=tenant;const res=await fetch(base+path,{headers,signal:AbortSignal.timeout(10000)});const body=await res.json();assert.equal(res.headers.get('cache-control'),'no-store');assert.ok(!JSON.stringify(body).includes(url));return [res.status,body];};
+  assert.deepEqual(await request('/tasks','Bearer fixture-alpha','beta'),[200,[{id:1,title:'own'}]]);
+  assert.deepEqual(await request('/tasks','Bearer fixture-beta','alpha'),[200,[{id:2,title:'foreign'}]]);
+  const before=queries;
+  assert.deepEqual(await request('/tasks?tenant=beta','Bearer fixture-alpha'),[403,{error:'Forbidden'}]);
+  assert.deepEqual(await request('/tasks'),[401,{error:'Unauthorized'}]);
+  assert.deepEqual(await request('/tasks','Bearer forged'),[401,{error:'Unauthorized'}]);
+  assert.equal(queries,before);
+ }finally{if(server.listening)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});}
+ receipt(p,['red unscoped read','green both tenant projections','missing context before query','loopback HTTP tenant isolation and forged-header rejection','unauthenticated and cross-tenant requests denied before Prisma'],['real identity provider or framework guard and browser credential boundary']);
 });
 test('13.04.08 actual membership and document isolation with known foreign ID',async()=>{
  const p=pair('13.04.08','cross-tenant-prisma-bypass-capstone','ts');

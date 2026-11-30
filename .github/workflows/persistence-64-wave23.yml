@@ -1,0 +1,183 @@
+name: Wave 23 rebased 490-lesson persistence candidate
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/persistence-64-wave23.yml'
+      - 'scripts/persistence-64-*.mjs'
+      - 'tests/persistence-64-candidate.test.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  suite:
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        suite: [data, setup, advanced, history, multi, boundaries, config, role, migrations, isolation, supabase, supabase-architecture, supabase-lifecycle, supabase-browser-auth, supabase-auth, supabase-realtime, supabase-server, supabase-api]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      ACADEMY_PERSISTENCE_64: YES
+      SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: supabase/setup-cli@v3
+        if: ${{ startsWith(matrix.suite, 'supabase') }}
+        with:
+          version: '2.98.2'
+      - name: Execute grouped runtime and each projected topic wrapper
+        run: |
+          set -euo pipefail
+          node --test tests/persistence-64-candidate.test.mjs
+          export ACADEMY_PERSISTENCE_64_SOURCE="$(pwd -P)"
+          work="$RUNNER_TEMP/candidate64-worktree"
+          git worktree add --detach "$work" HEAD
+          trap 'cd "$ACADEMY_PERSISTENCE_64_SOURCE"; git worktree remove --force "$work"' EXIT
+          cd "$work"
+          node scripts/persistence-64-candidate.mjs
+          node scripts/persistence-64-suite.mjs "$SUITE"
+          test -s "$RUNNER_TEMP/candidate64-suite/suite.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate64-suite-${{ matrix.suite }}
+          path: |
+            ${{ runner.temp }}/candidate64.json
+            ${{ runner.temp }}/candidate64-suite/
+          if-no-files-found: error
+          retention-days: 30
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      ACADEMY_PERSISTENCE_64: YES
+      ENGINE: ${{ matrix.engine }}
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Install audited isolated browser
+        run: |
+          set -euo pipefail
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"; cd "$browser"
+          printf '{"name":"academy-candidate64-browser","version":"1.0.0","private":true}\n' > package.json
+          version=$(npm view playwright@1 version --json | node -e 'const fs=require("node:fs");const raw=JSON.parse(fs.readFileSync(0,"utf8"));const a=(Array.isArray(raw)?raw:[raw]).filter(x=>/^1\.\d+\.\d+$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));if(!a.length)throw Error("No browser candidate");process.stdout.write(a.at(-1))')
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
+          npm audit --audit-level=high --json > "$browser/npm-audit.json"
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps "$ENGINE"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Build exact combined candidate and check all routes
+        run: |
+          set -euo pipefail
+          export ACADEMY_PERSISTENCE_64_SOURCE="$(pwd -P)"
+          work="$RUNNER_TEMP/candidate64-worktree"
+          git worktree add --detach "$work" HEAD
+          trap 'cd "$ACADEMY_PERSISTENCE_64_SOURCE"; git worktree remove --force "$work"' EXIT
+          cd "$work"
+          npm ci
+          node scripts/persistence-64-candidate.mjs
+          npm run checkpoint:check
+          npm run build
+          npm run typecheck
+          node scripts/persistence-64-browser.mjs "$ENGINE"
+          test -s "$RUNNER_TEMP/candidate64-browser.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate64-browser-${{ matrix.engine }}
+          path: |
+            ${{ runner.temp }}/candidate64.json
+            ${{ runner.temp }}/candidate64-browser.json
+          if-no-files-found: error
+  setup-project:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [schema, relations, generation-config, seed]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: |
+          set -euo pipefail
+          bash scripts/qualify-prisma-topic-data.sh --setup-project "$MODE" 2>&1 | tee "$RUNNER_TEMP/setup.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-setup-${{ matrix.mode }}
+          path: ${{ runner.temp }}/setup.log
+          if-no-files-found: error
+  editable-learner:
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: ['13.02.01','13.02.02','13.02.03','13.02.04','13.02.05','13.02.06','13.02.07','13.02.08']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TOPIC: ${{ matrix.topic }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          set -euo pipefail
+          bash scripts/qualify-prisma-topic-data.sh --learner-self-test "$TOPIC" 2>&1 | tee "$RUNNER_TEMP/learner.log"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-learner-${{ matrix.topic }}
+          path: ${{ runner.temp }}/learner.log
+          if-no-files-found: error
+  consolidate:
+    needs: [suite,browser,setup-project,editable-learner]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/candidate64-inputs
+      - run: node scripts/persistence-64-consolidate.mjs "$RUNNER_TEMP/candidate64-inputs" "$RUNNER_TEMP/candidate64-summary.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: persistence-64-consolidated-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate64-summary.json
+          if-no-files-found: error
+          retention-days: 30
