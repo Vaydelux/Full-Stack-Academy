@@ -13,7 +13,7 @@ else
 fi
 cd "$(dirname "$0")/.."
 id=$1
-[[ "$id" =~ ^12\.(04\.0[1-8]|05\.0[5678])$ ]]
+[[ "$id" =~ ^12\.(04\.0[1-8]|05\.0[3-8])$ ]]
 [[ -z "${DOCKER_HOST:-}" && -z "${DOCKER_CONTEXT:-}" ]]
 [[ "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" == unix://* ]]
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"

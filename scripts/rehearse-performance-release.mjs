@@ -54,10 +54,14 @@ const sitemap='src/app/sitemap.ts';writes.set(sitemap,read(sitemap).replace('...
 writes.set('docs/checkpoint.json',enc(markP1ReviewFixture(cp,'12.04 performance release rehearsal')));
 assert.equal(writes.size,62);
 for(const [path,value] of writes){const file=join(root,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,value);}
-const verify=()=>{assertP1Checkout(root,{reviewOnly:true,expectedHead:head,allowedChanges:new Set(writes.keys())});verifyProjectionOnDisk(writes,read);};
+// Keep the production projection path policy strict. This exact dynamic route
+// is the only bracketed path in the detached fixture; bind its bytes separately.
+const fingerprintWrites=new Map([...writes].filter(([path])=>path!==route));
+assert.equal(fingerprintWrites.size,writes.size-1);
+const verify=()=>{assertP1Checkout(root,{reviewOnly:true,expectedHead:head,allowedChanges:new Set(writes.keys())});verifyProjectionOnDisk(fingerprintWrites,read);assert.equal(read(route),writes.get(route),'Review route drift');};
 verify();
 const mdx=readdirSync(join(root,'src/content/lessons')).filter(n=>n.endsWith('.meta.json')).map(n=>JSON.parse(read('src/content/lessons/'+n)).id);
 const authored=read('src/lib/academy/authored-content.ts').match(/export const AUTHORED_LESSON_IDS\s*=\s*\[([^\]]+)\]/);assert.ok(authored);
 assert.equal(mdx.length,417);assert.equal(new Set([...mdx,...[...authored[1].matchAll(/'([^']+)'/g)].map(m=>m[1])]).size,418);
 for(const script of ['build','typecheck']){execFileSync('npm',['run',script],{cwd:root,stdio:'inherit',timeout:1200000});verify();}
-writeFileSync(join(process.env.RUNNER_TEMP,'performance-release-rehearsal.json'),enc({commit:head,baseline:410,target:418,topics:ids,receipts,projection:projectionFingerprint(writes),reviewOnly:true,publicationApproved:false,fullOfflineGatePassed:false,humanReview:false}),{flag:'wx'});
+writeFileSync(join(process.env.RUNNER_TEMP,'performance-release-rehearsal.json'),enc({commit:head,baseline:410,target:418,topics:ids,receipts,projection:{...projectionFingerprint(fingerprintWrites),reviewRouteSha256:hash(writes.get(route)),totalFiles:writes.size},reviewOnly:true,publicationApproved:false,fullOfflineGatePassed:false,humanReview:false}),{flag:'wx'});

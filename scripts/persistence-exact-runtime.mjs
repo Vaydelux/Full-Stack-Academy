@@ -9,7 +9,7 @@ import {performance} from 'node:perf_hooks';
 import {connectionEnvironment,runSqlPair} from './persistence-sql-runner.mjs';
 import {latencySummary} from './pg-performance-evidence.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),read=p=>readFileSync(join(root,p),'utf8'),hash=x=>createHash('sha256').update(x).digest('hex');
-export const supported=['12.04.01','12.04.02','12.04.03','12.04.04','12.04.05','12.04.06','12.04.07','12.04.08','12.05.05','12.05.06','12.05.07','12.05.08'];
+export const supported=['12.04.01','12.04.02','12.04.03','12.04.04','12.04.05','12.04.06','12.04.07','12.04.08','12.05.03','12.05.04','12.05.05','12.05.06','12.05.07','12.05.08'];
 export function loadContract(id,readSource=read){
  assert.ok(supported.includes(id));const folder=id.startsWith('12.04')?'postgresql-performance':'postgresql-operations',manifest=JSON.parse(readSource('examples/'+folder+'/module.json'));
  const topic=manifest.lessons.find(t=>t.id===id);assert.ok(topic);const base='drafts/postgresql/labs/'+topic.slug+'/',lesson='drafts/postgresql/lessons/'+id+'.mdx',acceptance=base+(topic.qualificationKind==='sql-contract'?'acceptance.sql':'acceptance.md');
@@ -20,6 +20,7 @@ export function loadContract(id,readSource=read){
 }
 export function validateObservation(id,result){
  assert.ok(supported.includes(id));assert.equal(result.instructorPassed,true);assert.equal(result.starterDeficiencyObserved,true);assert.equal(result.publicationApproved,false);
+ if(['12.04.02','12.04.03','12.04.04','12.04.06','12.05.03','12.05.04'].includes(id)){assert.equal(result.starterRejected,true);assert.equal(result.scope,'single-session-sql');}
  if(id==='12.04.01'){assert.equal(result.plans.length,3);assert.equal(result.estimatedOnly,true);}
  if(id==='12.04.05')assert.deepEqual(result.scenarios.map(s=>[s.parents,s.redCalls,s.greenCalls,s.rows]),[[1,2,1,2],[10,11,1,20],[100,101,1,200]]);
  if(id==='12.04.07'){assert.equal(result.remaining,19500);assert.equal(result.vacuumObserved,true);}

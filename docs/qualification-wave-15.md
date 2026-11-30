@@ -1,0 +1,3 @@
+# Wave 15 — performance rehearsal correction and Operations module closure
+
+Wave 14 head 84d1cde4f09df211db55c08bd90611e8d2f31b6a: exact PostgreSQL run 46446871082 passed 12/12; both recovery fixes passed. P4 run 46446873041 passed 18/18 runtime suites and consolidation (64 unique topics in eight module packets). Browser run 46446871408 failed both jobs before compilation because the existing strict projection path policy rejects the exact Next.js dynamic route. The correction hashes the 61 normal paths with the unchanged validator and verifies/hash-binds the one known dynamic route separately. No broad path exception. Expanded exact matrix includes the 12.05.03 and .04 semantic SQL contracts, making 14 jobs. Publication remains blocked until complete release gates.
