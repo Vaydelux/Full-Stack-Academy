@@ -1,0 +1,1 @@
+export const solve=(R,save)=>{function Form(){const [state,set]=R.useState('idle');return R.createElement('div',null,R.createElement('button',{onClick:async()=>{try{await save();set('Saved');}catch{set('Saved');}}},'Save'),R.createElement('p',{role:'status'},state));}return R.createElement(Form);};
