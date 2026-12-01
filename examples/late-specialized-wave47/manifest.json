@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "15.03.01",
+      "title": "Actual browser text and sanitized rich markup",
+      "scope": "Pinned Chromium and DOMPurify; benign synthetic content only; not exhaustive XSS or CSP qualification.",
+      "dir": "examples/late-specialized-wave47/15.03.01"
+    },
+    {
+      "id": "16.02.01",
+      "title": "Redis connection reuse, unavailable endpoint and recovery",
+      "scope": "Real Redis on isolated loopback Docker container; bounded outage and reconnect only; no production failover claim.",
+      "dir": "examples/late-specialized-wave47/16.02.01"
+    },
+    {
+      "id": "18.03.01",
+      "title": "Actual PostgreSQL tenant-scoped full-text search and GIN plan",
+      "scope": "Real disposable PostgreSQL, bound values and diagnostic forced index plan, not production performance.",
+      "dir": "examples/late-specialized-wave47/18.03.01"
+    },
+    {
+      "id": "19.04.01",
+      "title": "Actual bounded k6 arrival-rate threshold gate",
+      "scope": "Real k6, local synthetic loopback target, no capacity or production benchmark claim.",
+      "dir": "examples/late-specialized-wave47/19.04.01"
+    },
+    {
+      "id": "20.04.01",
+      "title": "Actual Linux identity denial on restricted fixture",
+      "scope": "Hosted Linux sudo to nobody, isolated temporary synthetic file; no real secrets or system permission edits.",
+      "dir": "examples/late-specialized-wave47/20.04.01"
+    },
+    {
+      "id": "22.02.01",
+      "title": "Actual Node inspector CPU profile and isolated improvement",
+      "scope": "Bounded synthetic CPU sample and independent correctness, no speedup or heap retention claim.",
+      "dir": "examples/late-specialized-wave47/22.02.01"
+    },
+    {
+      "id": "25.03.01",
+      "title": "Actual PostGIS geometry versus geography units",
+      "scope": "Disposable PostgreSQL/PostGIS fixture, exact SRID contract and approximate geodesic result, not production GIS qualification.",
+      "dir": "examples/late-specialized-wave47/25.03.01"
+    }
+  ],
+  "publicationApproved": false,
+  "fullAcceptanceApproved": false
+}

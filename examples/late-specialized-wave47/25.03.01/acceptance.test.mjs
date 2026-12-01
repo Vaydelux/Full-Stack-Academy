@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+import {createRequire} from 'node:module';import {join} from 'node:path';const requireSpec=createRequire(join(process.env.ACADEMY_SPEC_ROOT,'package.json'));const {Client}=requireSpec('pg');async function openPg(){const url=new URL(process.env.ACADEMY_SPEC_PG);assert.equal(url.hostname,'127.0.0.1');const db=new Client({connectionString:url.href,connectionTimeoutMillis:3000,statement_timeout:5000});await db.connect();return db;}
+test("25.03.01 Actual PostGIS geometry versus geography units",{timeout:90000},async t=>{
+const db=await openPg();try{assert.match((await db.query('SELECT postgis_version() v')).rows[0].v,/^3\./);await db.query("CREATE TEMP TABLE points(a geometry(Point,4326),b geometry(Point,4326)); INSERT INTO points VALUES(ST_SetSRID(ST_MakePoint(0,0),4326),ST_SetSRID(ST_MakePoint(0,1),4326))");const v=await solve(db);assert.equal(v.degrees,1);assert.ok(v.meters>110000&&v.meters<112000);await assert.rejects(db.query("SELECT ST_Distance(ST_SetSRID(ST_MakePoint(0,0),4326),ST_SetSRID(ST_MakePoint(0,1),3857))"),/mixed SRID/i);}finally{await db.end();}
+});
