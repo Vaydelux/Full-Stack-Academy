@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { BookOpenText, Layers3, LibraryBig, Search } from 'lucide-react';
+import { BookOpenText, Search } from 'lucide-react';
 import { DocNavigation } from './DocNavigation';
 import { CopyCodeButton } from './CopyCodeButton';
 import { lessonMap, referenceCategories, TRACK_GROUPS, trackMap } from '@/lib/academy/curriculum';
 import type { CurriculumLesson } from '@/lib/academy/types';
 import type { AccessTopic } from '../../../scripts/curriculum-access.mjs';
 
-export function DocShell({ children, active, section = 'learn', activeCategory, catalog = [] }: { children: ReactNode; active?: string; section?: 'learn' | 'reference'; activeCategory?: string; catalog?: readonly AccessTopic<CurriculumLesson>[] }) {
+export function DocShell({ children, active, section = 'learn', activeCategory, catalog = [], showNavigation = true }: { children: ReactNode; active?: string; section?: 'learn' | 'reference'; activeCategory?: string; catalog?: readonly AccessTopic<CurriculumLesson>[]; showNavigation?: boolean }) {
   const current = active ? lessonMap.get(active) : undefined;
   const currentTopics = current ? catalog.filter(item => item.moduleId === current.moduleId) : [];
   const navLink = 'block min-w-0 break-words rounded-lg px-2.5 py-2 text-sm focus-visible:outline-2';
@@ -48,22 +48,17 @@ export function DocShell({ children, active, section = 'learn', activeCategory, 
           <Link href="/" className="flex items-center gap-2 text-sm font-extrabold tracking-tight hover:text-cyan-600 dark:hover:text-[#7DEBFF]">
             <BookOpenText aria-hidden="true" size={18} /> Full-Stack Academy
           </Link>
-          <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold sm:ml-auto sm:w-auto sm:text-sm">
-            <Link href="/learn" className="flex items-center gap-1 hover:text-cyan-600 dark:hover:text-[#7DEBFF]">
-              <Layers3 size={15} aria-hidden="true" /> Curriculum
-            </Link>
-            <Link href="/learn/dashboard" className="flex items-center gap-1 hover:text-cyan-600 dark:hover:text-[#7DEBFF]">My progress</Link>
-            <Link href="/learn/projects" className="flex items-center gap-1 hover:text-cyan-600 dark:hover:text-[#7DEBFF]">Projects</Link>
-            <Link href="/reference" className="flex items-center gap-1 hover:text-cyan-600 dark:hover:text-[#7DEBFF]">
-              <LibraryBig size={15} aria-hidden="true" /> Reference
-            </Link>
-            <Link href="/" className="flex min-h-9 items-center font-semibold hover:underline">Workspace</Link>
-            <Link href="/search" className="flex min-h-9 items-center gap-1 rounded-lg px-2 hover:underline"><Search size={15} aria-hidden="true" /> Search</Link>
+          <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold sm:ml-auto sm:w-auto">
+            <Link href="/learn" className="inline-flex min-h-9 items-center hover:underline">Learn</Link>
+            <Link href="/learn/projects" className="inline-flex min-h-9 items-center hover:underline">Practice</Link>
+            <Link href="/learn/dashboard" className="inline-flex min-h-9 items-center hover:underline">Progress</Link>
+            <Link href="/reference" className="inline-flex min-h-9 items-center hover:underline">Reference</Link>
+            <Link href="/search" aria-label="Search academy" className="inline-flex min-h-9 items-center gap-1 hover:underline"><Search size={16} aria-hidden="true"/><span className="hidden sm:inline">Search</span></Link>
           </div>
         </nav>
       </header>
-      <div className="mx-auto grid max-w-[1440px] gap-5 px-4 py-5 lg:gap-8 lg:py-8 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <DocNavigation key={`${section}:${active ?? activeCategory ?? ''}`} title={navigationTitle}>{navigation}</DocNavigation>
+      <div className={showNavigation?"mx-auto grid max-w-[1440px] gap-5 px-4 py-5 lg:gap-8 lg:py-8 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)]":"mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:py-10"}>
+        {showNavigation&&<DocNavigation key={`${section}:${active ?? activeCategory ?? ''}`} title={navigationTitle}>{navigation}</DocNavigation>}
         <main id="doc-main" tabIndex={-1} className="academy-doc-main min-w-0 scroll-mt-32 break-words pb-20">
           {children}
         </main>

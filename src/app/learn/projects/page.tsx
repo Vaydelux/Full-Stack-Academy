@@ -19,10 +19,10 @@ const capstonePhases = [
 
 export default function PracticeProjectsPage() {
   return (
-    <DocShell>
+    <DocShell showNavigation={false}>
       <nav aria-label="Breadcrumb" className="mb-6 text-xs text-slate-500"><Link href="/learn" className="hover:underline">Curriculum</Link> / Practice projects</nav>
       <p className="text-xs font-extrabold uppercase tracking-[.2em] text-cyan-700 dark:text-cyan-300">Build and debug</p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Practice projects</h1>
+      <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Practice projects</h1><div className="mt-4 flex flex-wrap gap-3"><Link href="/learn/reading/supplements" className="inline-flex min-h-11 items-center rounded-lg bg-cyan-700 px-4 text-sm font-semibold text-white">Practice exercises</Link><Link href="/workspace" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold dark:border-white/20">Open coding workspace</Link></div>
       <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">Use complete, inspectable local project fixtures to connect individual concepts to real HTTP behavior. These projects are source examples, not automatically graded academy lessons or cloud-hosted sandboxes.</p>
       <section aria-labelledby="project-list-title" className="mt-9">
         <h2 id="project-list-title" className="mb-4 text-xl font-bold">Available local source projects</h2>

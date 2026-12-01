@@ -79,3 +79,10 @@ test('workspace progress counts actual access and preserves separate completion 
  assert.equal(finished.done,889);assert.equal(finished.nextId,null);
  assert.deepEqual(workspaceCoverage([{id:'a',access:'planned'}],{a:true},['a']),{available:0,guided:0,reading:0,guidedDone:0,readingDone:0,done:0,nextId:null});
 });
+
+test('default home is course-first and existing practice deep links remain compatible',()=>{
+ const home=read('src/app/page.tsx'),course=read('src/app/learn/page.tsx'),workspace=read('src/app/workspace/page.tsx');
+ assert.match(home,/redirect\('\/learn'\)/);assert.match(home,/redirect\('\/workspace\?/);assert.match(workspace,/<WorkspaceCourseProvider/);
+ assert.match(course,/data-course-home/);assert.match(course,/<CourseStart/);assert.match(course,/showNavigation=\{false\}/);assert.match(course,/data-course-track/);
+ assert.match(read('src/app/learn/[lessonId]/page.tsx'),/\/workspace\?lesson=/);
+});

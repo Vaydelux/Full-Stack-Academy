@@ -39,7 +39,7 @@ export function PublishedLessonExplorer({ catalog, edition = 'published' }: { ca
       </p>
       {unified && <label htmlFor="lesson-explorer-access" className="mt-4 flex max-w-xs flex-col gap-1.5 text-xs font-semibold">Learning availability
         <select id="lesson-explorer-access" value={access} onChange={e => { const value = e.target.value; if (value === 'all' || value === 'published' || value === 'reading' || value === 'planned') { setAccess(value); setVisible(12); } }} className={controlClass + ' w-full'}>
-          <option value="all">All topics</option><option value="published">Guided lessons</option><option value="reading">Independent study</option><option value="planned">Planned</option>
+          <option value="all">All topics</option><option value="published">Guided lessons</option><option value="reading">Independent study</option>{catalog.some(item=>item.access==='planned')&&<option value="planned">Planned</option>}
         </select>
       </label>}
       <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,235px)_minmax(0,165px)]">
@@ -86,7 +86,7 @@ export function PublishedLessonExplorer({ catalog, edition = 'published' }: { ca
                 {unified && <p className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">{lesson.access === 'published' ? 'Guided lesson' : lesson.access === 'reading' ? 'Independent study' : 'Planned · not available'}</p>}
                 <p className="mt-2 line-clamp-2 text-xs leading-6 text-slate-600 dark:text-slate-400">{lesson.description || lesson.moduleTitle}</p>
                 <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-semibold text-cyan-700 group-hover:underline dark:text-cyan-300">
-                  {unified ? lesson.access === 'published' ? 'Open lesson' : lesson.access === 'reading' ? 'Start independent study' : 'View topic and references' : reading ? 'Read article · lab pending' : 'Open lesson'} <ArrowRight size={14} aria-hidden="true" />
+                  {unified ? lesson.access === 'published' ? 'Open lesson' : lesson.access === 'reading' ? 'Start independent study' : 'View topic and references' : reading ? 'Open reading lesson' : 'Open lesson'} <ArrowRight size={14} aria-hidden="true" />
                 </span>
               </Link>
             </li>
@@ -97,7 +97,7 @@ export function PublishedLessonExplorer({ catalog, edition = 'published' }: { ca
         className={controlClass + ' mt-5 font-semibold hover:border-cyan-500'}>
         Show more lessons ({result.total - result.items.length} remaining)
       </button>}
-      <p className="mt-4 text-xs leading-5 text-slate-500">{unified ? 'Reading and planned topics never award course credit or enter the published sitemap.' : reading ? 'Reading editions are not included in the published sitemap or progress registry.' : 'All published lesson URLs remain included in the sitemap; search filters only change what is displayed here.'}</p>
+      <p className="mt-4 text-xs leading-5 text-slate-500">{unified ? 'Independent study tracks personal learning separately from guided assessment.' : reading ? 'Reading editions are not included in the published sitemap or progress registry.' : 'All published lesson URLs remain included in the sitemap; search filters only change what is displayed here.'}</p>
     </section>
   );
 }

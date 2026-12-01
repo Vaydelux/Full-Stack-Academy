@@ -1,8 +1,12 @@
-import Workspace from '@/components/workspace/Workspace';
-import { WorkspaceCourseProvider } from '@/components/workspace/WorkspaceCourseContext';
-import { readCurriculumAccess } from '@/lib/academy/course-progress-server';
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-  const catalog=readCurriculumAccess().map(({id,access})=>({id,access}));
-  return <WorkspaceCourseProvider catalog={catalog}><Workspace /></WorkspaceCourseProvider>;
+// Keep old shared lesson links working, while the default entry is the course.
+export default async function Home({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ const params=await searchParams;
+ if(typeof params.lesson==='string'&&/^\d{2}\.\d{2}\.\d{2}$/.test(params.lesson)){
+  const query=new URLSearchParams({lesson:params.lesson});
+  if(params.mode==='practice')query.set('mode','practice');
+  redirect('/workspace?'+query.toString());
+ }
+ redirect('/learn');
 }

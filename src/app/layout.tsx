@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: getPublicOrigin() ? new URL(getPublicOrigin()!) : undefined,
   title: 'Full-Stack Engineering Academy',
   description:
-    'Enterprise full-stack curriculum workspace: 28 tracks, 111 modules, 889 planned topics, 303 indexed references, and interactive authored sample labs.',
+    'Learn full-stack engineering: 28 tracks, 111 modules, 889 authored topics, practical exercises and 303 technical references.',
 };
 
 export const viewport: Viewport = {
