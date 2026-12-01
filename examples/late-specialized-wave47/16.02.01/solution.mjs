@@ -1,1 +1,1 @@
-export const solve=make=>{const c=make();return {async start(){await c.connect();},async read(){try{return await c.client('ID');}catch{return 'fallback';}},async reconnect(){c.disconnect();await c.connect();},close(){c.disconnect();}};};
+export const solve=make=>{const c=make();return {async start(){await c.connect();},async read(){try{return await c.client('ID');}catch{return 'fallback';}},async reconnect(){if(c.status!=='end'){const ended=new Promise(resolve=>c.once('end',resolve));c.disconnect();await ended;}await c.connect();},close(){c.disconnect();}};};
