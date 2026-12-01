@@ -1,0 +1,1 @@
+export function correlate(api,tracer,root,error){const span=tracer.startSpan('dependency',{},api.trace.setSpan(api.context.active(),root));span.setStatus({code:api.SpanStatusCode.ERROR});span.end();return {trace:root.spanContext().traceId,code:error.code}}

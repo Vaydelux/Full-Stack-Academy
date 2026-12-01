@@ -1,0 +1,95 @@
+name: Wave 52 P5 P6 specialized runtime acceptance
+on:
+  push:
+    branches: [qualification/wave52-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-specialized-wave52-p56.yml'
+      - 'scripts/late-specialized-red-green-wave52-p56.mjs'
+      - 'examples/late-specialized-wave52-p56/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - topic: '16.02.05'
+            kind: docker
+          - topic: '17.03.08'
+            kind: yjs
+          - topic: '18.01.05'
+            kind: ffmpeg
+          - topic: '18.02.02'
+            kind: email
+          - topic: '18.03.06'
+            kind: meili
+          - topic: '20.04.06'
+            kind: tofu
+          - topic: '21.01.08'
+            kind: otel
+          - topic: '22.01.02'
+            kind: esbuild
+          - topic: '22.01.03'
+            kind: browser
+          - topic: '22.01.07'
+            kind: browser
+          - topic: '22.03.04'
+            kind: node
+          - topic: '23.04.04'
+            kind: nats
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Isolate dependency root
+        run: |
+          root="$RUNNER_TEMP/spec"
+          mkdir -p "$root"
+          printf '{"private":true}\n' > "$root/package.json"
+          printf 'ACADEMY_SPEC_ROOT=%s\n' "$root" >> "$GITHUB_ENV"
+      - if: matrix.kind == 'docker' || matrix.kind == 'meili' || matrix.kind == 'nats'
+        run: test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+      - if: matrix.kind == 'docker'
+        run: docker pull redis:7.4
+      - if: matrix.kind == 'meili'
+        run: docker pull getmeili/meilisearch:v1.15.2
+      - if: matrix.kind == 'nats'
+        run: |
+          docker pull nats:2.10-alpine
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund nats@2.29.3
+      - if: matrix.kind == 'yjs'
+        run: npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund yjs@13.6.27
+      - if: matrix.kind == 'email'
+        run: npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund react@19.3.1 react-dom@19.3.1
+      - if: matrix.kind == 'otel'
+        run: npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund @opentelemetry/api@1.9.0 @opentelemetry/sdk-trace-base@2.1.0
+      - if: matrix.kind == 'esbuild'
+        run: npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --no-audit --no-fund esbuild@0.28.2
+      - if: matrix.kind == 'browser'
+        run: |
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          "$ACADEMY_SPEC_ROOT/node_modules/.bin/playwright" install --with-deps chromium
+      - if: matrix.kind == 'ffmpeg'
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - if: matrix.kind == 'tofu'
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: '1.9.0'
+          tofu_wrapper: false
+      - if: matrix.kind == 'nats' || matrix.kind == 'yjs' || matrix.kind == 'email' || matrix.kind == 'otel' || matrix.kind == 'esbuild' || matrix.kind == 'browser'
+        run: npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+      - run: node scripts/late-specialized-red-green-wave52-p56.mjs "${{ matrix.topic }}" "$RUNNER_TEMP/acceptance.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave52-specialized-p56-${{ matrix.topic }}
+          path: ${{ runner.temp }}/acceptance.json
+          if-no-files-found: error
+          retention-days: 30

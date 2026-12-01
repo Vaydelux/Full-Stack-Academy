@@ -1,0 +1,1 @@
+export function markup(){return '<button id="next">Next</button><ul id="rows"></ul><script>let start=0;const draw=()=>rows.innerHTML=Array.from({length:10},(_,i)=>"<li>Row "+(start+i+1)+"</li>").join("");draw();next.onclick=()=>{start+=10;draw()};</script>'}
