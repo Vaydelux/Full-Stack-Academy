@@ -1,0 +1,76 @@
+name: Wave 53 comprehensive reference and semantic review triage
+on:
+  push:
+    branches: [qualification/wave53-review-qualification]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node --test tests/wave53-review-core.test.mjs
+  review:
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5, P6, P7]
+        kind: [reference, semantic]
+    env:
+      PHASE: ${{ matrix.phase }}
+      KIND: ${{ matrix.kind }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          set -euo pipefail
+          if [[ "$KIND" == reference ]]; then
+            node scripts/wave53-reference-content-review.mjs "$PHASE" "$RUNNER_TEMP/review"
+          else
+            node scripts/wave53-semantic-review.mjs "$PHASE" "$RUNNER_TEMP/review"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave53-${{ matrix.kind }}-${{ matrix.phase }}
+          path: ${{ runner.temp }}/review/*-review.json
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    needs: review
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave53-*
+          path: ${{ runner.temp }}/inputs
+      - run: node scripts/wave53-assemble-review.mjs "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/ledger"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave53-complete-review-ledger
+          path: ${{ runner.temp }}/ledger/review-ledger.json
+          if-no-files-found: error
+          retention-days: 30
