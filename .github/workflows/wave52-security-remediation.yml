@@ -1,0 +1,94 @@
+name: Wave 52 cross-spawn dependency remediation candidate
+on:
+  push:
+    branches: [qualification/wave52-security-remediation]
+    paths:
+      - '.github/workflows/wave52-security-remediation.yml'
+      - 'scripts/wave52-security-remediation.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [application, prisma]
+    env:
+      TARGET: ${{ matrix.target }}
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Generate exact patched lock in disposable checkout
+        run: |
+          set -euo pipefail
+          root=.
+          if [[ "$TARGET" == prisma ]]; then root=examples/p4-runtime/prisma; fi
+          out="$RUNNER_TEMP/security-candidate"
+          mkdir "$out"
+          cp "$root/package.json" "$out/original-package.json"
+          cp "$root/package-lock.json" "$out/original-package-lock.json"
+          (cd "$root"; npm pkg set overrides.cross-spawn=7.1.0; npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+          node scripts/wave52-security-remediation.mjs "$root" "$out"
+          (cd "$root"; npm audit --audit-level=high --json > "$out/audit.json"; npm ci --ignore-scripts --no-audit --no-fund)
+          cmp "$root/package.json" "$out/package.json"
+          cmp "$root/package-lock.json" "$out/package-lock.json"
+      - if: matrix.target == 'application'
+        name: Application regression against patched candidate
+        run: |
+          npm run verify:content
+          npm run checkpoint:check
+          node scripts/verify-supplementary-review-wave52.mjs
+          npm run typecheck
+          npm run lint
+          npm run build
+      - if: matrix.target == 'prisma'
+        name: Guarded original Prisma runtime qualification
+        run: |
+          set -euo pipefail
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          [[ "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" == unix://* ]]
+          export POSTGRES_PASSWORD=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+          password=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          echo "::add-mask::$password"
+          port=$(node -e 'const s=require("node:net").createServer();s.listen(0,"127.0.0.1",()=>{process.stdout.write(String(s.address().port));s.close()})')
+          cid=$(docker run --rm -d --network host -e POSTGRES_PASSWORD postgres:17 -c listen_addresses=127.0.0.1 -c "port=$port")
+          unset POSTGRES_PASSWORD
+          trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+          ready=0
+          for i in {1..60}; do if docker exec "$cid" pg_isready -h 127.0.0.1 -p "$port" -U postgres >/dev/null; then ready=1; break; fi; sleep 1; done
+          test "$ready" = 1
+          docker exec -i "$cid" psql -X -h /var/run/postgresql -p "$port" -v ON_ERROR_STOP=1 -U postgres -d postgres <<SQL
+          CREATE ROLE academy_prisma LOGIN PASSWORD '$password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+          CREATE DATABASE academy_test_prisma OWNER academy_prisma;
+          REVOKE ALL ON DATABASE academy_test_prisma FROM PUBLIC;
+          SQL
+          export ACADEMY_PRISMA_ISOLATED=YES
+          export ACADEMY_PRISMA_URL="postgres://academy_prisma:$password@127.0.0.1:$port/academy_test_prisma"
+          unset password
+          node examples/p4-runtime/prisma/qualify.mjs
+      - name: Check candidate bytes and emit receipt
+        run: |
+          set -euo pipefail
+          root=.
+          if [[ "$TARGET" == prisma ]]; then root=examples/p4-runtime/prisma; fi
+          out="$RUNNER_TEMP/security-candidate"
+          cmp "$root/package.json" "$out/package.json"
+          cmp "$root/package-lock.json" "$out/package-lock.json"
+          node -e 'const fs=require("node:fs"),p=process.argv[1],r=JSON.parse(fs.readFileSync(p+"/candidate.json"));fs.writeFileSync(p+"/receipt.json",JSON.stringify({...r,commit:process.env.GITHUB_SHA,target:process.env.TARGET,auditPassed:true,regressionPassed:true,publicationApproved:false},null,2)+"\n")' "$out"
+          cat "$out/receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave52-security-candidate-${{ matrix.target }}
+          path: ${{ runner.temp }}/security-candidate/
+          if-no-files-found: error
+          retention-days: 30
