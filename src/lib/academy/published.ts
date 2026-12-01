@@ -1,3 +1,4 @@
+import { assessmentPolicy } from './assessment-policy.mjs';
 import persistenceMeta140401 from '@/content/lessons/14.04.01.meta.json';
 import persistenceMeta140402 from '@/content/lessons/14.04.02.meta.json';
 import persistenceMeta140403 from '@/content/lessons/14.04.03.meta.json';
@@ -515,4 +516,10 @@ export const PUBLISHED_LESSON_IDS = [...new Set([...AUTHORED_LESSON_IDS, ...MDX_
 export const isPublishedLesson = (id: string) => PUBLISHED_LESSON_IDS.includes(id);
 export function lessonRubric(id: string): string[] | undefined {
   return LOCAL_LAB_LESSONS.find(meta => meta.id === id)?.rubric ?? AUTHORED_LESSONS[id]?.challenge.rubric;
+}
+
+export { assessmentSatisfied } from './assessment-policy.mjs';
+export function lessonAssessmentPolicy(id: string) {
+  const meta = MDX_METADATA.get(id) as {assessmentKind?: unknown; assessmentRevision?: unknown} | undefined;
+  return assessmentPolicy(meta);
 }
