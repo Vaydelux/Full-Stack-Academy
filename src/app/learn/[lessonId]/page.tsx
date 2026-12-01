@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
   const authored = AUTHORED_LESSONS[lessonId];
   const mdxMeta = MDX_METADATA.get(lessonId);
   if (!lesson) return { title: 'Lesson not found', robots: { index: false } };
-  if (!authored && !mdxMeta && readReadingLesson(lessonId)) return { title: lesson.title + ' — Reading Edition | Full-Stack Engineering Academy', description: 'Read the authored manuscript; editorial and lab qualification remain pending. No course credit.', robots: { index: false, follow: true } };
+  if (!authored && !mdxMeta && readReadingLesson(lessonId)) return { title: lesson.title + ' — Reading Edition | Full-Stack Engineering Academy', description: 'Read the lesson, work through examples and practice independently. Personal study marks are not formal course credit.', robots: { index: false, follow: true } };
   return {
     title: `${mdxMeta?.title ?? authored?.headline ?? lesson.title} | Full-Stack Engineering Academy`,
     description: mdxMeta?.description ?? authored?.subtitle ?? `Planned lesson: ${lesson.title}. This topic has not yet been authored or reviewed.`,
