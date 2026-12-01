@@ -1,0 +1,1 @@
+export async function apply(db,id,rev,state,paid){await db.query('INSERT INTO billing VALUES($1,$2,$3,$4) ON CONFLICT(id) DO UPDATE SET rev=excluded.rev,state=excluded.state,paid=excluded.paid',[id,rev,state,paid])}

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
+import {writeFile,readFile,readdir,open} from 'node:fs/promises';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+const temp=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy51-'));try{await work(dir)}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {verify}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("20.02.06 Artifact bytes and source binding",{timeout:15000},async()=>{const b=Buffer.from('build'),receipt={commit:'a',digest:createHash('sha256').update(b).digest('hex')};assert.equal(verify(b,receipt,'a'),true);assert.equal(verify(Buffer.from('changed'),receipt,'a'),false);assert.equal(verify(b,receipt,'b'),false)});

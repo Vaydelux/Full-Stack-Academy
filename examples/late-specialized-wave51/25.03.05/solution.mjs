@@ -1,0 +1,1 @@
+export async function add(db,lon,lat){if(!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lon)>180||Math.abs(lat)>90)return false;await db.query('INSERT INTO points VALUES(ST_SetSRID(ST_MakePoint($1,$2),4326))',[lon,lat]);return true}

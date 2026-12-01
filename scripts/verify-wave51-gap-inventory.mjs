@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {topicModules,topicIds,topicPlan} from './late-topic-exercises.mjs';
+const read=p=>JSON.parse(readFileSync(p)),i=read('docs/qualification-wave51-gap-inventory.json'),prior=read('docs/qualification-wave50-review-catalog.json').topics,local=read('examples/late-alignment-wave51/manifest.json').topics,host=read('examples/late-specialized-wave51/manifest.json').topics;
+const ids=topicModules.flatMap(topicIds).sort(),phase=id=>Number(id.slice(0,2))<=18?'P5':Number(id.slice(0,2))<=23?'P6':'P7';
+assert.equal(ids.length,399);assert.equal(i.publicationApproved,false);assert.equal(i.creditEnabled,false);assert.equal(prior.length,200);assert.equal(local.length,45);assert.equal(host.length,30);
+const labels=new Map();for(const [rows,label] of [[prior,'wave50-reconciled'],[local,'wave51-local-candidate'],[host,'wave51-hosted-candidate']])for(const r of rows){assert.ok(ids.includes(r.id));assert.ok(!labels.has(r.id),'duplicate candidate '+r.id);labels.set(r.id,label);}
+assert.equal(labels.size,275);assert.deepEqual(i.topics.map(x=>x.id),ids);
+for(const row of i.topics){assert.equal(row.title,topicPlan(row.id).title);assert.equal(row.phase,phase(row.id));assert.equal(row.sourceStatus,labels.get(row.id)??'unimplemented');}
+const result={};for(const p of ['P5','P6','P7']){const rows=i.topics.filter(x=>x.phase===p);result[p]={total:rows.length,baseline:rows.filter(x=>x.sourceStatus==='wave50-reconciled').length,local:rows.filter(x=>x.sourceStatus==='wave51-local-candidate').length,hosted:rows.filter(x=>x.sourceStatus==='wave51-hosted-candidate').length,remaining:rows.filter(x=>x.sourceStatus==='unimplemented').length};}
+assert.deepEqual(result,{P5:{total:119,baseline:73,local:15,hosted:5,remaining:26},P6:{total:144,baseline:69,local:15,hosted:10,remaining:50},P7:{total:136,baseline:58,local:15,hosted:15,remaining:48}});
+console.log(JSON.stringify({result,publicationApproved:false,creditEnabled:false}));

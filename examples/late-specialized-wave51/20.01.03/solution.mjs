@@ -1,0 +1,1 @@
+export function config(){return {services:{db:{image:'alpine:3.22',command:['sh','-c','sleep 2; touch /tmp/ready; sleep 60'],healthcheck:{test:['CMD','test','-f','/tmp/ready'],interval:'1s',timeout:'1s',retries:15}},api:{image:'alpine:3.22',command:['sh','-c','sleep 60'],depends_on:{db:{condition:'service_healthy'}}}}}}

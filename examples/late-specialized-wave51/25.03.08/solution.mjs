@@ -1,0 +1,1 @@
+export async function search(db,tenant,limit){return (await db.query('SELECT id FROM points WHERE tenant=$1 AND ST_DWithin(geom::geography,ST_SetSRID(ST_Point(0,0),4326)::geography,2000) ORDER BY ST_Distance(geom::geography,ST_SetSRID(ST_Point(0,0),4326)::geography),id LIMIT $2',[tenant,Math.min(limit,2)])).rows.map(x=>x.id)}

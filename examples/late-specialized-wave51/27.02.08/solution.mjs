@@ -1,0 +1,1 @@
+export async function read(db,actor){if(!actor)return {status:401};const rows=(await db.query('SELECT id,title FROM tasks WHERE tenant=$1 ORDER BY id',[actor])).rows;return rows.length?{status:200,body:rows}:{status:404}}

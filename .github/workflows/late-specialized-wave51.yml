@@ -1,0 +1,177 @@
+name: Wave 51 specialized service runtime acceptance
+on:
+  push:
+    branches: [qualification/wave51-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-specialized-wave51.yml'
+      - 'scripts/late-specialized-red-green-wave51.mjs'
+      - 'examples/late-specialized-wave51/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - topic: '16.04.06'
+            kind: bullmq
+          - topic: '17.03.04'
+            kind: yjs
+          - topic: '17.03.07'
+            kind: yjs
+          - topic: '17.02.05'
+            kind: pg
+          - topic: '18.01.07'
+            kind: bullmq
+          - topic: '19.03.01'
+            kind: nest
+          - topic: '19.03.02'
+            kind: nest
+          - topic: '19.03.03'
+            kind: nest
+          - topic: '19.03.08'
+            kind: nestpg
+          - topic: '20.01.03'
+            kind: docker
+          - topic: '20.01.08'
+            kind: docker
+          - topic: '20.04.02'
+            kind: docker
+          - topic: '21.01.04'
+            kind: otel
+          - topic: '21.01.05'
+            kind: otel
+          - topic: '22.02.02'
+            kind: fastify
+          - topic: '25.01.04'
+            kind: pg
+          - topic: '25.01.05'
+            kind: clickhouse
+          - topic: '25.01.08'
+            kind: pg
+          - topic: '25.03.05'
+            kind: postgis
+          - topic: '25.03.08'
+            kind: postgis
+          - topic: '26.01.06'
+            kind: pg
+          - topic: '26.01.07'
+            kind: pg
+          - topic: '26.02.08'
+            kind: pg
+          - topic: '26.03.08'
+            kind: pg
+          - topic: '26.04.08'
+            kind: pg
+          - topic: '27.02.02'
+            kind: nest
+          - topic: '27.02.07'
+            kind: nestpg
+          - topic: '27.02.08'
+            kind: nestpg
+          - topic: '27.03.05'
+            kind: ws
+          - topic: '27.01.07'
+            kind: browser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Configure isolated dependency root
+        run: printf 'ACADEMY_SPEC_ROOT=%s/spec\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - if: matrix.kind == 'bullmq'
+        run: |
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund ioredis@5.8.2 bullmq@6.7.8
+          npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+          cid=$(docker run -d --label academy.wave51=redis -p 127.0.0.1::6379 redis:7.4 redis-server --maxmemory-policy noeviction)
+          printf '%s\n' "$cid" > "$RUNNER_TEMP/container-id"
+          for i in {1..60}; do if docker exec "$cid" redis-cli ping | grep -Fxq PONG; then break; fi; sleep 1; done
+          port=$(docker port "$cid" 6379/tcp | sed 's/127.0.0.1://')
+          printf 'ACADEMY_SPEC_CONTAINER=%s\nACADEMY_SPEC_REDIS=redis://127.0.0.1:%s/0\n' "$cid" "$port" >> "$GITHUB_ENV"
+      - if: matrix.kind == 'pg' || matrix.kind == 'postgis' || matrix.kind == 'nestpg'
+        env:
+          KIND: ${{ matrix.kind }}
+        run: |
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund pg@8.23.1
+          npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+          export POSTGRES_PASSWORD=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          image=postgres:17
+          if [[ "$KIND" == postgis ]]; then image=postgis/postgis:17-3.5; fi
+          cid=$(docker run -d --label academy.wave51=postgres -e POSTGRES_PASSWORD -p 127.0.0.1::5432 "$image")
+          printf '%s\n' "$cid" > "$RUNNER_TEMP/container-id"
+          for i in {1..60}; do if docker exec "$cid" pg_isready -h 127.0.0.1 -U postgres >/dev/null; then break; fi; sleep 1; done
+          port=$(docker port "$cid" 5432/tcp | sed 's/127.0.0.1://')
+          password=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+          echo "::add-mask::$password"
+          docker exec -i "$cid" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 <<SQL
+          CREATE ROLE academy_fixture LOGIN PASSWORD '$password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+          GRANT CONNECT,TEMPORARY ON DATABASE postgres TO academy_fixture;
+          SQL
+          printf 'ACADEMY_SPEC_PG=postgres://academy_fixture:%s@127.0.0.1:%s/postgres\n' "$password" "$port" >> "$GITHUB_ENV"
+      - if: matrix.kind == 'docker'
+        run: |
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          docker info >/dev/null
+          docker pull alpine:3.22
+          docker pull redis:7.4
+      - if: matrix.kind == 'nest' || matrix.kind == 'nestpg'
+        run: |
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund @nestjs/common@12.6.2 @nestjs/core@12.6.2 @nestjs/testing@12.6.2 @nestjs/platform-express@12.6.2 reflect-metadata@0.2.2 rxjs@7.8.2
+          npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+      - if: matrix.kind == 'yjs'
+        run: |
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund yjs@13.6.27
+          npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+      - if: matrix.kind == 'otel'
+        run: |
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund @opentelemetry/api@1.9.0 @opentelemetry/sdk-trace-base@2.1.0 @opentelemetry/resources@2.1.0
+          npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+      - if: matrix.kind == 'fastify'
+        run: |
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund fastify@5.12.8 express@5.3.0
+          npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+      - if: matrix.kind == 'ws'
+        run: |
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund ws@8.23.0
+          npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+      - if: matrix.kind == 'browser'
+        run: |
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+          "$ACADEMY_SPEC_ROOT/node_modules/.bin/playwright" install --with-deps chromium
+      - if: matrix.kind == 'docker' || matrix.kind == 'clickhouse'
+        run: |
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          mkdir -p "$ACADEMY_SPEC_ROOT"
+          printf '{"private":true}\n' > "$ACADEMY_SPEC_ROOT/package.json"
+      - if: matrix.topic == '20.04.02'
+        run: |
+          docker pull caddy:2.10-alpine
+          docker pull node:24-alpine
+      - if: matrix.kind == 'clickhouse'
+        run: docker pull clickhouse/clickhouse-server:25.8
+      - run: node scripts/late-specialized-red-green-wave51.mjs "${{ matrix.topic }}" "$RUNNER_TEMP/acceptance.json"
+      - if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/container-id" ]]; then
+            cid=$(cat "$RUNNER_TEMP/container-id")
+            [[ "$cid" =~ ^[a-f0-9]{64}$ ]]
+            docker rm -f "$cid"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave51-specialized-${{ matrix.topic }}
+          path: ${{ runner.temp }}/acceptance.json
+          if-no-files-found: error
+          retention-days: 30

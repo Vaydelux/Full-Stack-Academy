@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
+import {writeFile,readFile,readdir,open} from 'node:fs/promises';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+const temp=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy51-'));try{await work(dir)}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {create}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("17.02.07 Delivery identity per tenant and recipient",{timeout:15000},async()=>{const d=new DatabaseSync(':memory:');try{d.exec('CREATE TABLE delivery(tenant TEXT,user TEXT,event TEXT,state TEXT,PRIMARY KEY(tenant,user,event))');assert.equal(create(d,'a','u','e'),1);let again;try{again=create(d,'a','u','e')}catch{again='exception'}assert.equal(again,0);assert.equal(create(d,'b','u','e'),1)}finally{d.close()}});
