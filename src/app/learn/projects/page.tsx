@@ -1,12 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DocShell } from '@/components/course/DocShell';
+import { lessonsByModule, moduleMap } from '@/lib/academy/curriculum';
 
 export const metadata: Metadata = {
   title: 'Practice Projects | Full-Stack Engineering Academy',
   description: 'Explore guided local engineering projects, testing scenarios and real HTTP workflows. Projects do not imply automatic grading.',
   robots: { index: false, follow: true },
 };
+
+const capstonePhases = [
+ {id:'27.01',name:'A · Web application',goal:'Define the scope, design the interface and build the public and authenticated web journeys.',deliverable:'A working web milestone with route, build and accessibility evidence.',check:'Try one denied workspace action and document the observed result.'},
+ {id:'27.02',name:'B · API and data',goal:'Design contracts, migrations, repositories, authentication and tenant authorization.',deliverable:'Versioned schema, API examples, integration tests and an isolation matrix.',check:'Try a foreign-tenant read or write and verify that it is denied using synthetic accounts.'},
+ {id:'27.03',name:'C · Integrated features',goal:'Connect CRUD, uploads, queues, caching, live updates, search and audit.',deliverable:'A reproducible end-to-end task journey with feature and recovery observations.',check:'Interrupt one background effect, reconnect, and compare the authoritative data with derived views.'},
+ {id:'27.04',name:'D · Operations',goal:'Practice environment setup, CI, rollback, observability, security, performance and recovery.',deliverable:'A local or disposable-environment runbook, test output and a restore rehearsal.',check:'Record what fails when a recovery or security check is missing; do not claim a production release.'},
+ {id:'27.05',name:'E · Technical defense',goal:'Review bugs, failure scenarios, tradeoffs, documentation, cost and upgrade planning.',deliverable:'A portfolio case study, reproducible demo, architecture decisions and unresolved-risk list.',check:'Explain one tradeoff and one unverified claim; distinguish measured results from estimates.'}
+] as const;
 
 export default function PracticeProjectsPage() {
   return (
@@ -27,6 +36,26 @@ export default function PracticeProjectsPage() {
           </div>
           <Link href="/learn/projects/forms-query" className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-cyan-700 px-4 py-2 text-sm font-bold text-white hover:bg-cyan-800">View project and run locally</Link>
         </article>
+      </section>
+      <section aria-labelledby="capstone-roadmap" className="mt-10 space-y-4">
+        <h2 id="capstone-roadmap" className="text-2xl font-bold">Build a full-stack platform</h2>
+        <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">Follow the existing graduation capstone as a five-phase independent build. These are suggested learner deliverables derived from the course milestones, not a claim that a complete platform has been implemented for you. Work locally with synthetic data; record unavailable external checks as not run.</p>
+        <Link href="/learn/track/27" className="inline-flex min-h-11 items-center font-semibold text-cyan-700 underline dark:text-cyan-300">View the capstone track</Link>
+        {capstonePhases.map(phase=>{
+          const topics=lessonsByModule.get(phase.id)??[];
+          const milestone=topics.find(topic=>topic.id===phase.id+'.08');
+          return <article key={phase.id} data-capstone-phase={phase.id} className="rounded-xl border border-slate-200 p-5 dark:border-white/10">
+            <p className="text-xs font-semibold text-cyan-700 dark:text-cyan-300">{phase.id} · {topics.length} topics</p>
+            <h3 className="mt-2 text-lg font-bold">{phase.name}</h3>
+            <p className="mt-2 text-sm leading-6">{phase.goal}</p>
+            <p className="mt-3 text-sm"><strong>Build:</strong> {phase.deliverable}</p>
+            <p className="mt-2 text-sm"><strong>Challenge:</strong> {phase.check}</p>
+            <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{moduleMap.get(phase.id)?.title}</p>
+            <ol className="mt-4 grid gap-2 sm:grid-cols-2">{topics.map(topic=><li key={topic.id} data-capstone-topic={topic.id}><Link href={'/learn/'+topic.id} className="block min-h-11 break-words rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:border-cyan-600 dark:border-white/10">{topic.id} · {topic.title}</Link></li>)}</ol>
+            {milestone&&<Link href={'/learn/'+milestone.id+'#independent-practice'} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white">Open phase milestone</Link>}
+          </article>;
+        })}
+        <p className="text-sm text-slate-600 dark:text-slate-300">Save your own source revisions and test notes as you work. Study marks do not represent verified production readiness, professional certification or formal grading.</p>
       </section>
     </DocShell>
   );

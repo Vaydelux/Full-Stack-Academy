@@ -146,7 +146,7 @@ export function extractWrittenPractice(source) {
  const questions=section.flatMap(b=>b.kind==='list'&&b.ordered?b.items:[]);
  const guide=section.flatMap(b=>{
   if(b.kind!=='paragraph')return [];
-  const match=/^(?:\*\*)?(?:Instructor marking guide|Marking guide|Assessment):(?:\*\*)?\s*([\s\S]*)$/i.exec(b.text.trim());
+  const match=/^(?:\*\*)?(?:Instructor marking guide|Instructor rubric|Instructor assessment|Marking guide|Assessment):(?:\*\*)?\s*([\s\S]*)$/i.exec(b.text.trim());
   return match&&match[1].trim()?[match[1].trim()]:[];
  }).join('\n');
  return {questions,guide};

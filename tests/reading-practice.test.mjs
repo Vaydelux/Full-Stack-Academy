@@ -32,7 +32,7 @@ test('exactly fourteen candidates advertise trusted editable local exercises',()
 });
 
 test('written practice recognizes both manuscript guidance conventions',()=>{
- for(const prefix of ['**Instructor marking guide:**','**Assessment:**','Marking guide:']){
+ for(const prefix of ['**Instructor marking guide:**','**Instructor rubric:**','**Instructor assessment:**','**Assessment:**','Marking guide:']){
   const result=extractWrittenPractice('## Knowledge check\n\n1. Explain the rule.\n2. Give a negative case.\n\n'+prefix+' Use evidence.\n\n## Reference\n\nDo not capture this.');
   assert.deepEqual(result,{questions:['Explain the rule.','Give a negative case.'],guide:'Use evidence.'});
  }
@@ -49,6 +49,17 @@ test('written practice extraction remains source-bound across the supplementary 
   if(result.questions.length)written++;
   if(result.guide){guided++;assert.ok(record.source.includes(result.guide)||result.guide.split('\n').every(line=>record.source.includes(line)),id);}
  }
- assert.ok(written>0);assert.ok(guided>0);
+ assert.equal(written,inventory.length,'Every reading topic needs written questions');assert.equal(guided,inventory.length,'Every reading topic needs source-bound assessment guidance');
  console.log('WRITTEN_PRACTICE_INVENTORY '+JSON.stringify({topics:inventory.length,written,guided}));
+});
+
+test('capstone roadmap links all 40 canonical topics across five phases',()=>{
+ const rows=catalog.lessons.filter(t=>t.trackId==='27');
+ assert.equal(rows.length,40);
+ const phases=catalog.modules.filter(m=>m.track==='27');
+ assert.equal(phases.length,5);
+ for(const phase of phases){const items=rows.filter(t=>t.moduleId===phase.id);assert.equal(items.length,8);assert.ok(items.some(t=>t.id===phase.id+'.08'));}
+ const page=readFileSync('src/app/learn/projects/page.tsx','utf8');
+ for(const phase of phases)assert.ok(page.includes(phase.id),phase.id);
+ assert.match(page,/data-capstone-topic/);
 });
