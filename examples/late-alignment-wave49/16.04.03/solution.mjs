@@ -1,0 +1,1 @@
+export const solve=(job,e)=>{if(e.kind==='claim'&&['queued','retry'].includes(job.state))return {...job,state:'running',token:e.token};if(job.state==='running'&&job.token===e.token&&e.kind==='retry')return {...job,state:'retry'};if(job.state==='running'&&job.token===e.token&&e.kind==='complete')return {...job,state:'confirmed'};return job;};

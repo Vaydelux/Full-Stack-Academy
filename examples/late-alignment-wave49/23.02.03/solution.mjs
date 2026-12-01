@@ -1,0 +1,1 @@
+export const solve=(db,id,q)=>{db.exec('BEGIN');try{if(!db.prepare('UPDATE stock SET n=n-? WHERE n>=?').run(q,q).changes)throw Error('stock');db.prepare('INSERT INTO orders VALUES(?)').run(id);db.exec('COMMIT');return true;}catch{db.exec('ROLLBACK');return false;}};

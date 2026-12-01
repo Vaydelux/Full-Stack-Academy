@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+import {DatabaseSync} from 'node:sqlite';
+test("26.03.03 Optional analytics withdrawal preserves necessary data",{timeout:20000},async()=>{const db=new DatabaseSync(':memory:');try{db.exec("CREATE TABLE accounts(id TEXT,analytics INT,contact TEXT); INSERT INTO accounts VALUES('a',1,'fixture'),('b',1,'other')");assert.equal(solve(db,'a'),false);assert.deepEqual({...db.prepare("SELECT * FROM accounts WHERE id='a'").get()},{id:'a',analytics:0,contact:'fixture'});assert.equal(db.prepare("SELECT analytics FROM accounts WHERE id='b'").get().analytics,1);}finally{db.close();}});

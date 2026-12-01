@@ -1,0 +1,34 @@
+name: Wave 49 broad supplemental instructional acceptance
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-alignment-wave49.yml'
+      - 'scripts/late-alignment-red-green-wave49.mjs'
+      - 'examples/late-alignment-wave49/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supplemental:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: ["16.01.03","16.03.03","16.04.03","17.02.03","17.03.03","18.02.03","18.03.03","18.04.03","20.02.03","20.03.03","21.01.03","21.03.03","22.03.03","23.01.03","23.02.03","23.03.03","23.04.03","24.01.03","24.03.03","24.04.03","25.01.03","25.02.03","25.03.03","26.01.03","26.02.03","26.03.03","26.04.03","27.01.03","27.02.03","27.03.03","27.04.03","27.05.03"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/late-alignment-red-green-wave49.mjs "${{ matrix.topic }}" "$RUNNER_TEMP/acceptance.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave49-alignment-${{ matrix.topic }}
+          path: ${{ runner.temp }}/acceptance.json
+          if-no-files-found: error
+          retention-days: 30

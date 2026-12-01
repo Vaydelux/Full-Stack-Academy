@@ -1,0 +1,1 @@
+export const solve=(current,patch)=>{if(patch.revision!==current.revision||Object.keys(patch).some(k=>!['revision','port'].includes(k))||!Number.isSafeInteger(patch.port)||patch.port<1||patch.port>65535)return {status:400,error:'invalid settings'};return {status:200,config:{...current,port:patch.port,revision:current.revision+1}};};

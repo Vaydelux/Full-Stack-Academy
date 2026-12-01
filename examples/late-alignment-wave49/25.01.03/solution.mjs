@@ -1,0 +1,1 @@
+export const solve=(db,e)=>{const old=db.prepare('SELECT kind FROM events WHERE id=?').get(e.id);if(old)return old.kind===e.kind?'duplicate':'conflict';db.prepare('INSERT INTO events VALUES(?,?)').run(e.id,e.kind);return 'accepted';};

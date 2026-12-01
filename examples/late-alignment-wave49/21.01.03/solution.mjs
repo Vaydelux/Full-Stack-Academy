@@ -1,0 +1,1 @@
+export const solve=()=>{let count=0,gauge=0;const values=[];return {record(x){if(x.route!=='/tasks/:id')return false;count++;values.push(x.ms);return true;},queue:n=>{gauge=n;},read:()=>({count,gauge,histogram:values.length})};};
