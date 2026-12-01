@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "15.01.04",
+      "kind": "pg",
+      "title": "Database privileges exclude private DTO fields",
+      "scope": "Actual PostgreSQL view and column-access denial with disposable roles; hosted identity remains."
+    },
+    {
+      "id": "15.02.02",
+      "kind": "pg",
+      "title": "RLS and version condition guard writes",
+      "scope": "Actual PostgreSQL RLS and stale-version update denial; synthetic roles only."
+    },
+    {
+      "id": "15.04.01",
+      "kind": "pg",
+      "title": "Database audit writer cannot mutate historical rows",
+      "scope": "Actual PostgreSQL INSERT-only audit role, trusted database actor and restricted projection; remote immutable retention remains."
+    },
+    {
+      "id": "16.03.01",
+      "kind": "pg",
+      "title": "Committed order survives failed downstream delivery",
+      "scope": "Actual PostgreSQL order/outbox transaction and failed worker transaction rollback; no external broker delivery."
+    },
+    {
+      "id": "17.03.05",
+      "kind": "pg",
+      "title": "Collaborator read/write policy uses membership in database",
+      "scope": "Actual RLS role membership, read-only access and owner denial; hosted collaborative transport remains."
+    },
+    {
+      "id": "23.02.04",
+      "kind": "pg",
+      "title": "Atomic domain event and rollback under constraint failure",
+      "scope": "Actual PostgreSQL transactional task and outbox with uniqueness; message transport remains."
+    },
+    {
+      "id": "26.04.05",
+      "kind": "pg",
+      "title": "Support read restricted to explicit scoped ticket",
+      "scope": "Actual PostgreSQL RLS ticket predicate and read-only privilege; production support identity remains."
+    },
+    {
+      "id": "27.03.07",
+      "kind": "pg",
+      "title": "Tenant audit readers cannot read foreign events or rewrite",
+      "scope": "Actual PostgreSQL RLS plus restricted SELECT/INSERT privileges; external tamper-evident retention remains."
+    },
+    {
+      "id": "16.01.06",
+      "kind": "redis",
+      "title": "Cache key namespace separates synthetic tenants",
+      "scope": "Actual Redis distinct keyspaces and ACL denial for foreign key; identity issuance remains."
+    },
+    {
+      "id": "16.01.07",
+      "kind": "redis",
+      "title": "Observed server hit/miss counter deltas",
+      "scope": "Actual Redis INFO stats and synthetic hit/miss workload; external telemetry pipeline remains."
+    },
+    {
+      "id": "16.04.02",
+      "kind": "redis",
+      "title": "Atomic fencing token rejects stale lease owner",
+      "scope": "Actual Redis Lua atomic fencing check with monotonic tokens; external irreversible side effects remain."
+    },
+    {
+      "id": "22.03.02",
+      "kind": "redis",
+      "title": "Invalidation reaches cache subscriber and forces refetch",
+      "scope": "Actual Redis Pub/Sub invalidation and local L1 eviction; CDN and multi-region reliability remain."
+    },
+    {
+      "id": "16.03.06",
+      "kind": "redis",
+      "title": "Atomic deduplication under concurrent contenders",
+      "scope": "Actual Redis SET NX via concurrent independent clients; provider effect remains separate."
+    },
+    {
+      "id": "16.03.07",
+      "kind": "redis",
+      "title": "Dead-letter stream stores safe metadata only",
+      "scope": "Actual Redis Streams dead-letter append/retrieval; broker policy and provider redrive remain."
+    },
+    {
+      "id": "16.03.08",
+      "kind": "smtp",
+      "title": "Durable outbox sends to actual isolated SMTP receiver",
+      "scope": "Actual Mailpit SMTP capture and SQLite send state; crash-after-ack ambiguity remains."
+    },
+    {
+      "id": "17.02.03",
+      "kind": "smtp",
+      "title": "SMTP acceptance is distinct from final delivery",
+      "scope": "Actual SMTP transaction response and captured message; no final recipient mailbox assertion."
+    },
+    {
+      "id": "18.02.03",
+      "kind": "smtp",
+      "title": "Provider adapter observes real SMTP success and connection failure",
+      "scope": "Actual isolated SMTP transport and stopped receiver; vendor contract remains."
+    },
+    {
+      "id": "18.02.07",
+      "kind": "smtp",
+      "title": "Bounded retry observes SMTP receiver recovery",
+      "scope": "Actual stopped/restarted SMTP receiver and bounded retries; real provider rate-limit behavior remains."
+    },
+    {
+      "id": "18.02.08",
+      "kind": "smtp",
+      "title": "Consent and stable event identity precede SMTP dispatch",
+      "scope": "Actual SQLite event key and SMTP capture; downstream bounce and production consent review remain."
+    },
+    {
+      "id": "18.04.03",
+      "kind": "http",
+      "title": "HTTP retry identity survives transient server errors",
+      "scope": "Actual local HTTP 503/200 sequence and stable idempotency key; external provider contract remains."
+    },
+    {
+      "id": "21.02.05",
+      "kind": "http",
+      "title": "Abort propagates to actual hanging HTTP connection",
+      "scope": "Actual local connection cancellation, server observes close; provider-specific semantics remain."
+    },
+    {
+      "id": "20.03.03",
+      "kind": "http",
+      "title": "Healthy replacement preserves in-flight original response",
+      "scope": "Actual two loopback servers, atomic routing decision, in-flight drain; production orchestrator remains."
+    },
+    {
+      "id": "27.05.02",
+      "kind": "http",
+      "title": "Recovery measured with real bounded HTTP requests",
+      "scope": "Actual loopback 503 then 200 observations; no production latency claim."
+    },
+    {
+      "id": "25.02.01",
+      "kind": "http",
+      "title": "Actual streamed model-shaped response rejects invalid output",
+      "scope": "Actual loopback streaming and validation, no model or external provider call."
+    }
+  ],
+  "publicationApproved": false,
+  "fullRuntimeApproved": false
+}

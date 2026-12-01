@@ -1,0 +1,122 @@
+name: Wave 56 parallel runtime depth acceptance
+on:
+  push:
+    branches: [qualification/wave56-runtime-depth]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: '15.01.04'
+            kind: pg
+          - id: '15.02.02'
+            kind: pg
+          - id: '15.04.01'
+            kind: pg
+          - id: '16.03.01'
+            kind: pg
+          - id: '17.03.05'
+            kind: pg
+          - id: '23.02.04'
+            kind: pg
+          - id: '26.04.05'
+            kind: pg
+          - id: '27.03.07'
+            kind: pg
+          - id: '16.01.06'
+            kind: redis
+          - id: '16.01.07'
+            kind: redis
+          - id: '16.04.02'
+            kind: redis
+          - id: '22.03.02'
+            kind: redis
+          - id: '16.03.06'
+            kind: redis
+          - id: '16.03.07'
+            kind: redis
+          - id: '16.03.08'
+            kind: smtp
+          - id: '17.02.03'
+            kind: smtp
+          - id: '18.02.03'
+            kind: smtp
+          - id: '18.02.07'
+            kind: smtp
+          - id: '18.02.08'
+            kind: smtp
+          - id: '18.04.03'
+            kind: http
+          - id: '21.02.05'
+            kind: http
+          - id: '20.03.03'
+            kind: http
+          - id: '27.05.02'
+            kind: http
+          - id: '25.02.01'
+            kind: http
+    env:
+      KIND: ${{ matrix.kind }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Start disposable runtime
+        if: matrix.kind != 'http'
+        run: |
+          set -euo pipefail
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          case "$KIND" in
+            pg)
+              export POSTGRES_PASSWORD=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+              echo "::add-mask::$POSTGRES_PASSWORD"
+              cid=$(docker run -d --network none -e POSTGRES_PASSWORD postgres:17)
+              ;;
+            redis)
+              cid=$(docker run -d --network none redis:7.4 --save '' --appendonly no)
+              ;;
+            smtp)
+              cid=$(docker run -d -p 127.0.0.1::1025 -p 127.0.0.1::8025 axllent/mailpit:v1.27.0)
+              ;;
+          esac
+          printf '%s\n' "$cid" > "$RUNNER_TEMP/depth-container"
+          printf 'ACADEMY_DEPTH_CONTAINER=%s\n' "$cid" >> "$GITHUB_ENV"
+          ready=0
+          if [[ "$KIND" == pg ]]; then
+            for i in {1..60}; do if docker exec "$cid" pg_isready -U postgres >/dev/null; then ready=1; break; fi; sleep 1; done
+            test "$ready" = 1
+            docker exec "$cid" psql -X -v ON_ERROR_STOP=1 -U postgres -c 'CREATE ROLE tenant_a NOSUPERUSER NOBYPASSRLS; CREATE ROLE tenant_b NOSUPERUSER NOBYPASSRLS; CREATE ROLE viewer NOSUPERUSER NOBYPASSRLS;'
+          elif [[ "$KIND" == redis ]]; then
+            for i in {1..60}; do if [[ "$(docker exec "$cid" redis-cli PING 2>/dev/null || true)" == PONG ]]; then ready=1; break; fi; sleep 1; done
+            test "$ready" = 1
+          else
+            sp=$(docker port "$cid" 1025/tcp | sed 's/127.0.0.1://')
+            hp=$(docker port "$cid" 8025/tcp | sed 's/127.0.0.1://')
+            for i in {1..60}; do if curl --fail --silent "http://127.0.0.1:$hp/api/v1/messages" >/dev/null; then ready=1; break; fi; sleep 1; done
+            test "$ready" = 1
+            printf 'ACADEMY_DEPTH_HTTP=http://127.0.0.1:%s\nACADEMY_DEPTH_SMTP=smtp://127.0.0.1:%s\n' "$hp" "$sp" >> "$GITHUB_ENV"
+          fi
+      - run: node scripts/wave56-runtime-depth.mjs "${{ matrix.id }}" "$RUNNER_TEMP/runtime-depth.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave56-runtime-${{ matrix.id }}
+          path: ${{ runner.temp }}/runtime-depth.json
+          if-no-files-found: error
+          retention-days: 30
+      - if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/depth-container" ]]; then
+            cid=$(cat "$RUNNER_TEMP/depth-container")
+            [[ "$cid" =~ ^[a-f0-9]{64}$ ]]
+            docker rm -f "$cid"
+          fi
