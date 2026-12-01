@@ -21,7 +21,7 @@ Open http://localhost:3000/learn. Browse all 889 authored topics, across 28 trac
 | /learn/dashboard | Personal progress, saved lessons and independent study |
 | /learn/reading | Independent-study lessons |
 | /learn/reading/supplements | 399 topic-specific practice exercises |
-| /learn/projects | Local practice project and 40-topic applied capstone workbook |
+| /learn/projects | Local practice projects, workspace model and 40-topic applied capstone workbook |
 | /learn/roadmap | Curriculum coverage |
 
 ## Development checks
