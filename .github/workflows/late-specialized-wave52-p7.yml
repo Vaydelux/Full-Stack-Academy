@@ -102,7 +102,11 @@ jobs:
         run: |
           cp examples/p4-runtime/prisma/package.json examples/p4-runtime/prisma/package-lock.json "$ACADEMY_SPEC_ROOT/"
           cd "$ACADEMY_SPEC_ROOT"
+          npm pkg set overrides.cross-spawn=7.1.0
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=high
           npm ci --ignore-scripts --no-audit --no-fund
+          node -e 'const assert=require("node:assert/strict");const p=require("./package-lock.json");const versions=Object.entries(p.packages).filter(([k])=>k.endsWith("node_modules/cross-spawn")).map(([,v])=>v.version);assert.ok(versions.length>0);assert.ok(versions.every(v=>v==="7.1.0"));'
           cat > schema.prisma <<'EOF'
           generator client {
             provider = "prisma-client"
