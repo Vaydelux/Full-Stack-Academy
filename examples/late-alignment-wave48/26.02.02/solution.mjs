@@ -1,0 +1,1 @@
+export const solve=(event,write)=>{if(!event.verified||event.expired)return 'denied';if(event.customer!=='mapped-customer')return 'quarantined';write({customer:event.customer,state:event.state});return 'applied';};

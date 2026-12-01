@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+
+test("24.01.02 Static native asset inventory and localhost dependency",{timeout:20000},async t=>{const html='<script src="/assets/app-abc.js"></script><link href="/assets/app-def.css">',files=['index.html','assets/app-abc.js','assets/app-def.css'];assert.equal(solve(files,html),true);assert.equal(solve(files.slice(0,2),html),false);assert.equal(solve(files,'<script src="http://localhost:3000/app.js"></script>'),false);});

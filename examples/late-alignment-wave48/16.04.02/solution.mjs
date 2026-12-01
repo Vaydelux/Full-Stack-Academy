@@ -1,0 +1,1 @@
+export const solve=clock=>{let token=0,expiry=0,done=false;return {claim(){if(done||clock()<expiry)return null;expiry=clock()+100;return ++token;},complete(t){if(done||t!==token||clock()>=expiry)return false;done=true;return true;}};};

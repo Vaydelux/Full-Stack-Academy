@@ -1,0 +1,1 @@
+export const solve=x=>{const missing=['userLocation','controllerLocation','processorLocations','backupLocations','processingPurpose','transferBasisReview'].filter(k=>x[k]==null||x[k]==='');return {ready:missing.length===0,missing,legalDetermination:false};};

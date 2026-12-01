@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+
+test("26.03.02 Cross-border processing factual review inventory",{timeout:20000},async t=>{const incomplete={userCountry:'synthetic-country',userLocation:'a',controllerLocation:'b',processorLocations:['c'],processingPurpose:'service'};assert.deepEqual(solve(incomplete),{ready:false,missing:['backupLocations','transferBasisReview'],legalDetermination:false});assert.deepEqual(solve({...incomplete,backupLocations:['d'],transferBasisReview:'pending counsel'}),{ready:true,missing:[],legalDetermination:false});});

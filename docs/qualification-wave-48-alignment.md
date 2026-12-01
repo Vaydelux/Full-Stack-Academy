@@ -1,0 +1,48 @@
+# Wave 48 — manuscript-directed acceptance
+
+44 new exercises derived from the manuscript diagnosis sections. Each scope explicitly identifies remaining real-runtime, provider or editorial evidence. Not a claim of comprehensive semantic review. The original learner contracts and publication registry remain unchanged.
+
+- 15.02.02: Locked and tenant-scoped document writes. Synthetic SQLite policy, not deployment authorization.
+- 15.02.03: Positive and negative scoped record projections. SQLite query, independent API authorization still required.
+- 15.03.02: Same-origin CSRF mutation boundary. Loopback synthetic session and token; actual cookie configuration separate.
+- 15.04.02: Credential incident containment tabletop. Synthetic decision record, no real revocation or incident certification.
+- 16.01.02: Controlled cache expiry and TTL validation. Clock-driven local model, live Redis TTL semantics separate.
+- 16.03.02: Scoped job envelope before side effects. Local payload validator; broker schema and real consumer separate.
+- 16.04.02: Expired lease fencing. Controlled-clock lease model; external effect deduplication separate.
+- 17.01.02: Versioned shipment and cursor replay. Synthetic projection and replay model, transport persistence separate.
+- 17.02.02: Notification preferences and scoped read state. SQLite local storage; real delivery and preferences integration separate.
+- 17.03.02: Concurrent version conflict preserves committed text. Local SQL conditional update, real collaboration transport separate.
+- 18.01.02: Signature screening versus parsing readiness. Synthetic signatures only, actual PDF parsing and malware screening separate.
+- 18.04.02: Signed synthetic webhook bytes and replay. Existing illustrative HMAC protocol, no real provider claim.
+- 15.01.07: Allowlisted diagnostic fields. Local logger projection, actual logger pipeline separate.
+- 15.03.03: Bound SQL values and allowlisted sort. Local SQLite, not full ORM security review.
+- 18.01.03: Upload capability scope, expiry and repeated use. Existing synthetic HMAC signer, not provider or one-time-token claim.
+- 19.01.03: Independent nested cart fixtures. Local data isolation; real database fixture isolation separate.
+- 19.04.02: Equal mean different tail threshold. Synthetic twenty-sample latency data, not actual load measurement.
+- 20.02.02: Required CI jobs cannot be skipped. Local gate, no actual hosted CI results implied.
+- 20.03.02: Expand-backfill-contract compatibility. SQLite migration rehearsal, actual rollout coordination separate.
+- 21.01.02: Concurrent correlation context. Loopback synthetic context, distributed trace propagation separate.
+- 21.02.02: Multi-window error burn decision. Controlled sample rule; production SLO and paging policy separate.
+- 21.03.02: Queue versus dependency diagnosis. Synthetic diagnostic decision, no real incident mitigation.
+- 22.01.01: Independent web performance budgets. Threshold model only; browser performance measurement separate.
+- 22.03.02: Tiered cache invalidation traces. In-memory hierarchy; browser, Redis and edge provider semantics separate.
+- 23.01.02: Domain dependency boundary and fake port. Synthetic graph, no full source dependency scan.
+- 23.02.02: Stable safe public order summary. Local interface contract, persistence mapping separate.
+- 23.03.02: Monotonic asynchronous read projection. Local event ordering model, durable broker separate.
+- 23.04.02: Bounded service discovery refresh. Synthetic discovery registry; real DNS/load balancer behavior separate.
+- 24.02.03: Offline concurrent edits and recovery payload. SQLite optimistic concurrency, native sync separate.
+- 24.03.02: Bounded native command document identifier. Synthetic native dispatcher; actual Tauri build separate.
+- 25.01.02: Order grain and refreshed reporting snapshot. SQLite snapshot table, not PostgreSQL materialized view.
+- 25.02.02: Fixed synthetic answer rubric. Twenty synthetic classifications; not model-provider evaluation.
+- 26.01.02: Idempotent provisioning and deactivation. Synthetic SCIM-like lifecycle; actual SCIM protocol and IdP separate.
+- 26.04.02: Feature flag cannot grant permission. Synthetic policy, real flag provider separate.
+- 27.01.01: Workspace acceptance across membership and task states. Synthetic SQLite workflow, no browser or real sign-in qualification.
+- 27.02.01: Validate task DTO before invoking use case. Synthetic endpoint DTO; actual framework response and integration separate.
+- 27.03.01: Stable task cursor tied to filter and tenant. SQLite local pagination; API cursor authentication and writes separate.
+- 17.01.03: Replay window and explicit snapshot outcome. Local retained event model, actual stream cursor identity separate.
+- 19.01.04: Exact expiry boundary and mutation detection. Controlled clock; no real token or session implementation.
+- 21.02.03: Loopback liveness versus dependency readiness. Real local HTTP endpoints; production orchestration separate.
+- 27.05.02: Bounded retries and recovery after dependency failure. Synthetic dependency and retry count, not latency or production recovery proof.
+- 15.01.06: Synthetic client-safe configuration and missing-secret error. Configuration projection, actual client build scan remains separate.
+- 20.01.01: Artifact digest policy rejects mutable tag. Local policy only; actual Docker inspection separate.
+- 26.02.02: Verified delivery and internal mapping quarantine. Synthetic verified claims boundary; provider signing fixture separate.

@@ -1,0 +1,34 @@
+name: Wave 48B extended supplemental instructional acceptance
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-alignment-wave48b.yml'
+      - 'scripts/late-alignment-red-green-wave48b.mjs'
+      - 'examples/late-alignment-wave48b/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supplemental:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: ["15.01.08","15.04.03","15.02.05","24.01.02","26.03.02","27.04.01"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/late-alignment-red-green-wave48b.mjs "${{ matrix.topic }}" "$RUNNER_TEMP/acceptance.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave48b-alignment-${{ matrix.topic }}
+          path: ${{ runner.temp }}/acceptance.json
+          if-no-files-found: error
+          retention-days: 30

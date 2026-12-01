@@ -1,0 +1,1 @@
+export const solve=x=>({owner:x.owner??'incident-lead',actions:['preserve-evidence','revoke-affected-scope','issue-replacement','verify-isolated'],closed:x.replacementTested===true&&x.oldRevoked===true});
