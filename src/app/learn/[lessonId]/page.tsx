@@ -13,6 +13,7 @@ import { LessonNotebook } from '@/components/course/LessonNotebook';
 import { readCourseProgress, readReadingIds, readReadingLesson, readCurriculumAccess } from '@/lib/academy/course-progress-server';
 import { CurriculumContext, CurriculumContinuation } from '@/components/course/CurriculumContinuation';
 import { ReadingEditionArticle } from '@/components/course/ReadingEditionArticle';
+import { ReadingStudyProgress } from '@/components/course/ReadingStudyProgress';
 import { ReadingPracticePanel } from '@/components/course/ReadingPracticePanel';
 import { readingModuleNavigation } from '../../../../scripts/reading-navigation.mjs';
 
@@ -55,8 +56,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
       <nav aria-label="Breadcrumb" className="mb-5 text-xs text-slate-500 dark:text-slate-400"><Link href="/learn">Curriculum</Link> / <Link href={'/learn/track/' + lesson.trackId}>{lesson.track}</Link> / Reading edition</nav>
       <p className="text-xs font-bold uppercase tracking-widest text-cyan-700 dark:text-cyan-300">{lesson.id} · {lesson.level} · Reading edition</p>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{lesson.title}</h1>
-      <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Editorial review pending · Lab not certified · No completion credit</p>
-      <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-cyan-700 dark:text-cyan-300"><Link href="/learn/reading" className="underline underline-offset-2">Browse reading editions</Link><a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Inspect original manuscript</a></div>
+      <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Independent study · Learn at your own pace</p>
+      <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-cyan-700 dark:text-cyan-300"><Link href="/learn/reading" className="underline underline-offset-2">Browse study topics</Link><a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Inspect original manuscript</a></div>
       {moduleNavigation.length > 0 && <details className="mt-5 rounded-xl border border-slate-200 p-4 dark:border-white/10">
         <summary className="cursor-pointer text-sm font-semibold">{moduleMap.get(lesson.moduleId)?.title ?? lesson.module} · {moduleNavigation.length} readable topics</summary>
         <nav aria-label="Reading module lessons" className="mt-3"><ol className="space-y-1">
@@ -64,8 +65,9 @@ export default async function LessonPage({ params }: LessonPageProps) {
         </ol></nav>
       </details>}
       <CurriculumContext lesson={lesson} catalog={accessCatalog} manuscriptPrerequisites={reading.prerequisites} />
-      <ReadingPracticePanel lessonId={lesson.id} group={reading.group} source={reading.source} />
       <ReadingEditionArticle source={reading.source} title={lesson.title} />
+      <ReadingPracticePanel lessonId={lesson.id} group={reading.group} source={reading.source} />
+      <ReadingStudyProgress lessonId={lesson.id} />
       <CurriculumContinuation lesson={lesson} catalog={accessCatalog} />
     </DocShell>;
   }

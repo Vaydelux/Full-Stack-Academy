@@ -5,7 +5,7 @@ import { curriculumNeighbors, curriculumPrerequisites } from '../../../scripts/c
 import { readLessonReferences } from '@/lib/academy/reference-links-server';
 import { safeReference } from '../../../scripts/reading-edition.mjs';
 
-const accessLabel = { published: 'Published', reading: 'Reading · lab pending', planned: 'Planned · not available' } as const;
+const accessLabel = { published: 'Published', reading: 'Independent study', planned: 'Planned · not available' } as const;
 
 export function CurriculumContext({ lesson, catalog, manuscriptPrerequisites = [] }: { lesson: CurriculumLesson; catalog: readonly AccessTopic<CurriculumLesson>[]; manuscriptPrerequisites?: readonly string[] }) {
   const prerequisites = curriculumPrerequisites(catalog, lesson.prerequisites, lesson.id);

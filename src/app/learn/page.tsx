@@ -33,12 +33,12 @@ export default function CourseIndex() {
       <p className="text-xs font-bold uppercase tracking-[.2em] text-cyan-600 dark:text-[#7DEBFF]">Structured hands-on curriculum</p>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Learn modern full-stack engineering</h1>
       <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-        {summary.tracks} tracks, {summary.modules} modules and {summary.plannedLessons} mapped topics. Published lessons retain their regular learning flow. Reading editions make authored material accessible while editorial and lab qualification are pending.
+        {summary.tracks} tracks, {summary.modules} modules and {summary.plannedLessons} mapped topics. Choose a guided lesson or study an authored reading edition. Both contain learning material; reading editions support independent practice and personal study tracking.
       </p>
       <PublishedLessonExplorer catalog={curriculumCatalog} edition="unified" />
       <div className="mt-6 rounded-xl border border-cyan-600/25 bg-cyan-50 p-4 dark:bg-cyan-300/[0.06]">
         <p className="text-sm font-semibold">Returning to learn?</p>
-        <p className="mt-1 text-xs leading-6 text-slate-600 dark:text-slate-300">Find your next unfinished lesson, review module progress and export your local notes without searching the entire catalog.</p>
+        <p className="mt-1 text-xs leading-6 text-slate-600 dark:text-slate-300">Find your next unfinished lesson, review module progress and export your local notes without searching the entire catalog. Track independent study alongside guided lessons.</p>
         <Link href="/learn/dashboard" className="mt-3 inline-flex rounded-lg bg-cyan-700 px-4 py-2 text-sm font-bold text-white hover:bg-cyan-800">Open learning dashboard</Link>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.03]">
@@ -67,15 +67,15 @@ export default function CourseIndex() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold">How complete is the course?</h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">See what is published, what has been authored but still needs qualification, and which modules are planned. This differs from your personal learning progress.</p>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">Explore curriculum coverage by track and module. This differs from your personal learning progress.</p>
           </div>
-          <Link href="/learn/roadmap" className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:border-cyan-500 dark:border-white/20">View course roadmap</Link>
+          <Link href="/learn/roadmap" className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:border-cyan-500 dark:border-white/20">View curriculum roadmap</Link>
         </div>
       </section>
       <section aria-label="Reading editions" className="mt-6 rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.035]">
         <h2 className="font-bold">Read the remaining authored curriculum</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Browse only staged lessons when you want to focus on independent reading. Reading editions contain the actual manuscript and practice examples, but do not grant lab certification or completion credit.</p>
-        <Link href="/learn/reading" className="mt-3 inline-flex rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:border-cyan-500 dark:border-white/20">Browse reading editions</Link>
+        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Read the remaining lessons, try topic-specific exercises, compare solutions and track your independent study on this device.</p>
+        <Link href="/learn/reading" className="mt-3 inline-flex rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:border-cyan-500 dark:border-white/20">Explore independent study</Link>
       </section>
       <section aria-labelledby="tracks-title" className="mt-10">
         <h2 id="tracks-title" className="mb-4 text-xl font-bold">Tracks and subtopics</h2>
