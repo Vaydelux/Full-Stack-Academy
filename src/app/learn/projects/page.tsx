@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { DocShell } from '@/components/course/DocShell';
+import { DocShell, CodeBlock } from '@/components/course/DocShell';
 import { lessonsByModule, moduleMap } from '@/lib/academy/curriculum';
 
 export const metadata: Metadata = {
@@ -37,9 +37,20 @@ export default function PracticeProjectsPage() {
           <Link href="/learn/projects/forms-query" className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-cyan-700 px-4 py-2 text-sm font-bold text-white hover:bg-cyan-800">View project and run locally</Link>
         </article>
       </section>
+      <section aria-labelledby="workspace-model-heading" className="mt-9 rounded-xl border border-slate-200 p-5 dark:border-white/10">
+        <p className="text-xs font-semibold text-cyan-700 dark:text-cyan-300">Runnable local model · no external dependencies</p>
+        <h2 id="workspace-model-heading" className="mt-2 text-xl font-bold">Capstone workspace model</h2>
+        <p className="mt-2 text-sm leading-6">Practice synthetic tenant authorization, optimistic version checks, audit events and retry-safe notification delivery. The model runs in memory; it is not a web server or real identity, database or queue integration.</p>
+        <CodeBlock file="Terminal · repository root" code="node --test tests/capstone-workspace-model.test.mjs" />
+        <div className="flex flex-wrap gap-4 text-sm font-semibold text-cyan-700 dark:text-cyan-300">
+          <a className="underline" href="https://github.com/Vaydelux/Full-Stack-Academy/blob/main/examples/capstone-workspace/README.md">Exercise instructions</a>
+          <a className="underline" href="https://github.com/Vaydelux/Full-Stack-Academy/blob/main/examples/capstone-workspace/workspace.mjs">Model source</a>
+          <a className="underline" href="https://github.com/Vaydelux/Full-Stack-Academy/blob/main/tests/capstone-workspace-model.test.mjs">Test source</a>
+        </div>
+      </section>
       <section aria-labelledby="capstone-roadmap" className="mt-10 space-y-4">
         <h2 id="capstone-roadmap" className="text-2xl font-bold">Build a full-stack platform</h2>
-        <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">Follow the existing graduation capstone as a five-phase independent build. These are suggested learner deliverables derived from the course milestones, not a claim that a complete platform has been implemented for you. Work locally with synthetic data; record unavailable external checks as not run.</p>
+        <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">Follow the existing graduation capstone as a five-phase independent build. These are suggested learner deliverables derived from the course milestones, not a claim that a complete platform has been implemented for you. Each of the 40 topics now includes a specific build task, worked scenario, failure case and deliverable. Work locally with synthetic data; record unavailable external checks as not run.</p>
         <Link href="/learn/track/27" className="inline-flex min-h-11 items-center font-semibold text-cyan-700 underline dark:text-cyan-300">View the capstone track</Link>
         {capstonePhases.map(phase=>{
           const topics=lessonsByModule.get(phase.id)??[];

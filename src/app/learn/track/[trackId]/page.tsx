@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isPublishedLesson } from '@/lib/academy/published';
 import { lessonsByModule, modulesByTrack, tracks, trackMap } from '@/lib/academy/curriculum';
+import { TrackAppliedPractice } from '@/components/course/AppliedLearningWorkbook';
 import { DocShell, DocNotice } from '@/components/course/DocShell';
 import { readCourseProgress, readCurriculumAccess } from '@/lib/academy/course-progress-server';
 
@@ -41,6 +42,8 @@ export default async function TrackPage({ params }: TrackPageProps) {
       <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">{track.outcome}</p>
       <p className="mt-3 text-xs text-slate-500">{modules.length} modules · {count} topics</p>
       <div className="mt-6"><DocNotice>Choose guided lessons or independent-study topics. Guided progress and personal study marks are tracked separately. Planned topics, if any, do not yet have a manuscript.</DocNotice></div>
+      <TrackAppliedPractice trackId={trackId} />
+      {trackId==='27'&&<Link href="/learn/projects#capstone-roadmap" className="mt-5 inline-flex min-h-11 items-center font-semibold text-cyan-700 underline dark:text-cyan-300">Open the 40-topic applied capstone workbook</Link>}
       <div className="mt-8 space-y-5">
         {modules.map((module) => (
           <section key={module.id} id={'module-'+module.id} className="scroll-mt-32 rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.03]">
