@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createHash,createHmac,timingSafeEqual,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const disk=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy50-'));try{await work(join(dir,'fixture.db'))}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {breaker}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("21.02.04 Circuit breaker open and half-open",async()=>{const b=breaker(2,100);let n=0;const fail=()=>{n++;throw Error('dependency')};assert.equal(await b(0,fail),'failed');assert.equal(await b(1,fail),'failed');assert.equal(await b(2,fail),'open');assert.equal(n,2);assert.equal(await b(101,()=> 'ok'),'ok');assert.equal(await b(102,()=> 'next'),'next');});

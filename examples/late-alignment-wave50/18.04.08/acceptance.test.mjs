@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createHash,createHmac,timingSafeEqual,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const disk=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy50-'));try{await work(join(dir,'fixture.db'))}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {receive}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("18.04.08 Raw-byte signed webhook and replay protection",async()=>{const d=new DatabaseSync(':memory:');try{d.exec('CREATE TABLE inbox(id TEXT PRIMARY KEY)');const b=Buffer.from('{"id":"e1"}'),key='synthetic-key',sign=t=>createHmac('sha256',key).update(t+'.').update(b).digest('hex');assert.equal(receive(d,b,1000,'0'.repeat(64),1000,key),'rejected');assert.equal(receive(d,b,1,sign(1),1000,key),'rejected');assert.equal(receive(d,b,1000,sign(1000),1000,key),'accepted');assert.equal(receive(d,b,1000,sign(1000),1000,key),'duplicate');assert.equal(d.prepare('SELECT count(*) n FROM inbox').get().n,1)}finally{d.close()}});
