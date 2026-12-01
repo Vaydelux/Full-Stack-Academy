@@ -1,0 +1,111 @@
+name: Wave 57 parallel runtime expansion and accessibility triage
+on:
+  push:
+    branches: [qualification/wave57-runtime-expansion]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - id: plan
+        run: node scripts/wave57-inventory.mjs "$RUNNER_TEMP/w57-inventory"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave57-priority-inventory
+          path: ${{ runner.temp }}/w57-inventory/inventory.json
+          if-no-files-found: error
+  accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave57-accessibility.mjs "$RUNNER_TEMP/w57-accessibility"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave57-accessibility-triage
+          path: ${{ runner.temp }}/w57-accessibility/triage.json
+          if-no-files-found: error
+  runtime:
+    needs: inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.inventory.outputs.matrix) }}
+    env:
+      KIND: ${{ matrix.kind }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Prepare actual isolated service
+        run: |
+          set -euo pipefail
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          case "$KIND" in
+            pg)
+              export POSTGRES_PASSWORD=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+              echo "::add-mask::$POSTGRES_PASSWORD"
+              cid=$(docker run -d --network none -e POSTGRES_PASSWORD postgres:17)
+              printf '%s\n' "$cid" > "$RUNNER_TEMP/w57-container"
+              printf 'ACADEMY_DEPTH_CONTAINER=%s\n' "$cid" >> "$GITHUB_ENV"
+              ready=0
+              for i in {1..60}; do if docker exec "$cid" pg_isready -U postgres >/dev/null; then ready=1; break; fi; sleep 1; done
+              test "$ready" = 1
+              docker exec "$cid" psql -X -v ON_ERROR_STOP=1 -U postgres -c 'CREATE ROLE tenant_a NOSUPERUSER NOBYPASSRLS; CREATE ROLE tenant_b NOSUPERUSER NOBYPASSRLS; CREATE ROLE viewer NOSUPERUSER NOBYPASSRLS;'
+              ;;
+            docker)
+              docker pull node:24-bookworm-slim
+              image=$(docker image inspect --format '{{index .RepoDigests 0}}' node:24-bookworm-slim)
+              test -n "$image"
+              printf 'ACADEMY_DEPTH_IMAGE=%s\n' "$image" >> "$GITHUB_ENV"
+              if [[ "${{ matrix.id }}" == 25.04.03 ]]; then docker pull jrottenberg/ffmpeg:7.1-alpine; fi
+              ;;
+            media)
+              command -v ffmpeg
+              command -v ffprobe
+              ffmpeg -version | sed -n '1p'
+              ;;
+            *) exit 2 ;;
+          esac
+      - run: node scripts/wave57-runtime.mjs "${{ matrix.id }}" "$RUNNER_TEMP/runtime-depth.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave57-runtime-${{ matrix.id }}
+          path: ${{ runner.temp }}/runtime-depth.json
+          if-no-files-found: error
+          retention-days: 30
+      - if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/w57-container" ]]; then
+            cid=$(cat "$RUNNER_TEMP/w57-container")
+            [[ "$cid" =~ ^[a-f0-9]{64}$ ]]
+            docker rm -f "$cid"
+          fi
