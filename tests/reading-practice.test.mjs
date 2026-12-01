@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {readingPractice} from '../scripts/reading-practice.mjs';
+import {extractWrittenPractice} from '../scripts/reading-edition.mjs';
+import {collectStagedManuscripts} from '../scripts/staged-inventory.mjs';
 import {FAMILIES,manuscriptPath} from '../scripts/late-phase-plan.mjs';
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'));
 const catalog=read('data/curriculum.json'),scripts=read('package.json').scripts;
@@ -27,4 +29,26 @@ test('exactly fourteen candidates advertise trusted editable local exercises',()
  for(const r of rows){assert.ok(r.learnerCommand.includes(r.id)&&r.learnerCommand.includes('/absolute/path/to/your.'));assert.match(r.learnerNote,/trusted/);}
  assert.equal(readingPractice('12.04.01','postgresql').learnerCommand,undefined);
  assert.equal(readingPractice('14.03.01','p4').learnerCommand,undefined);
+});
+
+test('written practice recognizes both manuscript guidance conventions',()=>{
+ for(const prefix of ['**Instructor marking guide:**','**Assessment:**','Marking guide:']){
+  const result=extractWrittenPractice('## Knowledge check\n\n1. Explain the rule.\n2. Give a negative case.\n\n'+prefix+' Use evidence.\n\n## Reference\n\nDo not capture this.');
+  assert.deepEqual(result,{questions:['Explain the rule.','Give a negative case.'],guide:'Use evidence.'});
+ }
+ assert.deepEqual(extractWrittenPractice('## Context\nNo assessment.'),{questions:[],guide:''});
+});
+test('written practice extraction remains source-bound across the supplementary inventory',()=>{
+ const inventory=read('docs/qualification-wave52-review-catalog.json').topics;
+ const records=new Map(collectStagedManuscripts(process.cwd(),catalog).map(row=>[row.id,row]));
+ let written=0,guided=0;
+ for(const {id} of inventory){
+  const record=records.get(id);assert.ok(record,id);
+  const result=extractWrittenPractice(record.source);
+  for(const q of result.questions)assert.ok(record.source.includes(q),id);
+  if(result.questions.length)written++;
+  if(result.guide){guided++;assert.ok(record.source.includes(result.guide)||result.guide.split('\n').every(line=>record.source.includes(line)),id);}
+ }
+ assert.ok(written>0);assert.ok(guided>0);
+ console.log('WRITTEN_PRACTICE_INVENTORY '+JSON.stringify({topics:inventory.length,written,guided}));
 });

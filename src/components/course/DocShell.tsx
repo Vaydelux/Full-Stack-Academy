@@ -25,7 +25,7 @@ export function DocShell({ children, active, section = 'learn', activeCategory, 
         <h3 className="px-2 pt-2 text-sm font-bold">{current.module}</h3>
         <ul className="mt-2 space-y-1">
           {currentTopics.map(item => <li key={item.id}><Link href={'/learn/'+item.id} aria-current={item.id===active?'page':undefined} className={navLink+(item.id===active?activeClass:inactiveClass)}>
-            <span className="block text-xs text-slate-600 dark:text-slate-400">{item.id} · {item.access==='published'?'Published':item.access==='reading'?'Reading':'Planned'}</span>
+            <span className="block text-xs text-slate-600 dark:text-slate-400">{item.id} · {item.access==='published'?'Guided':item.access==='reading'?'Independent study':'Planned'}</span>
             {item.title}
           </Link></li>)}
         </ul>

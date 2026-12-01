@@ -40,13 +40,13 @@ export default async function TrackPage({ params }: TrackPageProps) {
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight">{track.title}</h1>
       <p className="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">{track.outcome}</p>
       <p className="mt-3 text-xs text-slate-500">{modules.length} modules · {count} topics</p>
-      <div className="mt-6"><DocNotice>Published lessons retain their normal completion flow. Reading editions expose authored manuscripts with pending editorial and lab qualification; they do not award course credit. Planned topics have no manuscript yet.</DocNotice></div>
+      <div className="mt-6"><DocNotice>Choose guided lessons or independent-study topics. Guided progress and personal study marks are tracked separately. Planned topics, if any, do not yet have a manuscript.</DocNotice></div>
       <div className="mt-8 space-y-5">
         {modules.map((module) => (
-          <section key={module.id} className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.03]">
+          <section key={module.id} id={'module-'+module.id} className="scroll-mt-32 rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.03]">
             <h2 className="text-lg font-bold">{module.id} · {module.title}</h2>
             <p className="mt-1 text-xs leading-6 text-slate-500">{module.outcome}</p>
-            {progressByModule.get(module.id) && <p className="mt-2 text-xs text-slate-500">{progressByModule.get(module.id)!.published} published · {progressByModule.get(module.id)!.drafted} drafted · {progressByModule.get(module.id)!.toAuthor} planned</p>}
+            {progressByModule.get(module.id) && <p className="mt-2 text-xs text-slate-500">{progressByModule.get(module.id)!.published} guided · {progressByModule.get(module.id)!.drafted} independent study · {progressByModule.get(module.id)!.toAuthor} planned</p>}
             <ol className="mt-4 space-y-1.5">
               {(lessonsByModule.get(module.id) ?? []).map((lesson) => {
                 const published = isPublishedLesson(lesson.id);
@@ -57,7 +57,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
                       <span className="mt-0.5 shrink-0 font-mono text-[11px] text-slate-500">{lesson.id}</span>
                       <span className="min-w-0 flex-1 text-sm">{lesson.title}</span>
                       <span className={`max-w-24 shrink-0 text-right text-[10px] font-semibold ${published ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500'}`}>
-                        {published ? 'Published' : drafted ? 'Reading · lab pending' : 'Planned'}
+                        {published ? 'Guided' : drafted ? 'Independent study' : 'Planned'}
                       </span>
                     </Link>
                   </li>
