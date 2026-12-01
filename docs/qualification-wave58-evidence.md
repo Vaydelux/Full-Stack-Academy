@@ -1,3 +1,3 @@
-# Wave 58 evidence reconciliation
+# Wave 58 full runtime reconciliation
 
-Authenticate the 31 passing clean-replay archives and four topic-specific Android emulator checks, retaining the 40 prior runtime depth receipts and 58 accessibility review groups. Preserve all publication and independent approval holds. Native evidence is tied to exact archived logs and source commit; no physical device or production approval is claimed.
+Authenticate two wholly successful matrices containing 64 disjoint topic receipts and the four Android topic receipts. Together with 40 prior depth receipts, target 108 of 185 priority cases. Copy exact source blobs from the successful C matrix; preserve separate original source commit references, archive hashes, accessibility packets, and all release holds.
