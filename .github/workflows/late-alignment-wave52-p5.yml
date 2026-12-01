@@ -1,0 +1,34 @@
+name: Wave 52 P5 supplemental instructional acceptance
+on:
+  push:
+    branches: [qualification/wave52-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-alignment-wave52-p5.yml'
+      - 'scripts/late-alignment-red-green-wave52-p5.mjs'
+      - 'examples/late-alignment-wave52-p5/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supplemental:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: ["15.02.06","15.02.07","15.03.07","15.04.04","15.04.07","15.04.08","17.02.08","17.03.05","17.03.06","18.01.04","18.01.06","18.01.08","18.02.04","18.02.05","18.02.07","18.02.08","18.03.07","18.04.04","18.04.05","18.04.06","18.04.07"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/late-alignment-red-green-wave52-p5.mjs "${{ matrix.topic }}" "$RUNNER_TEMP/acceptance.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave52-p5-alignment-${{ matrix.topic }}
+          path: ${{ runner.temp }}/acceptance.json
+          if-no-files-found: error
+          retention-days: 30

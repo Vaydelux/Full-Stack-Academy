@@ -1,0 +1,3 @@
+# Wave 52 Prisma isolated dependency recovery
+
+The initial Prisma runtime job was stopped by the critical cross-spawn advisory GHSA-ghv9-86vm-4v8m. The disposable fixture now explicitly overrides cross-spawn to 7.1.0, generates an isolated lockfile, requires a high-severity audit pass before executing Prisma, checks resolved versions, and retains the exact direct Prisma package versions. No audit threshold is relaxed. Existing protected package files and historical Prisma fixture lock remain unchanged; they require separate advisory remediation and requalification before broader release. No publication approved.

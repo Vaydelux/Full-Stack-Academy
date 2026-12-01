@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+export function sync(db,draft){const result=db.prepare('UPDATE docs SET body=?,rev=rev+1 WHERE id=? AND rev=?').run(draft.body,draft.id,draft.rev);if(result.changes)return {status:'saved'};return {status:'conflict',local:draft.body,remote:db.prepare('SELECT body FROM docs WHERE id=?').get(draft.id).body}}

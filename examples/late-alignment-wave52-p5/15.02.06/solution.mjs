@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+export function accept(a,seen,now){if(!a.verified||!['old','new'].includes(a.key)||a.audience!=='academy'||a.recipient!=='https://academy.example.test/acs'||a.expires<=now||seen.has(a.id))return false;seen.add(a.id);return true}

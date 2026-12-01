@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash} from 'node:crypto';import {readFile,writeFile,rename,rm} from 'node:fs/promises';import {join} from 'node:path';import {execFileSync} from 'node:child_process';
+export async function deploy(dir,candidate,reviewed,compatible,smoke){if(!reviewed||!compatible)return 'held';if(!await smoke())return 'rollback';await writeFile(join(dir,'next'),candidate);await rename(join(dir,'next'),join(dir,'current'));return 'promoted'}

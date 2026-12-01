@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+export function apply(db,e){db.exec('BEGIN');try{const n=db.prepare('UPDATE members SET active=?,rev=? WHERE id=? AND rev<?').run(e.active,e.rev,e.id,e.rev).changes;if(n&&!e.active)db.prepare('UPDATE sessions SET revoked=1 WHERE member=?').run(e.id);db.exec('COMMIT');return n}catch(err){db.exec('ROLLBACK');throw err}}

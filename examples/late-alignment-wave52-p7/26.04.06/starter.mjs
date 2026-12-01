@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,randomUUID,generateKeyPairSync,sign,verify} from 'node:crypto';import {readFile,writeFile,realpath,symlink,rm} from 'node:fs/promises';import {join,dirname} from 'node:path';
+export function restrict(db,actor,target,reason,expires){db.prepare('INSERT INTO restrictions VALUES(?,?,?,?)').run(target.tenant,target.id,reason,expires);return true}

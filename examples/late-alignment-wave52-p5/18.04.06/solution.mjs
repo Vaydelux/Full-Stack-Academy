@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+export function normalize(e){if(e.version===1&&typeof e.id==='string')return {id:e.id,type:'created'};if(e.version===2&&typeof e.data?.id==='string')return {id:e.data.id,type:'created'};return null}

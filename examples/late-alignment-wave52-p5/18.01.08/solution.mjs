@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+export async function ingest(dir,actor,tenant,bytes,scanner){if(actor!==tenant||!bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')))return null;const id=randomUUID();await writeFile(join(dir,id),bytes);try{if(await scanner(bytes)==='clean')return id}catch{}await rm(join(dir,id));return null}

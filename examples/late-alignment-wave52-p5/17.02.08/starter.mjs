@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+export function add(db,t,u,e,body){db.prepare('INSERT OR IGNORE INTO notes(tenant,user,event,body) VALUES(?,?,?,?)').run(t,u,e,body)}export function list(db,t,u){return db.prepare('SELECT event,body,read FROM notes ORDER BY id DESC').all().map(x=>({...x}))}

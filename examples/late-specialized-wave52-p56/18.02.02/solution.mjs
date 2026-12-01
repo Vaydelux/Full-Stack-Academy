@@ -1,0 +1,1 @@
+export function render(React,server,name,link){const url=new URL(link);if(url.origin!=='https://academy.example.test')return null;return server.renderToStaticMarkup(React.createElement('div',null,React.createElement('p',null,name),React.createElement('a',{href:url.href},'Open account')))}

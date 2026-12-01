@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,randomUUID,generateKeyPairSync,sign,verify} from 'node:crypto';import {readFile,writeFile,realpath,symlink,rm} from 'node:fs/promises';import {join,dirname} from 'node:path';
+export function assess(rows,sha){return ['implementation','runtime','defense'].every(k=>rows.some(r=>r.kind===k&&r.sha===sha&&r.passed&&r.evaluator&&r.evidence))?'eligible':'hold'}

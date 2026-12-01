@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,randomUUID,generateKeyPairSync,sign,verify} from 'node:crypto';import {readFile,writeFile,realpath,symlink,rm} from 'node:fs/promises';import {join,dirname} from 'node:path';
+export function read(db,ticket,tenant,id){if(ticket.tenant!==tenant||!ticket.approved||ticket.action!=='read')return null;const x=db.prepare('SELECT body FROM records WHERE tenant=? AND id=?').get(tenant,id);if(x)db.prepare('INSERT INTO audit VALUES(?,?)').run(ticket.id,id);return x?.body??null}

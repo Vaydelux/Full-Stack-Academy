@@ -1,0 +1,1 @@
+export function stream(res,release,authorized){res.write('<html><body><h1>Workspace</h1><p role="status">Loading</p>');return release.then(()=>res.end(authorized?'<p>Details</p></body></html>':'<p>Denied</p></body></html>'))}

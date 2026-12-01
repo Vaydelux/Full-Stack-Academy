@@ -1,0 +1,1 @@
+export function markup(points,tenant){const rows=points.filter(x=>x.tenant===tenant&&x.visible).slice(0,2);return '<section aria-label="Map">'+rows.map(x=>'<span data-marker="'+x.id+'">'+x.label+'</span>').join('')+'</section><ul aria-label="Locations">'+rows.map(x=>'<li>'+x.label+'</li>').join('')+'</ul>'}
