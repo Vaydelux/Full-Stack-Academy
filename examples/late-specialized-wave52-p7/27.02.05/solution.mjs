@@ -1,0 +1,1 @@
+export async function identity(jose,token,key,issuer){try{const {payload}=await jose.jwtVerify(token,key,{issuer,audience:'authenticated',algorithms:['ES256'],requiredClaims:['sub','exp']});return payload.role==='authenticated'?payload.sub:null}catch{return null}}

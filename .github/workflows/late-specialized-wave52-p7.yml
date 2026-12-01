@@ -1,0 +1,144 @@
+name: Wave 52 P7 specialized runtime acceptance
+on:
+  push:
+    branches: [qualification/wave52-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-specialized-wave52-p7.yml'
+      - 'scripts/late-specialized-red-green-wave52-p7.mjs'
+      - 'examples/late-specialized-wave52-p7/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - topic: '24.04.01'
+            kind: browser
+          - topic: '24.04.06'
+            kind: browser
+          - topic: '25.01.06'
+            kind: dbt
+          - topic: '25.02.04'
+            kind: vector
+          - topic: '25.03.04'
+            kind: browser
+          - topic: '25.04.02'
+            kind: ffmpeg
+          - topic: '25.04.04'
+            kind: browser
+          - topic: '27.01.04'
+            kind: reactbrowser
+          - topic: '27.01.05'
+            kind: browser
+          - topic: '27.01.06'
+            kind: browser
+          - topic: '27.02.04'
+            kind: prisma
+          - topic: '27.02.05'
+            kind: jose
+          - topic: '27.03.08'
+            kind: pg
+          - topic: '27.04.06'
+            kind: node
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Isolate dependency root
+        run: |
+          root="$RUNNER_TEMP/spec"
+          mkdir -p "$root"
+          printf '{"private":true}\n' > "$root/package.json"
+          printf 'ACADEMY_SPEC_ROOT=%s\n' "$root" >> "$GITHUB_ENV"
+      - if: matrix.kind == 'browser' || matrix.kind == 'reactbrowser'
+        run: |
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          "$ACADEMY_SPEC_ROOT/node_modules/.bin/playwright" install --with-deps chromium
+      - if: matrix.kind == 'reactbrowser'
+        run: npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund react@19.3.1 react-dom@19.3.1
+      - if: matrix.kind == 'jose'
+        run: npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund jose@6.1.3
+      - if: matrix.kind == 'dbt'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dbt"
+          "$RUNNER_TEMP/dbt/bin/pip" install 'dbt-duckdb==1.9.3'
+          printf '%s\n' "$RUNNER_TEMP/dbt/bin" >> "$GITHUB_PATH"
+      - if: matrix.kind == 'ffmpeg'
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - if: matrix.kind == 'pg' || matrix.kind == 'vector' || matrix.kind == 'prisma'
+        env:
+          KIND: ${{ matrix.kind }}
+        run: |
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          export POSTGRES_PASSWORD=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          image=postgres:17
+          if [[ "$KIND" == vector ]]; then image=pgvector/pgvector:pg17; fi
+          cid=$(docker run -d --label academy.wave52=postgres -e POSTGRES_PASSWORD -p 127.0.0.1::5432 "$image")
+          printf '%s\n' "$cid" > "$RUNNER_TEMP/container-id"
+          for i in {1..60}; do if docker exec "$cid" pg_isready -h 127.0.0.1 -U postgres >/dev/null; then break; fi; sleep 1; done
+          port=$(docker port "$cid" 5432/tcp | sed 's/127.0.0.1://')
+          password=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+          echo "::add-mask::$password"
+          docker exec -i "$cid" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 <<SQL
+          CREATE ROLE academy_fixture LOGIN PASSWORD '$password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+          GRANT CONNECT,TEMPORARY ON DATABASE postgres TO academy_fixture;
+          SQL
+          if [[ "$KIND" == vector ]]; then docker exec "$cid" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector'; fi
+          if [[ "$KIND" == prisma ]]; then docker exec "$cid" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'GRANT USAGE, CREATE ON SCHEMA public TO academy_fixture'; fi
+          printf 'ACADEMY_SPEC_PG=postgres://academy_fixture:%s@127.0.0.1:%s/postgres\n' "$password" "$port" >> "$GITHUB_ENV"
+      - if: matrix.kind == 'pg' || matrix.kind == 'vector'
+        run: npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund pg@8.23.1
+      - if: matrix.kind == 'prisma'
+        run: |
+          cp examples/p4-runtime/prisma/package.json examples/p4-runtime/prisma/package-lock.json "$ACADEMY_SPEC_ROOT/"
+          cd "$ACADEMY_SPEC_ROOT"
+          npm ci --ignore-scripts --no-audit --no-fund
+          cat > schema.prisma <<'EOF'
+          generator client {
+            provider = "prisma-client"
+            output = "./generated"
+            moduleFormat = "esm"
+            importFileExtension = "ts"
+          }
+          datasource db {
+            provider = "postgresql"
+          }
+          model Task {
+            tenantId String
+            id String
+            title String
+            @@id([tenantId,id])
+          }
+          EOF
+          cat > prisma.config.ts <<'EOF'
+          import { defineConfig } from 'prisma/config';
+          export default defineConfig({schema:'schema.prisma',datasource:{url:process.env.ACADEMY_SPEC_PG!}});
+          EOF
+          node node_modules/prisma/build/index.js generate
+          node node_modules/prisma/build/index.js db push
+      - if: matrix.kind == 'browser' || matrix.kind == 'reactbrowser' || matrix.kind == 'jose' || matrix.kind == 'pg' || matrix.kind == 'vector' || matrix.kind == 'prisma'
+        run: npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+      - run: node scripts/late-specialized-red-green-wave52-p7.mjs "${{ matrix.topic }}" "$RUNNER_TEMP/acceptance.json"
+      - if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/container-id" ]]; then
+            cid=$(cat "$RUNNER_TEMP/container-id")
+            [[ "$cid" =~ ^[a-f0-9]{64}$ ]]
+            docker rm -f "$cid"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave52-specialized-p7-${{ matrix.topic }}
+          path: ${{ runner.temp }}/acceptance.json
+          if-no-files-found: error
+          retention-days: 30

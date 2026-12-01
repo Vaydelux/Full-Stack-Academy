@@ -1,0 +1,1 @@
+export function markup(){return '<form><label for="task">Task</label><input id="task" aria-describedby="err"><button>Save</button><p id="err" role="alert"></p></form><script>document.querySelector("form").onsubmit=e=>{e.preventDefault();if(!task.value){task.setAttribute("aria-invalid","true");err.textContent="Enter a task";task.focus()}}</script>'}
