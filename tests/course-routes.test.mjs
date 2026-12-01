@@ -64,3 +64,18 @@ test('reference and lesson content includes real examples and completion explana
   assert.match(read('src/app/learn/[lessonId]/page.tsx'), /authored\.bugHunt/);
   assert.match(read('src/app/learn/[lessonId]/page.tsx'), /This article does not automatically grade code/);
 });
+
+test('workspace progress counts actual access and preserves separate completion semantics',async()=>{
+ const {workspaceCoverage}=await import('../scripts/workspace-coverage.mjs');
+ const reading=JSON.parse(read('docs/qualification-wave52-review-catalog.json')).topics.map(x=>x.id);
+ const readingSet=new Set(reading);
+ const catalog=data.lessons.map(l=>({id:l.id,access:readingSet.has(l.id)?'reading':'published'}));
+ assert.equal(catalog.length,889);assert.equal(readingSet.size,399);
+ const a=workspaceCoverage(catalog,{},[]);
+ assert.deepEqual(a,{available:889,guided:490,reading:399,guidedDone:0,readingDone:0,done:0,nextId:'00.01.01'});
+ const b=workspaceCoverage(catalog,{'00.01.01':true,'15.01.01':true},['00.01.01','15.01.01','99.99.99']);
+ assert.equal(b.guidedDone,1);assert.equal(b.readingDone,1);assert.equal(b.done,2);assert.equal(b.nextId,'00.01.02');
+ const finished=workspaceCoverage(catalog,Object.fromEntries(catalog.filter(x=>x.access==='published').map(x=>[x.id,true])),reading);
+ assert.equal(finished.done,889);assert.equal(finished.nextId,null);
+ assert.deepEqual(workspaceCoverage([{id:'a',access:'planned'}],{a:true},['a']),{available:0,guided:0,reading:0,guidedDone:0,readingDone:0,done:0,nextId:null});
+});

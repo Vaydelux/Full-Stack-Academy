@@ -5,11 +5,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, FileCode2, Search, X } from 'lucide-react';
 import { findAuthoredReference } from '@/lib/academy/authored-content';
 import { lessons, references } from '@/lib/academy/curriculum';
-import { isPublishedLesson } from '@/lib/academy/published';
+import { useWorkspaceCatalog,useWorkspaceLessonNavigation } from './WorkspaceCourseContext';
 import { useAcademy } from '@/lib/academy/store';
 
 function SearchModalPanel({ onClose }: { onClose: () => void }) {
-  const selectLesson = useAcademy((s) => s.selectLesson);
+  const selectLesson = useWorkspaceLessonNavigation();
+  const {access}=useWorkspaceCatalog();
   const selectReference = useAcademy((s) => s.selectReference);
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -24,7 +25,7 @@ function SearchModalPanel({ onClose }: { onClose: () => void }) {
     const matchedLessons = lessons
       .filter((l) =>
         !q
-          ? isPublishedLesson(l.id)
+          ? access.get(l.id)!=='planned'
           : `${l.id} ${l.title} ${l.track} ${l.module}`.toLowerCase().includes(q)
       )
       .slice(0, 24);
@@ -38,7 +39,7 @@ function SearchModalPanel({ onClose }: { onClose: () => void }) {
       .slice(0, 16);
 
     return { matchedLessons, matchedRefs };
-  }, [query]);
+  }, [query,access]);
 
   return (
     <motion.div
@@ -60,7 +61,7 @@ function SearchModalPanel({ onClose }: { onClose: () => void }) {
           onKeyDown={(e) => {
             if (e.key === 'Escape') onClose();
           }}
-          placeholder="Search 889 planned lesson topics or 303 reference subjects..."
+          placeholder="Search all 889 topics or 303 reference subjects..."
           aria-label="Global curriculum and reference search"
           className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
         />
@@ -88,7 +89,8 @@ function SearchModalPanel({ onClose }: { onClose: () => void }) {
             </div>
             <div className="space-y-1">
               {results.matchedLessons.map((l) => {
-                const isAuthored = isPublishedLesson(l.id);
+                const format=access.get(l.id);
+                const isAuthored = format!=='planned';
                 return (
                   <button
                     key={l.id}
@@ -115,7 +117,7 @@ function SearchModalPanel({ onClose }: { onClose: () => void }) {
                           : 'border border-slate-200 bg-slate-100 text-slate-500 dark:border-white/[0.08] dark:bg-white/[0.04]'
                       }`}
                     >
-                      {isAuthored ? 'Available lesson' : 'Planned'}
+                      {format==='published'?'Guided lesson':format==='reading'?'Reading lesson':'Planned'}
                     </span>
                   </button>
                 );
@@ -156,7 +158,7 @@ function SearchModalPanel({ onClose }: { onClose: () => void }) {
                           : 'border border-slate-200 bg-slate-100 text-slate-500 dark:border-white/[0.08] dark:bg-white/[0.04]'
                       }`}
                     >
-                      {isAuthored ? 'Authored draft' : 'Indexed'}
+                      {isAuthored ? 'Reference' : 'Indexed'}
                     </span>
                   </button>
                 );

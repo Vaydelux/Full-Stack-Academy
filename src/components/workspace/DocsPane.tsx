@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { MDX_METADATA } from '@/lib/academy/published';
+import { useWorkspaceCatalog,useWorkspaceCourse,useWorkspaceLessonNavigation } from './WorkspaceCourseContext';
 import {
   ArrowUpRight,
   BookOpen,
@@ -149,7 +150,8 @@ function Callout({
 /* ------------------------------------------------------------------ */
 
 function OverviewView() {
-  const selectLesson = useAcademy((s) => s.selectLesson);
+  const selectLesson = useWorkspaceLessonNavigation();
+  const {coverage}=useWorkspaceCourse();
   const selectReference = useAcademy((s) => s.selectReference);
   const setActiveView = useAcademy((s) => s.setActiveView);
   const setSidebarTab = useAcademy((s) => s.setSidebarTab);
@@ -158,10 +160,10 @@ function OverviewView() {
     <div className="space-y-6 pb-16">
       <div>
         <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0284c7] dark:text-[#00F0FF]">
-          FULL-STACK ENGINEERING ACADEMY · V1.1
+          FULL-STACK ENGINEERING ACADEMY · COURSE V1
         </div>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
-          Enterprise Curriculum Architecture &amp; Interactive Reader
+          Full-stack engineering learning path
         </h1>
         <p className="mt-2 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
           A content-first, decision-driven engineering academy modeled around explicit mental models, runnable labs, bug hunts, and a separate API reference encyclopedia.
@@ -173,7 +175,7 @@ function OverviewView() {
         {[
           { value: summary.tracks, label: 'Learning tracks' },
           { value: summary.modules, label: 'Structured modules' },
-          { value: summary.plannedLessons, label: 'Planned lesson topics' },
+          { value: coverage.available, label: 'Available lesson topics' },
           { value: summary.referenceSubjects, label: 'Indexed reference subjects' },
         ].map((item) => (
           <div
@@ -188,8 +190,8 @@ function OverviewView() {
         ))}
       </div>
 
-      <Callout tone="warn" title="Honest status: catalog assembled, 4 sample lessons &amp; 4 reference drafts authored">
-        All <strong>{summary.plannedLessons}</strong> topics and <strong>{summary.referenceSubjects}</strong> reference subjects are mapped and searchable. Only <strong>4 sample lessons</strong> and <strong>4 reference drafts</strong> have authored lesson bodies; the remaining 885 lessons, 299 reference articles, runnable starter/solution verification suites, and production Fumadocs/NestJS platform still need authoring and verification one module at a time.
+      <Callout tone="info" title="All course topics available">
+        {coverage.guided} guided lessons and {coverage.reading} independent-study lessons. Guided completion requires the existing assessment checks; independent-study marks record personal learning. <Link href="/learn" className="font-semibold underline">Browse the complete course</Link> or <Link href="/learn/reading/supplements" className="font-semibold underline">open supplementary practice</Link>.
       </Callout>
 
       {/* 8 Track Groups */}
@@ -226,7 +228,7 @@ function OverviewView() {
       <section>
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            4 Authored sample lessons
+            Interactive practice workspace
           </h2>
           <button
             type="button"
@@ -268,7 +270,7 @@ function OverviewView() {
       <section>
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            4 Authored reference library entries
+            Reference library highlights
           </h2>
           <button
             type="button"
@@ -279,7 +281,7 @@ function OverviewView() {
           </button>
         </div>
         <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-          {AUTHORED_REFERENCES.map((ref) => {
+          {AUTHORED_REFERENCES.slice(0,8).map((ref) => {
             const indexEntry = referenceMap.get(ref.id) ?? {
               id: ref.id,
               category: ref.matchCategories[0],
@@ -793,11 +795,13 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
 /* ------------------------------------------------------------------ */
 
 function PlannedLessonView({ entry }: { entry: CurriculumLesson }) {
-  const selectLesson = useAcademy((s) => s.selectLesson);
+  const {access}=useWorkspaceCatalog();
+  const selectLesson = useWorkspaceLessonNavigation();
   const setActiveView = useAcademy((s) => s.setActiveView);
   const mod = moduleMap.get(entry.moduleId);
   const track = trackMap.get(entry.trackId);
   const published = MDX_METADATA.get(entry.id);
+  if(access.get(entry.id)==='reading')return <article className="space-y-5 pb-16"><p className="text-sm text-slate-500">{entry.track} / {entry.module} · Independent study</p><h1 className="text-3xl font-bold">{entry.title}</h1><p>Read the complete authored article, try the supplementary exercise, review the written assessment and mark it studied.</p><Link href={'/learn/'+entry.id} className="inline-flex rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white">Open full reading lesson</Link></article>;
   if (published) return <article className="space-y-5 pb-16"><p className="text-sm text-slate-500">{entry.track} / {entry.module}</p><h1 className="text-3xl font-bold">{published.title}</h1><p>{published.description}</p><p>{published.estimatedMinutes} min · Local hands-on lab</p><Link href={`/learn/${entry.id}`} className="inline-flex rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white">Open full lesson</Link><p className="text-sm text-slate-500">Read the guided article, run the Node.js exercise locally and record your progress there.</p></article>;
 
   return (

@@ -1,38 +1,12 @@
 'use client';
-
-import { useMemo } from 'react';
-import { motion } from 'framer-motion';
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  CircleDashed,
-  FileCode2,
-  Search,
-  Sparkles,
-  StickyNote,
-} from 'lucide-react';
-import {
-  findAuthoredReference,
-} from '@/lib/academy/authored-content';
-import {
-  lessonMap,
-  lessons,
-  lessonsByModule,
-  lessonsByTrack,
-  modulesByTrack,
-  references,
-  summary,
-  tracks,
-} from '@/lib/academy/curriculum';
-import { PUBLISHED_LESSON_IDS, isPublishedLesson } from '@/lib/academy/published';
-import { useAcademy } from '@/lib/academy/store';
-
-/* ------------------------------------------------------------------ */
-/* Progress ring (shared with DocsPane)                                */
-/* ------------------------------------------------------------------ */
+import {useMemo,useState} from 'react';
+import Link from 'next/link';
+import {motion} from 'framer-motion';
+import {ArrowRight,BookOpen,CheckCircle2,ChevronDown,ChevronRight,FileCode2,Search,StickyNote} from 'lucide-react';
+import {lessonMap,lessons,lessonsByModule,lessonsByTrack,modulesByTrack,references,summary,tracks} from '@/lib/academy/curriculum';
+import {useAcademy} from '@/lib/academy/store';
+import {useWorkspaceCourse,useWorkspaceLessonNavigation} from './WorkspaceCourseContext';
+import type {CurriculumLesson} from '@/lib/academy/types';
 
 export function ProgressRing({
   percent,
@@ -75,397 +49,72 @@ export function ProgressRing({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Syllabus Panel                                                      */
-/* ------------------------------------------------------------------ */
 
-export default function SyllabusPanel({ fullHeight = false, onNavigate }: { fullHeight?: boolean; onNavigate?: () => void } = {}) {
-  const open = useAcademy((s) => s.syllabusOpen);
-  const toggle = useAcademy((s) => s.toggleSyllabus);
-  const sidebarTab = useAcademy((s) => s.sidebarTab);
-  const setSidebarTab = useAcademy((s) => s.setSidebarTab);
-  const searchQuery = useAcademy((s) => s.searchQuery);
-  const setSearchQuery = useAcademy((s) => s.setSearchQuery);
-  const onlyAuthored = useAcademy((s) => s.onlyAuthored);
-  const setOnlyAuthored = useAcademy((s) => s.setOnlyAuthored);
-  const selectedLessonId = useAcademy((s) => s.selectedLessonId);
-  const selectedReferenceId = useAcademy((s) => s.selectedReferenceId);
-  const activeView = useAcademy((s) => s.activeView);
-  const chooseLesson = useAcademy((s) => s.selectLesson);
-  const chooseReference = useAcademy((s) => s.selectReference);
-  const resume = useAcademy((s) => s.jumpToNextUnfinished);
-  const selectLesson = (id: string) => { chooseLesson(id); onNavigate?.(); };
-  const selectReference = (id: string) => { chooseReference(id); onNavigate?.(); };
-  const jumpToNextUnfinished = () => { resume(); onNavigate?.(); };
-  const progress = useAcademy((s) => s.progress);
-  const expandedTrack = useAcademy((s) => s.expandedTrack);
-  const setExpandedTrack = useAcademy((s) => s.setExpandedTrack);
-  const expandedModule = useAcademy((s) => s.expandedModule);
-  const setExpandedModule = useAcademy((s) => s.setExpandedModule);
-
-  const doneCount = PUBLISHED_LESSON_IDS.filter((id) => progress.complete[id]).length;
-  const pct = Math.round((doneCount / PUBLISHED_LESSON_IDS.length) * 100);
-
-  const noteIds = useMemo(
-    () => Object.keys(progress.notes).filter((id) => progress.notes[id]?.trim().length > 0),
-    [progress.notes]
-  );
-
-  const q = searchQuery.trim().toLowerCase();
-
-  const filteredLessons = useMemo(() => {
-    if (!q && !onlyAuthored) return [];
-    return lessons
-      .filter((l) => {
-        if (onlyAuthored && !isPublishedLesson(l.id)) return false;
-        if (!q) return true;
-        return `${l.id} ${l.title} ${l.track} ${l.module}`.toLowerCase().includes(q);
-      })
-      .slice(0, 80);
-  }, [q, onlyAuthored]);
-
-  const filteredRefs = useMemo(() => {
-    return references
-      .filter((r) => {
-        if (onlyAuthored && !findAuthoredReference(r.category, r.title)) return false;
-        if (!q) return true;
-        return `${r.category} ${r.title} ${r.slug}`.toLowerCase().includes(q);
-      })
-      .slice(0, 120);
-  }, [q, onlyAuthored]);
-
-  return (
-    <section
-      aria-label="Curriculum and reference navigation"
-      className={fullHeight ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "shrink-0 border-b border-slate-200 bg-white/75 dark:border-white/10"}
-    >
-      <button
-        type="button"
-        onClick={fullHeight ? undefined : toggle}
-        disabled={fullHeight}
-        aria-expanded={open || fullHeight}
-        className="flex w-full items-center gap-2 px-4 py-2.5 text-left transition-colors hover:bg-slate-100/80 dark:hover:bg-white/[0.03]"
-      >
-        {(open || fullHeight) ? (
-          <ChevronDown className="h-3.5 w-3.5 text-slate-500" />
-        ) : (
-          <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
-        )}
-        <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-600 dark:text-slate-400">
-          Catalog &amp; Reference
-        </span>
-        <span className="ml-auto font-mono text-[11px] text-slate-500">
-          {summary.tracks} tracks · {summary.plannedLessons} topics
-        </span>
-      </button>
-
-      {(open || fullHeight) && (
-        <div className={fullHeight ? "flex min-h-0 flex-1 flex-col px-3 pb-3" : "flex max-h-[42vh] flex-col px-3 pb-3"}>
-          {/* Progress & Continue */}
-          <div className="mb-2.5 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/90 px-3 py-2 dark:border-white/[0.07] dark:bg-white/[0.02]">
-            <ProgressRing percent={pct} size={28} stroke={2.5} color="#10B981">
-              <span className="font-mono text-[8px] font-bold text-slate-700 dark:text-slate-200">
-                {doneCount}
-              </span>
-            </ProgressRing>
-            <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                {doneCount} / {PUBLISHED_LESSON_IDS.length} available lessons
-              </div>
-              <div className="truncate text-[11px] text-slate-500">
-                {summary.plannedLessons} topics mapped · {summary.referenceSubjects} references
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={jumpToNextUnfinished}
-              title="Open next available lesson"
-              className="flex shrink-0 items-center gap-1 rounded-lg border border-[#0284c7]/30 bg-[#0284c7]/10 px-2 py-1 text-[11px] font-semibold text-[#0284c7] hover:bg-[#0284c7]/20 dark:border-[#00F0FF]/30 dark:bg-[#00F0FF]/10 dark:text-[#7DEBFF]"
-            >
-              Continue
-              <ArrowRight className="h-3 w-3" />
-            </button>
-          </div>
-
-          {/* Tabs */}
-          <div className="mb-2 flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100/70 p-0.5 dark:border-white/[0.06] dark:bg-black/25">
-            {(
-              [
-                { id: 'curriculum', label: 'Curriculum', icon: FileCode2 },
-                { id: 'reference', label: 'References', icon: BookOpen },
-                { id: 'notes', label: `Notes (${noteIds.length})`, icon: StickyNote },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = sidebarTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setSidebarTab(tab.id)}
-                  className={`flex flex-1 items-center justify-center gap-1 rounded-md py-1 text-xs font-medium transition-colors ${
-                    active
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-white/[0.08] dark:text-slate-100 dark:shadow-none'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
-                  }`}
-                >
-                  <Icon className="h-3 w-3" />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Inline filter */}
-          {sidebarTab !== 'notes' && (
-            <div className="mb-2 flex items-center gap-1.5">
-              <div className="flex flex-1 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 dark:border-white/[0.08] dark:bg-black/25">
-                <Search className="h-3 w-3 shrink-0 text-slate-400" />
-                <input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={sidebarTab === 'reference' ? 'Filter 303 references...' : 'Filter 889 topics...'}
-                  aria-label="Filter navigation list"
-                  className="min-w-0 flex-1 bg-transparent text-xs text-slate-800 outline-none placeholder:text-slate-400 dark:text-slate-200"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => setOnlyAuthored(!onlyAuthored)}
-                aria-pressed={onlyAuthored}
-                title="Toggle between all planned entries and authored drafts only"
-                className={`flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors ${
-                  onlyAuthored
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-[#6EE7B7]'
-                    : 'border-slate-200 bg-white text-slate-500 hover:text-slate-800 dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:text-slate-200'
-                }`}
-              >
-                <Sparkles className="h-3 w-3" />
-                Authored
-              </button>
-            </div>
-          )}
-
-          {/* Scrollable content */}
-          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-            {sidebarTab === 'notes' && (
-              <div className="space-y-1">
-                {noteIds.length === 0 ? (
-                  <p className="py-4 text-center text-xs text-slate-500">
-                    Notes written with the Notes button appear here and stay saved in this browser.
-                  </p>
-                ) : (
-                  noteIds.map((id) => {
-                    const l = lessonMap.get(id);
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => selectLesson(id)}
-                        className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left hover:border-[#0284c7]/40 dark:border-white/[0.06] dark:bg-white/[0.02] dark:hover:border-[#00F0FF]/35"
-                      >
-                        <div className="break-words text-xs font-semibold text-slate-800 dark:text-slate-200">
-                          {id} · {l?.title ?? 'Lesson note'}
-                        </div>
-                        <div className="mt-0.5 truncate text-[11px] text-slate-500">
-                          {progress.notes[id]}
-                        </div>
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            )}
-
-            {sidebarTab === 'reference' && (
-              <div className="space-y-1">
-                {filteredRefs.map((ref) => {
-                  const authored = Boolean(findAuthoredReference(ref.category, ref.title));
-                  const isActive = activeView === 'reference' && selectedReferenceId === ref.id;
-                  return (
-                    <button
-                      key={ref.id}
-                      type="button"
-                      onClick={() => selectReference(ref.id)}
-                      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors ${
-                        isActive
-                          ? 'bg-[#8A2BE2]/15 text-[#6d28d9] dark:text-[#C9A0FF]'
-                          : 'hover:bg-slate-100 dark:hover:bg-white/[0.04]'
-                      }`}
-                    >
-                      <span className="min-w-0 flex-1 truncate text-xs font-medium text-slate-800 dark:text-slate-200">
-                        {ref.title}
-                      </span>
-                      <span className="truncate text-[11px] text-slate-500">{ref.category}</span>
-                      {authored && (
-                        <span className="shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 dark:text-[#6EE7B7]">
-                          draft
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {sidebarTab === 'curriculum' && (q || onlyAuthored) && (
-              <div className="space-y-1">
-                {filteredLessons.map((l) => {
-                  const authored = isPublishedLesson(l.id);
-                  const done = Boolean(progress.complete[l.id]);
-                  const active = activeView === 'lesson' && selectedLessonId === l.id;
-                  return (
-                    <button
-                      key={l.id}
-                      type="button"
-                      onClick={() => selectLesson(l.id)}
-                      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors ${
-                        active
-                          ? 'bg-[#00F0FF]/12 text-[#0284c7] dark:text-[#7DEBFF]'
-                          : 'hover:bg-slate-100 dark:hover:bg-white/[0.04]'
-                      }`}
-                    >
-                      {done ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                      ) : authored ? (
-                        <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#0284c7] dark:text-[#00F0FF]" />
-                      ) : (
-                        <CircleDashed className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-600" />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-xs font-medium text-slate-800 dark:text-slate-200">
-                          {l.id} · {l.title}
-                        </div>
-                        <div className="truncate text-[11px] text-slate-500">{l.module}</div>
-                      </div>
-                      <span
-                        className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-semibold ${
-                          authored
-                            ? 'border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-[#6EE7B7]'
-                            : 'text-slate-400'
-                        }`}
-                      >
-                        {done ? 'done' : authored ? 'ready' : 'planned'}
-                      </span>
-                    </button>
-                  );
-                })}
-                {filteredLessons.length === 0 && (
-                  <p className="py-4 text-center text-xs text-slate-500">No matching topics.</p>
-                )}
-              </div>
-            )}
-
-            {sidebarTab === 'curriculum' && !q && !onlyAuthored && (
-              <ul className="space-y-1">
-                {tracks.map((track) => {
-                  const isOpenTrack = expandedTrack === track.id;
-                  const trackMods = modulesByTrack.get(track.id) ?? [];
-                  const trackTopicCount = (lessonsByTrack.get(track.id) ?? []).length;
-                  const hasSample = (lessonsByTrack.get(track.id) ?? []).some((l) => isPublishedLesson(l.id));
-                  return (
-                    <li key={track.id}>
-                      <button
-                        type="button"
-                        onClick={() => setExpandedTrack(isOpenTrack ? '' : track.id)}
-                        aria-expanded={isOpenTrack}
-                        className={`flex w-full items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors ${
-                          isOpenTrack
-                            ? 'border-[#8A2BE2]/30 bg-[#8A2BE2]/[0.07]'
-                            : 'border-transparent hover:border-slate-200 hover:bg-slate-100/70 dark:hover:border-white/[0.08] dark:hover:bg-white/[0.03]'
-                        }`}
-                      >
-                        <span className="rounded bg-[#0284c7]/10 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#0284c7] dark:bg-[#00F0FF]/12 dark:text-[#7DEBFF]">
-                          {track.id}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="break-words text-xs font-semibold text-slate-800 dark:text-slate-200">
-                            {track.title}
-                          </div>
-                          <div className="text-[11px] text-slate-500">
-                            {trackMods.length} modules · {trackTopicCount} topics
-                          </div>
-                        </div>
-                        {hasSample && (
-                          <span className="rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 dark:text-[#6EE7B7]">
-                            sample
-                          </span>
-                        )}
-                      </button>
-
-                      {isOpenTrack && (
-                        <ul className="my-1 ml-3 space-y-1 border-l border-slate-200 pl-2.5 dark:border-white/[0.07]">
-                          {trackMods.map((mod) => {
-                            const isOpenMod = expandedModule === mod.id;
-                            const modLessons = lessonsByModule.get(mod.id) ?? [];
-                            return (
-                              <li key={mod.id}>
-                                <button
-                                  type="button"
-                                  onClick={() => setExpandedModule(isOpenMod ? '' : mod.id)}
-                                  aria-expanded={isOpenMod}
-                                  className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.04]"
-                                >
-                                  {isOpenMod ? (
-                                    <ChevronDown className="h-3 w-3 shrink-0 text-slate-400" />
-                                  ) : (
-                                    <ChevronRight className="h-3 w-3 shrink-0 text-slate-400" />
-                                  )}
-                                  <span className="truncate">{mod.id} · {mod.title}</span>
-                                  <span className="ml-auto font-mono text-[9px] text-slate-400">
-                                    {mod.lessonCount}
-                                  </span>
-                                </button>
-
-                                {isOpenMod && (
-                                  <ul className="my-0.5 ml-3 space-y-0.5 border-l border-slate-200 pl-2 dark:border-white/[0.06]">
-                                    {modLessons.map((l) => {
-                                      const authored = isPublishedLesson(l.id);
-                                      const done = Boolean(progress.complete[l.id]);
-                                      const active = activeView === 'lesson' && selectedLessonId === l.id;
-                                      return (
-                                        <li key={l.id}>
-                                          <button
-                                            type="button"
-                                            onClick={() => selectLesson(l.id)}
-                                            className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs transition-colors ${
-                                              active
-                                                ? 'bg-[#00F0FF]/12 font-semibold text-[#0284c7] dark:text-[#7DEBFF]'
-                                                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/[0.04]'
-                                            }`}
-                                          >
-                                            {done ? (
-                                              <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
-                                            ) : authored ? (
-                                              <Sparkles className="h-3 w-3 shrink-0 text-[#0284c7] dark:text-[#00F0FF]" />
-                                            ) : (
-                                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300 dark:bg-slate-600" />
-                                            )}
-                                            <span className="min-w-0 flex-1 truncate">{l.title}</span>
-                                            {authored && (
-                                              <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1 text-[8px] font-bold text-emerald-700 dark:text-[#6EE7B7]">
-                                                sample
-                                              </span>
-                                            )}
-                                          </button>
-                                        </li>
-                                      );
-                                    })}
-                                  </ul>
-                                )}
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        </div>
-      )}
-    </section>
-  );
+export default function SyllabusPanel({fullHeight=false,onNavigate}:{fullHeight?:boolean;onNavigate?:()=>void}={}){
+ const open=useAcademy(s=>s.syllabusOpen),toggle=useAcademy(s=>s.toggleSyllabus);
+ const tab=useAcademy(s=>s.sidebarTab),setTab=useAcademy(s=>s.setSidebarTab);
+ const query=useAcademy(s=>s.searchQuery),setQuery=useAcademy(s=>s.setSearchQuery);
+ const selected=useAcademy(s=>s.selectedLessonId),selectedRef=useAcademy(s=>s.selectedReferenceId),activeView=useAcademy(s=>s.activeView);
+ const choose=useWorkspaceLessonNavigation(),chooseRef=useAcademy(s=>s.selectReference);
+ const progress=useAcademy(s=>s.progress);
+ const expandedTrack=useAcademy(s=>s.expandedTrack),setTrack=useAcademy(s=>s.setExpandedTrack);
+ const expandedModule=useAcademy(s=>s.expandedModule),setModule=useAcademy(s=>s.setExpandedModule);
+ const {access,coverage,completed,ready,studyUnavailable}=useWorkspaceCourse();
+ const [filter,setFilter]=useState<'all'|'published'|'reading'>('all');
+ const [limit,setLimit]=useState(80);
+ const q=query.trim().toLowerCase();
+ const noteIds=useMemo(()=>Object.keys(progress.notes).filter(id=>progress.notes[id]?.trim()),[progress.notes]);
+ const matches=useMemo(()=>lessons.filter(l=>(filter==='all'||access.get(l.id)===filter)&&(!q||`${l.id} ${l.title} ${l.track} ${l.module}`.toLowerCase().includes(q))),[access,filter,q]);
+ const refs=useMemo(()=>references.filter(r=>!q||`${r.id} ${r.title} ${r.category}`.toLowerCase().includes(q)),[q]);
+ const navigate=(id:string)=>{choose(id);onNavigate?.();};
+ const setSearch=(value:string)=>{setQuery(value);setLimit(80);};
+ const pct=coverage.available?Math.round(100*coverage.done/coverage.available):0;
+ const flat=Boolean(q)||filter!=='all';
+ const label=(id:string)=>access.get(id)==='published'?'Guided':access.get(id)==='reading'?'Reading':'Planned';
+ const lessonRow=(l:CurriculumLesson)=>(
+  <button key={l.id} type="button" data-workspace-topic={l.id} data-workspace-format={access.get(l.id)} onClick={()=>navigate(l.id)}
+   className={`flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs ${activeView==='lesson'&&selected===l.id?'bg-cyan-500/10 font-semibold text-cyan-700 dark:text-cyan-300':'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5'}`}>
+   {completed.has(l.id)?<CheckCircle2 size={13} className="shrink-0 text-emerald-500" aria-label="Studied"/>:<span className={`h-1.5 w-1.5 shrink-0 rounded-full ${access.get(l.id)==='reading'?'bg-violet-400':'bg-cyan-500'}`} aria-hidden="true"/>}
+   <span className="min-w-0 flex-1 break-words">{l.id} · {l.title}</span>
+   <span className="shrink-0 text-[9px] text-slate-500 dark:text-slate-400">{label(l.id)}</span>
+  </button>
+ );
+ return <section aria-label="Curriculum and reference navigation" className={fullHeight?'flex min-h-0 flex-1 flex-col overflow-hidden':'shrink-0 border-b border-slate-200 dark:border-white/10'}>
+  <button type="button" onClick={fullHeight?undefined:toggle} disabled={fullHeight} aria-expanded={open||fullHeight} className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+   {open||fullHeight?<ChevronDown size={13}/>:<ChevronRight size={13}/>} Curriculum &amp; reference
+   <span className="ml-auto text-right font-mono normal-case tracking-normal">{summary.tracks} tracks · {coverage.available} topics</span>
+  </button>
+  {(open||fullHeight)&&<div className={fullHeight?'flex min-h-0 flex-1 flex-col px-3 pb-3':'flex max-h-[42vh] flex-col px-3 pb-3'}>
+   <section data-workspace-progress aria-label="Whole course progress" className="mb-2.5 rounded-xl border border-slate-200 bg-slate-50/90 p-2.5 dark:border-white/10 dark:bg-white/[0.03]">
+    <div className="flex items-center gap-2">
+     <ProgressRing percent={pct} size={30} stroke={2.5} color="#10B981"><span className="text-[9px] font-bold">{pct}%</span></ProgressRing>
+     <div className="min-w-0 flex-1"><p data-workspace-progress-count className="text-xs font-bold">{coverage.done} / {coverage.available} topics studied</p><p className="text-[10px] text-slate-500">{coverage.available} available · {summary.referenceSubjects} references</p></div>
+     <button type="button" disabled={!ready||!coverage.nextId||studyUnavailable} onClick={()=>{if(coverage.nextId)navigate(coverage.nextId)}} className="flex shrink-0 items-center gap-1 rounded-lg border border-cyan-600/30 bg-cyan-500/10 px-2 py-1 text-[11px] font-semibold text-cyan-700 disabled:opacity-50 dark:text-cyan-300">Continue <ArrowRight size={12}/></button>
+    </div>
+    <div className="mt-2 space-y-1 border-t border-slate-200 pt-2 text-[11px] text-slate-600 dark:border-white/10 dark:text-slate-300">
+     <p className="flex justify-between gap-2"><span>Guided completion</span><span data-workspace-guided-count>{coverage.guidedDone} / {coverage.guided}</span></p>
+     <p className="flex justify-between gap-2"><span>Independent study</span><span data-workspace-reading-count>{studyUnavailable?'Unavailable':coverage.readingDone+' / '+coverage.reading}</span></p>
+     {studyUnavailable&&<p role="status" className="text-xs">Study storage could not be read. Your guided progress is separate.</p>}
+     <Link href="/learn/dashboard" className="text-cyan-700 underline dark:text-cyan-300">View progress &amp; backups</Link>
+    </div>
+   </section>
+   <div className="mb-2 flex items-center gap-1 rounded-lg border border-slate-200 p-0.5 dark:border-white/10">
+    {([{id:'curriculum',text:'Curriculum',icon:FileCode2},{id:'reference',text:'References',icon:BookOpen},{id:'notes',text:'Notes ('+noteIds.length+')',icon:StickyNote}] as const).map(item=><button key={item.id} type="button" onClick={()=>{setTab(item.id);setLimit(80)}} aria-pressed={tab===item.id} className={`flex min-h-7 flex-1 items-center justify-center gap-1 rounded-md text-[11px] font-medium ${tab===item.id?'bg-slate-100 dark:bg-white/10':'text-slate-500'}`}><item.icon size={12}/>{item.text}</button>)}
+   </div>
+   {tab!=='notes'&&<div className="mb-2 flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1 dark:border-white/10"><Search size={13} className="shrink-0 text-slate-500"/><input aria-label="Filter navigation list" placeholder={tab==='reference'?'Search '+summary.referenceSubjects+' references...':'Search all '+coverage.available+' topics...'} value={query} onChange={e=>setSearch(e.target.value)} className="min-w-0 flex-1 bg-transparent text-xs outline-none"/></div>}
+   {tab==='curriculum'&&<div className="mb-2 flex gap-1" aria-label="Lesson format">{([{id:'all',text:'All '+coverage.available},{id:'published',text:'Guided '+coverage.guided},{id:'reading',text:'Reading '+coverage.reading}] as const).map(item=><button type="button" key={item.id} aria-pressed={filter===item.id} onClick={()=>{setFilter(item.id);setLimit(80)}} className={`min-h-8 flex-1 rounded-md border px-1 text-[10px] font-semibold ${filter===item.id?'border-cyan-600/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300':'border-slate-200 text-slate-500 dark:border-white/10'}`}>{item.text}</button>)}</div>}
+   <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+    {tab==='notes'&&(noteIds.length?noteIds.map(id=><button type="button" key={id} onClick={()=>navigate(id)} className="mb-1 w-full rounded-lg border border-slate-200 p-2 text-left text-xs dark:border-white/10"><strong>{id} · {lessonMap.get(id)?.title??'Lesson note'}</strong><p className="truncate text-slate-500">{progress.notes[id]}</p></button>):<p className="py-4 text-center text-xs text-slate-500">Saved lesson notes appear here.</p>)}
+    {tab==='reference'&&<><p role="status" className="px-2 py-1 text-[10px] text-slate-500">{refs.length} matching references</p>{refs.slice(0,limit).map(ref=><button key={ref.id} type="button" onClick={()=>{chooseRef(ref.id);onNavigate?.()}} className={`flex w-full items-center gap-1 rounded-md px-2 py-2 text-left text-xs ${activeView==='reference'&&selectedRef===ref.id?'bg-violet-500/10':'hover:bg-slate-100 dark:hover:bg-white/5'}`}><span className="min-w-0 flex-1 break-words">{ref.title}</span><span className="text-[10px] text-slate-500">{ref.category}</span></button>)}{refs.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+80)} className="w-full py-2 text-xs text-cyan-700 dark:text-cyan-300">Show more references</button>}</>}
+    {tab==='curriculum'&&flat&&<><p role="status" data-workspace-match-count className="px-2 py-1 text-[10px] text-slate-500">{matches.length} matching topics</p>{matches.slice(0,limit).map(lessonRow)}{matches.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+80)} className="w-full py-2 text-xs text-cyan-700 dark:text-cyan-300">Show more topics</button>}</>}
+    {tab==='curriculum'&&!flat&&<ul className="space-y-1">{tracks.map(track=>{
+     const trackLessons=lessonsByTrack.get(track.id)??[],mods=modulesByTrack.get(track.id)??[],isOpen=expandedTrack===track.id;
+     const guided=trackLessons.filter(l=>access.get(l.id)==='published').length,reading=trackLessons.filter(l=>access.get(l.id)==='reading').length;
+     return <li key={track.id}><button data-workspace-track={track.id} type="button" aria-expanded={isOpen} onClick={()=>setTrack(isOpen?'':track.id)} className={`flex w-full items-center gap-2 rounded-xl border p-2 text-left ${isOpen?'border-violet-500/30 bg-violet-500/5':'border-transparent hover:border-slate-200 dark:hover:border-white/10'}`}>
+      <span className="rounded bg-cyan-500/10 px-1.5 py-0.5 font-mono text-xs font-bold text-cyan-700 dark:text-cyan-300">{track.id}</span><span className="min-w-0 flex-1"><span className="block break-words text-xs font-semibold">{track.title}</span><span className="block text-[10px] text-slate-500">{mods.length} modules · {trackLessons.length} topics</span></span><span className="shrink-0 text-[9px] text-emerald-700 dark:text-emerald-300">{guided&&reading?'Mixed':guided?'Guided':reading?'Reading':'Planned'}</span>
+     </button>{isOpen&&<ul className="my-1 ml-3 space-y-1 border-l border-slate-200 pl-2 dark:border-white/10">{mods.map(mod=><li key={mod.id}><button type="button" aria-expanded={expandedModule===mod.id} onClick={()=>setModule(expandedModule===mod.id?'':mod.id)} className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs font-semibold hover:bg-slate-100 dark:hover:bg-white/5">{expandedModule===mod.id?<ChevronDown size={12} className="shrink-0"/>:<ChevronRight size={12} className="shrink-0"/>}<span className="min-w-0 flex-1 break-words">{mod.id} · {mod.title}</span><span className="text-[10px] text-slate-500">{mod.lessonCount}</span></button>{expandedModule===mod.id&&<div className="ml-2 border-l border-slate-200 pl-1 dark:border-white/10">{(lessonsByModule.get(mod.id)??[]).map(lessonRow)}</div>}</li>)}</ul>}</li>
+    })}</ul>}
+   </div>
+  </div>}
+ </section>;
 }
