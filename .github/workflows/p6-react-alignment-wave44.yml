@@ -12,9 +12,6 @@ jobs:
   learner:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      ACADEMY_TESTING_ROOT: ${{ runner.temp }}/testing
-      ACADEMY_BROWSER_ROOT: ${{ runner.temp }}/browser
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,6 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.11.1'
+      - name: Configure disposable fixture paths
+        run: |
+          printf 'ACADEMY_TESTING_ROOT=%s/testing\nACADEMY_BROWSER_ROOT=%s/browser\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - run: npm install --prefix "$ACADEMY_TESTING_ROOT" --no-audit --no-fund --save-exact react@19.1.1 react-dom@19.1.1 @testing-library/react@16.3.0 @testing-library/user-event@14.6.1 jsdom@26.1.0 msw@2.11.6
       - run: |
           npm install --prefix "$ACADEMY_BROWSER_ROOT" --no-audit --no-fund --save-exact playwright@1.56.1
