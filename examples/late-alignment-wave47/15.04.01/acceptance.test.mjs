@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+import {DatabaseSync} from 'node:sqlite';
+test("15.04.01 Trusted audit actor and safe fields",{timeout:20000},async t=>{
+const db=new DatabaseSync(':memory:');try{db.exec("CREATE TABLE audit(actor TEXT,action TEXT,target TEXT,outcome TEXT); CREATE TRIGGER audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'append-only'); END; CREATE TRIGGER audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'append-only'); END;");const input={actor:'spoof',action:'read',target:'doc',token:'secret-fixture'};solve(db,'alice',input,'allowed');solve(db,'alice',input,'denied');const rows=db.prepare('SELECT * FROM audit ORDER BY rowid').all().map(x=>({...x}));assert.deepEqual(rows,[{actor:'alice',action:'read',target:'doc',outcome:'allowed'},{actor:'alice',action:'read',target:'doc',outcome:'denied'}]);assert.ok(!JSON.stringify(rows).includes('secret-fixture'));assert.throws(()=>db.exec("DELETE FROM audit"),/append-only/);assert.throws(()=>db.exec("UPDATE audit SET actor='fake'"),/append-only/);}finally{db.close();}
+});

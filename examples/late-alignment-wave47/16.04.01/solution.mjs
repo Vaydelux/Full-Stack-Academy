@@ -1,0 +1,1 @@
+export const solve=(db,id,abort,publish)=>{db.exec('BEGIN');try{db.prepare('INSERT INTO orders VALUES(?)').run(id);db.prepare('INSERT INTO outbox VALUES(?,0)').run(id);if(abort)throw Error('abort');db.exec('COMMIT');}catch(e){db.exec('ROLLBACK');if(abort)return false;throw e;}try{publish(id);db.prepare('UPDATE outbox SET sent=1 WHERE id=?').run(id);}catch{}return true;};

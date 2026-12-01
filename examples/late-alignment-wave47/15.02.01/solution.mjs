@@ -1,0 +1,1 @@
+export const solve=(members,actor,tenant,action)=>{const m=members.find(x=>x.actor===actor&&x.tenant===tenant&&x.active);const roles={viewer:['read'],editor:['read','edit'],owner:['read','edit','export'],billing:['invoice']};return Boolean(m&&Object.hasOwn(roles,m.role)&&roles[m.role].includes(action));};

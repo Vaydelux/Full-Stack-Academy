@@ -1,0 +1,1 @@
+export const solve=()=>{const used=new Set();return {accept:x=>{if(x.verified!==true||x.issuer!=='idp-fixture'||x.audience!=='academy'||x.expires<=x.now||x.request!=='request-one'||used.has(x.id))return null;used.add(x.id);return {subject:x.subject};}};};

@@ -1,0 +1,1 @@
+import {releaseDecision} from '../../p6-quality/labs.mjs';export const solve=(input,approval)=>releaseDecision({...input,approved:approval.approved===true&&approval.candidate===input.candidate&&approval.environment===input.environment}).action;

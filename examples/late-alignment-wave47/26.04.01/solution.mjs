@@ -1,0 +1,1 @@
+export const solve=(db,actor,input)=>{if(!actor.active||actor.tenant!==input.tenant||!Number.isSafeInteger(input.cursor)||input.cursor<0||input.export&&!actor.export)return {status:403,rows:[]};return {status:200,rows:db.prepare('SELECT id,action FROM audit WHERE tenant=? AND id>? ORDER BY id LIMIT 2').all(actor.tenant,input.cursor).map(x=>({...x}))};};
