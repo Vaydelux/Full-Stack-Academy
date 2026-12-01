@@ -28,7 +28,7 @@ const LessonMeta = z.strictObject({
   description: z.string().min(40),
   trackId: z.string().regex(/^\d{2}$/),
   moduleId: z.string().regex(/^\d{2}\.\d{2}$/),
-  level: z.enum(['Beginner','Intermediate','Advanced','Capstone']),
+  level: z.enum(['Beginner','Intermediate','Advanced','Specialization','Capstone']),
   estimatedMinutes: z.number().int().min(5).max(180),
   status: z.enum(['authored', 'verified']),
   reviewedAt: z.iso.date().nullable(),

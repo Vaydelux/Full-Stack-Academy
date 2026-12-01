@@ -19,7 +19,7 @@ for(const id of modules.flatMap(topicIds).sort()){const t=e.topics.find(t=>t.id=
  // The original source is data, not executed MDX; original questions and marking guide are preserved.
  rows.push({id,title:entry.title,level:entry.level,source,sourceSha256:t.manuscriptSha256,assessmentKind:'written-self-assessment',revision,questions:a.questions,guide:a.markingGuide,starter:t.starter,acceptance:t.acceptance,remaining:t.remaining,blockers,publicationApproved:false,creditEnabled:false});
 }
-assert.equal(rows.length,n);assert.equal(new Set(rows.map(r=>r.id)).size,n);assert.equal(counts['reference-count']??0,{P5:35,P6:144,P7:135}[phase]);const prefix='src/app/qualification-wave42/';assert.ok(!existsSync(join(root,prefix)));
+assert.equal(rows.length,n);assert.equal(new Set(rows.map(r=>r.id)).size,n);assert.equal(counts['reference-count']??0,{P5:35,P6:144,P7:135}[phase]);assert.ok(rows.every(r=>['Beginner','Intermediate','Advanced','Specialization','Capstone'].includes(r.level)));if(phase==='P7'){assert.equal(rows.filter(r=>r.level==='Specialization').length,96);assert.equal(rows.filter(r=>r.level==='Capstone').length,40);}const prefix='src/app/qualification-wave42/';assert.ok(!existsSync(join(root,prefix)));
 put(prefix+'data.json',JSON.stringify(rows,null,2)+'\n');
 put(prefix+'[lessonId]/page.tsx',`import {notFound} from 'next/navigation';
 import {DraftLessonScope} from '@/components/course/DraftLessonScope';

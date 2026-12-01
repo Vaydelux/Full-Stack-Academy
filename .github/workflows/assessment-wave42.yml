@@ -1,4 +1,4 @@
-name: Wave 42 written assessment architecture and all-phase preview
+name: Wave 42 repaired written assessment architecture and all-phase preview
 on:
   push:
     branches: [qualification/wave27-parallel-acceptance]
@@ -7,6 +7,8 @@ on:
       - 'scripts/*assessment-wave42*'
       - 'src/lib/academy/assessment-policy.*'
       - 'src/components/course/WrittenKnowledgeCheck.tsx'
+      - 'scripts/validate-content.mjs'
+      - 'tests/assessment-store-wave42.test.ts'
 permissions:
   contents: read
   actions: read

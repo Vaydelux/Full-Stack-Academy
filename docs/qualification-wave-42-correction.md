@@ -1,0 +1,3 @@
+# Wave 42 — exact store regression and canonical levels
+
+The original six jobs prepared all phase candidates and passed eight pure policy/legacy reading tests per job. The actual-store test stopped because the existing rubric action materializes an incomplete entry as false, not undefined. Require the observed false value after a blocked completion, rather than changing the store or relaxing the completion gate. The catalog's 136 P7 topics comprise 96 Specialization and 40 Capstone topics; both are now recognized by the canonical metadata schema. Exact catalog level matching remains required. No reference count, provenance, publication or human-review gate is removed. The original browser matrix never started; the repaired matrix must pass before integration.
