@@ -1,7 +1,10 @@
 name: Course learner-first acceptance
 on:
   push:
-    branches: [course/learner-first-completion]
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
