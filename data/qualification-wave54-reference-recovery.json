@@ -1,0 +1,1115 @@
+{
+  "schemaVersion": 1,
+  "sourceRun": 46600273872,
+  "sourceHead": "a3c3f1c5674b7403c1be642b5e8b2d57c84f68f8",
+  "sourceArtifact": {
+    "id": 15463432011,
+    "name": "wave54-complete-release-handoff",
+    "digest": "sha256:cbad0fb08be942286b1646a6c75641f576956d56ea0b8c6eecaf78e64eea2eae"
+  },
+  "proposals": [
+    {
+      "id": "18.01.01",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+      "sectionHints": [
+        "File Upload Protection",
+        "Content-Type Validation",
+        "File Signature Validation"
+      ],
+      "claimToVerify": "Compare declared MIME with actual content, size bounds and quarantine.",
+      "approved": false
+    },
+    {
+      "id": "18.01.07",
+      "url": "https://docs.bullmq.io/guide/retrying-failing-jobs",
+      "sectionHints": [
+        "Retrying failing jobs",
+        "Backoff"
+      ],
+      "claimToVerify": "Check bounded retries and how failed jobs are retained.",
+      "approved": false
+    },
+    {
+      "id": "18.01.08",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+      "sectionHints": [
+        "File Upload Protection",
+        "File Storage Location",
+        "User Permissions"
+      ],
+      "claimToVerify": "Check upload validation and private access after scanning.",
+      "approved": false
+    },
+    {
+      "id": "18.02.03",
+      "url": "https://nodemailer.com/usage",
+      "sectionHints": [
+        "Usage",
+        "Sending mail",
+        "sendMail"
+      ],
+      "claimToVerify": "Verify transport acknowledgment versus final delivery and error handling.",
+      "approved": false
+    },
+    {
+      "id": "18.02.06",
+      "url": "https://resend.com/docs/api-reference/emails/send-email",
+      "sectionHints": [
+        "Send Email",
+        "Idempotency-Key",
+        "Idempotency"
+      ],
+      "claimToVerify": "Check supported idempotency identity and provider limits.",
+      "approved": false
+    },
+    {
+      "id": "18.04.03",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+      "sectionHints": [
+        "Circuit Breaker pattern",
+        "Solution",
+        "Issues and considerations"
+      ],
+      "claimToVerify": "Compare retry budgets with circuit state and recovery probes.",
+      "approved": false
+    },
+    {
+      "id": "19.01.02",
+      "url": "https://nodejs.org/api/test.html",
+      "sectionHints": [
+        "Test runner",
+        "Assertions",
+        "Mocking"
+      ],
+      "claimToVerify": "Check behavior assertions rather than implementation-specific assertions.",
+      "approved": false
+    },
+    {
+      "id": "19.01.04",
+      "url": "https://nodejs.org/api/test.html",
+      "sectionHints": [
+        "MockTimers",
+        "Mocking timers",
+        "Date"
+      ],
+      "claimToVerify": "Check controlled timer and date advancement without real waiting.",
+      "approved": false
+    },
+    {
+      "id": "19.01.08",
+      "url": "https://nodejs.org/api/assert.html",
+      "sectionHints": [
+        "Strict assertion mode",
+        "assert.deepStrictEqual",
+        "assert.rejects"
+      ],
+      "claimToVerify": "Check positive and negative behavior as executable assertions.",
+      "approved": false
+    },
+    {
+      "id": "19.02.02",
+      "url": "https://playwright.dev/docs/locators",
+      "sectionHints": [
+        "Locate by role",
+        "Locate by label"
+      ],
+      "claimToVerify": "Check role/name and label as observable interaction contracts.",
+      "approved": false
+    },
+    {
+      "id": "19.02.07",
+      "url": "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/",
+      "sectionHints": [
+        "Developing a Keyboard Interface",
+        "Focus",
+        "Keyboard Navigation"
+      ],
+      "claimToVerify": "Check keyboard navigation and focus separately from automated accessibility scans.",
+      "approved": false
+    },
+    {
+      "id": "19.02.08",
+      "url": "https://playwright.dev/docs/actionability",
+      "sectionHints": [
+        "Auto-waiting",
+        "Assertions"
+      ],
+      "claimToVerify": "Compare condition-based waits with fixed delays and retries.",
+      "approved": false
+    },
+    {
+      "id": "19.03.02",
+      "url": "https://docs.nestjs.com/fundamentals/testing",
+      "sectionHints": [
+        "Unit testing",
+        "Testing utilities"
+      ],
+      "claimToVerify": "Check isolated provider replacement and denied repository effects.",
+      "approved": false
+    },
+    {
+      "id": "19.03.06",
+      "url": "https://supabase.com/docs/guides/database/postgres/row-level-security",
+      "sectionHints": [
+        "Row Level Security",
+        "Policies",
+        "Authenticated"
+      ],
+      "claimToVerify": "Check actor-scoped policy evaluation and privileged-role bypass.",
+      "approved": false
+    },
+    {
+      "id": "19.03.08",
+      "url": "https://docs.nestjs.com/fundamentals/testing",
+      "sectionHints": [
+        "End-to-end testing",
+        "TestingModule"
+      ],
+      "claimToVerify": "Check actual HTTP application setup versus provider mocks.",
+      "approved": false
+    },
+    {
+      "id": "19.04.05",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/framework/resiliency/chaos-engineering",
+      "sectionHints": [
+        "Chaos engineering",
+        "Hypothesis",
+        "Experiment"
+      ],
+      "claimToVerify": "Check bounded fault scope, recovery and controlled experiments.",
+      "approved": false
+    },
+    {
+      "id": "19.04.08",
+      "url": "https://grafana.com/docs/k6/latest/using-k6/metrics/reference/",
+      "sectionHints": [
+        "Built-in metrics",
+        "http_req_duration",
+        "http_req_failed"
+      ],
+      "claimToVerify": "Check latency percentiles and failed-request measurements.",
+      "approved": false
+    },
+    {
+      "id": "20.01.02",
+      "url": "https://docs.docker.com/reference/dockerfile/",
+      "sectionHints": [
+        "FROM",
+        "COPY",
+        "USER"
+      ],
+      "claimToVerify": "Check stage boundaries and copying required artifacts only.",
+      "approved": false
+    },
+    {
+      "id": "20.01.03",
+      "url": "https://docs.docker.com/reference/compose-file/services/",
+      "sectionHints": [
+        "depends_on",
+        "healthcheck",
+        "service_healthy"
+      ],
+      "claimToVerify": "Check readiness dependency versus startup order.",
+      "approved": false
+    },
+    {
+      "id": "20.01.04",
+      "url": "https://docs.docker.com/engine/storage/bind-mounts/",
+      "sectionHints": [
+        "Bind mounts",
+        "Considerations",
+        "Read-only"
+      ],
+      "claimToVerify": "Contrast host path coupling and named volume behavior.",
+      "approved": false
+    },
+    {
+      "id": "20.01.05",
+      "url": "https://docs.docker.com/reference/compose-file/networks/",
+      "sectionHints": [
+        "Networks",
+        "internal",
+        "External"
+      ],
+      "claimToVerify": "Check private service networks and no unnecessary published ports.",
+      "approved": false
+    },
+    {
+      "id": "20.01.06",
+      "url": "https://docs.docker.com/reference/dockerfile/",
+      "sectionHints": [
+        "USER",
+        "USER instruction"
+      ],
+      "claimToVerify": "Check container process user and build/runtime distinction.",
+      "approved": false
+    },
+    {
+      "id": "20.01.07",
+      "url": "https://docs.docker.com/scout/",
+      "sectionHints": [
+        "Docker Scout",
+        "Vulnerabilities",
+        "SBOM"
+      ],
+      "claimToVerify": "Check image-bound vulnerability evidence and current scan status.",
+      "approved": false
+    },
+    {
+      "id": "20.01.08",
+      "url": "https://docs.docker.com/compose/gettingstarted/",
+      "sectionHints": [
+        "Define services",
+        "Compose",
+        "Start"
+      ],
+      "claimToVerify": "Check disposable stack setup, health and cleanup.",
+      "approved": false
+    },
+    {
+      "id": "20.02.08",
+      "url": "https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/using-jobs-in-a-workflow",
+      "sectionHints": [
+        "Using jobs in a workflow",
+        "Dependencies",
+        "needs"
+      ],
+      "claimToVerify": "Check required job dependencies and completed evidence.",
+      "approved": false
+    },
+    {
+      "id": "20.03.02",
+      "url": "https://www.postgresql.org/docs/17/sql-altertable.html",
+      "sectionHints": [
+        "ALTER TABLE",
+        "ADD COLUMN",
+        "VALIDATE CONSTRAINT"
+      ],
+      "claimToVerify": "Check staged additive migration and constraint validation.",
+      "approved": false
+    },
+    {
+      "id": "20.04.01",
+      "url": "https://man7.org/linux/man-pages/man1/chmod.1.html",
+      "sectionHints": [
+        "DESCRIPTION",
+        "MODE",
+        "Permissions"
+      ],
+      "claimToVerify": "Check permission bits and restrictive file access.",
+      "approved": false
+    },
+    {
+      "id": "20.04.05",
+      "url": "https://documentation.ubuntu.com/server/how-to/security/firewalls/",
+      "sectionHints": [
+        "Firewall",
+        "ufw",
+        "Allow"
+      ],
+      "claimToVerify": "Check explicit network access controls; independent host hardening remains.",
+      "approved": false
+    },
+    {
+      "id": "20.04.08",
+      "url": "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy",
+      "sectionHints": [
+        "reverse_proxy",
+        "Upstreams",
+        "Transport"
+      ],
+      "claimToVerify": "Check edge reverse proxy and private upstream boundary.",
+      "approved": false
+    },
+    {
+      "id": "21.01.01",
+      "url": "https://raw.githubusercontent.com/pinojs/pino/main/docs/api.md",
+      "sectionHints": [
+        "redact",
+        "serializers",
+        "logger"
+      ],
+      "claimToVerify": "Check structured field projection and secret redaction.",
+      "approved": false
+    },
+    {
+      "id": "21.01.02",
+      "url": "https://opentelemetry.io/docs/concepts/context-propagation/",
+      "sectionHints": [
+        "Context propagation",
+        "Propagation",
+        "Trace ID"
+      ],
+      "claimToVerify": "Check correlation across service boundaries without sensitive values.",
+      "approved": false
+    },
+    {
+      "id": "21.01.08",
+      "url": "https://opentelemetry.io/docs/languages/js/instrumentation/",
+      "sectionHints": [
+        "Manual instrumentation",
+        "Spans",
+        "Traces"
+      ],
+      "claimToVerify": "Check parent-child traces and error status.",
+      "approved": false
+    },
+    {
+      "id": "21.02.02",
+      "url": "https://sre.google/workbook/alerting-on-slos/",
+      "sectionHints": [
+        "Alerting on SLOs",
+        "Burn rate",
+        "Alerting"
+      ],
+      "claimToVerify": "Check actionable thresholds and noise reduction.",
+      "approved": false
+    },
+    {
+      "id": "21.02.07",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead",
+      "sectionHints": [
+        "Bulkhead pattern",
+        "Solution",
+        "Issues and considerations"
+      ],
+      "claimToVerify": "Check bounded isolation and controlled degradation.",
+      "approved": false
+    },
+    {
+      "id": "21.02.08",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+      "sectionHints": [
+        "Preventing cascading failures",
+        "Testing",
+        "Overload"
+      ],
+      "claimToVerify": "Check bounded fault, overload protection and recovery.",
+      "approved": false
+    },
+    {
+      "id": "22.01.06",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming",
+      "sectionHints": [
+        "Resource timing",
+        "Instance properties",
+        "Timing"
+      ],
+      "claimToVerify": "Check waterfall timings and dependency sequencing.",
+      "approved": false
+    },
+    {
+      "id": "22.01.07",
+      "url": "https://tanstack.com/virtual/latest/docs/introduction",
+      "sectionHints": [
+        "Introduction",
+        "Virtualizer",
+        "Virtualization"
+      ],
+      "claimToVerify": "Check bounded rendered items rather than total records.",
+      "approved": false
+    },
+    {
+      "id": "22.02.03",
+      "url": "https://node-postgres.com/apis/pool",
+      "sectionHints": [
+        "new Pool",
+        "max",
+        "pool.connect"
+      ],
+      "claimToVerify": "Check connection pool bounds and release semantics.",
+      "approved": false
+    },
+    {
+      "id": "22.02.04",
+      "url": "https://www.postgresql.org/docs/17/sql-explain.html",
+      "sectionHints": [
+        "EXPLAIN",
+        "ANALYZE",
+        "BUFFERS"
+      ],
+      "claimToVerify": "Check actual query plan and resource measurement; N+1 needs separate query-count evidence.",
+      "approved": false
+    },
+    {
+      "id": "22.02.08",
+      "url": "https://grafana.com/docs/k6/latest/results-output/end-of-test/custom-summary/",
+      "sectionHints": [
+        "Summary",
+        "Metrics",
+        "handleSummary"
+      ],
+      "claimToVerify": "Check matched workload summaries and failed requests.",
+      "approved": false
+    },
+    {
+      "id": "22.03.02",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+      "sectionHints": [
+        "Private caches",
+        "Shared caches",
+        "HTTP caching"
+      ],
+      "claimToVerify": "Check different cache tiers and identity scope.",
+      "approved": false
+    },
+    {
+      "id": "22.03.03",
+      "url": "https://redis.io/docs/latest/develop/use/client-side-caching/",
+      "sectionHints": [
+        "Invalidation",
+        "Client-side caching",
+        "Tracking"
+      ],
+      "claimToVerify": "Check invalidation and stale cache behavior.",
+      "approved": false
+    },
+    {
+      "id": "22.03.08",
+      "url": "https://sre.google/sre-book/embracing-risk/",
+      "sectionHints": [
+        "Risk",
+        "Cost",
+        "Service level objectives"
+      ],
+      "claimToVerify": "Check resource assumptions and capacity/risk tradeoffs; measured forecast still required.",
+      "approved": false
+    },
+    {
+      "id": "23.01.02",
+      "url": "https://docs.nestjs.com/fundamentals/custom-providers",
+      "sectionHints": [
+        "Dependency injection",
+        "Custom providers",
+        "useValue"
+      ],
+      "claimToVerify": "Check injected abstraction and replaceable implementation.",
+      "approved": false
+    },
+    {
+      "id": "23.01.08",
+      "url": "https://docs.nestjs.com/modules",
+      "sectionHints": [
+        "Modules",
+        "Shared modules",
+        "Module re-exporting"
+      ],
+      "claimToVerify": "Check module ownership/import-export boundaries and prohibited coupling.",
+      "approved": false
+    },
+    {
+      "id": "23.03.01",
+      "url": "https://www.asyncapi.com/docs/concepts/asyncapi-document/adding-messages",
+      "sectionHints": [
+        "Messages",
+        "Events",
+        "Message"
+      ],
+      "claimToVerify": "Check message contract and distinguish fact event from requested action.",
+      "approved": false
+    },
+    {
+      "id": "23.03.02",
+      "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html",
+      "sectionHints": [
+        "Saga patterns",
+        "Choreography",
+        "Orchestration"
+      ],
+      "claimToVerify": "Check compensation and eventual cross-service consistency.",
+      "approved": false
+    },
+    {
+      "id": "23.03.07",
+      "url": "https://docs.nats.io/nats-concepts/jetstream/consumers",
+      "sectionHints": [
+        "Consumers",
+        "AckPolicy",
+        "Redelivery"
+      ],
+      "claimToVerify": "Check acknowledgments and duplicate delivery handling.",
+      "approved": false
+    },
+    {
+      "id": "23.03.08",
+      "url": "https://www.postgresql.org/docs/17/tutorial-transactions.html",
+      "sectionHints": [
+        "Transactions",
+        "ROLLBACK",
+        "COMMIT"
+      ],
+      "claimToVerify": "Check atomic outbox/inbox state and distinguish broker acknowledgment.",
+      "approved": false
+    },
+    {
+      "id": "23.04.01",
+      "url": "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html",
+      "sectionHints": [
+        "Eventually Consistent",
+        "Consistency",
+        "Availability"
+      ],
+      "claimToVerify": "Check partition-dependent consistency/availability tradeoffs, not a universal two-of-three rule.",
+      "approved": false
+    },
+    {
+      "id": "23.04.06",
+      "url": "https://sre.google/sre-book/load-balancing-datacenter/",
+      "sectionHints": [
+        "Load Balancing",
+        "Latency",
+        "Load"
+      ],
+      "claimToVerify": "Check regional routing and dependency latency with residency constraints.",
+      "approved": false
+    },
+    {
+      "id": "24.01.05",
+      "url": "https://developer.apple.com/documentation/xcode/creating-a-distribution-signed-code-for-macos",
+      "sectionHints": [
+        "Signing",
+        "Distribution",
+        "Certificate"
+      ],
+      "claimToVerify": "Compare signing identity and artifact verification; confirm iOS-specific provisioning separately.",
+      "approved": false
+    },
+    {
+      "id": "24.01.08",
+      "url": "https://developer.android.com/studio/run/emulator",
+      "sectionHints": [
+        "Android Emulator",
+        "Run an app",
+        "Install"
+      ],
+      "claimToVerify": "Check emulator install/launch versus debug assembly.",
+      "approved": false
+    },
+    {
+      "id": "24.02.06",
+      "url": "https://developer.android.com/privacy-and-security/keystore",
+      "sectionHints": [
+        "Android Keystore system",
+        "Security",
+        "Key"
+      ],
+      "claimToVerify": "Check platform key protection and distinguish storage encryption.",
+      "approved": false
+    },
+    {
+      "id": "24.02.08",
+      "url": "https://www.sqlite.org/lang_transaction.html",
+      "sectionHints": [
+        "Transactions",
+        "BEGIN",
+        "ROLLBACK"
+      ],
+      "claimToVerify": "Check atomic draft/queue persistence; replay conflict remains separate.",
+      "approved": false
+    },
+    {
+      "id": "24.03.06",
+      "url": "https://v2.tauri.app/plugin/sql/",
+      "sectionHints": [
+        "SQL",
+        "Migrations",
+        "Permissions"
+      ],
+      "claimToVerify": "Check native database plugin setup and migrations.",
+      "approved": false
+    },
+    {
+      "id": "24.03.07",
+      "url": "https://v2.tauri.app/distribute/debian/",
+      "sectionHints": [
+        "Debian Package",
+        "Distribution",
+        "Build"
+      ],
+      "claimToVerify": "Check actual package target and installer requirements.",
+      "approved": false
+    },
+    {
+      "id": "24.03.08",
+      "url": "https://v2.tauri.app/develop/calling-rust/",
+      "sectionHints": [
+        "Calling Rust from the Frontend",
+        "Commands",
+        "Errors"
+      ],
+      "claimToVerify": "Check actual command boundary and portable application behavior.",
+      "approved": false
+    },
+    {
+      "id": "24.04.02",
+      "url": "https://firebase.google.com/docs/cloud-messaging/manage-tokens",
+      "sectionHints": [
+        "Manage FCM registration tokens",
+        "Stale",
+        "Registration tokens"
+      ],
+      "claimToVerify": "Check token lifecycle and scoped notification audience.",
+      "approved": false
+    },
+    {
+      "id": "24.04.04",
+      "url": "https://developer.android.com/training/app-links/verify-applinks",
+      "sectionHints": [
+        "Verify Android App Links",
+        "Verification",
+        "Domain"
+      ],
+      "claimToVerify": "Check verified link domain; authorization remains independent.",
+      "approved": false
+    },
+    {
+      "id": "25.01.01",
+      "url": "https://clickhouse.com/docs/intro",
+      "sectionHints": [
+        "Column-oriented",
+        "Analytical",
+        "OLAP"
+      ],
+      "claimToVerify": "Check analytical workload distinction against transactional needs.",
+      "approved": false
+    },
+    {
+      "id": "25.01.03",
+      "url": "https://opentelemetry.io/docs/specs/otel/logs/data-model/",
+      "sectionHints": [
+        "Log Data Model",
+        "EventName",
+        "Attributes"
+      ],
+      "claimToVerify": "Check event identity/context, minimization and semantics.",
+      "approved": false
+    },
+    {
+      "id": "25.01.04",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/",
+      "sectionHints": [
+        "Grain",
+        "Declaring the Grain"
+      ],
+      "claimToVerify": "Check fact-table grain before joins and aggregations.",
+      "approved": false
+    },
+    {
+      "id": "25.01.07",
+      "url": "https://docs.getdbt.com/reference/resource-properties/data-tests",
+      "sectionHints": [
+        "data_tests",
+        "unique",
+        "not_null"
+      ],
+      "claimToVerify": "Check executable uniqueness and required-field tests.",
+      "approved": false
+    },
+    {
+      "id": "25.01.08",
+      "url": "https://docs.getdbt.com/docs/deploy/source-freshness",
+      "sectionHints": [
+        "Source freshness",
+        "Freshness",
+        "Snapshot"
+      ],
+      "claimToVerify": "Check data freshness alongside aggregate counts.",
+      "approved": false
+    },
+    {
+      "id": "25.02.06",
+      "url": "https://ai-sdk.dev/docs/ai-sdk-core/testing",
+      "sectionHints": [
+        "Testing",
+        "Mock",
+        "Test"
+      ],
+      "claimToVerify": "Check deterministic test fixtures; held-out evaluation dataset quality is separate.",
+      "approved": false
+    },
+    {
+      "id": "25.02.08",
+      "url": "https://ai-sdk.dev/docs/ai-sdk-core/generating-text",
+      "sectionHints": [
+        "Sources",
+        "source",
+        "generateText"
+      ],
+      "claimToVerify": "Check returned source metadata; verify claim-to-passage support separately.",
+      "approved": false
+    },
+    {
+      "id": "25.03.03",
+      "url": "https://postgis.net/docs/ST_Distance.html",
+      "sectionHints": [
+        "ST_Distance",
+        "Geometry",
+        "Geography"
+      ],
+      "claimToVerify": "Check exact distance units after candidate filtering.",
+      "approved": false
+    },
+    {
+      "id": "25.03.04",
+      "url": "https://maplibre.org/maplibre-gl-js/docs/API/classes/Map/",
+      "sectionHints": [
+        "Map",
+        "getBounds",
+        "queryRenderedFeatures"
+      ],
+      "claimToVerify": "Check viewport bounds and result/marker synchronization.",
+      "approved": false
+    },
+    {
+      "id": "25.03.05",
+      "url": "https://postgis.net/docs/ST_MakePoint.html",
+      "sectionHints": [
+        "ST_MakePoint",
+        "Longitude",
+        "Latitude"
+      ],
+      "claimToVerify": "Check coordinate order and validation before geometry construction.",
+      "approved": false
+    },
+    {
+      "id": "25.03.06",
+      "url": "https://postgis.net/docs/ST_Covers.html",
+      "sectionHints": [
+        "ST_Covers",
+        "Boundary",
+        "Description"
+      ],
+      "claimToVerify": "Check boundary-inclusive geofence semantics versus strict containment.",
+      "approved": false
+    },
+    {
+      "id": "25.03.08",
+      "url": "https://postgis.net/docs/geometry_distance_knn.html",
+      "sectionHints": [
+        "KNN",
+        "Distance",
+        "Index"
+      ],
+      "claimToVerify": "Check distance ordering and bounded spatial query; tenant policy separate.",
+      "approved": false
+    },
+    {
+      "id": "25.04.05",
+      "url": "https://supabase.com/docs/reference/javascript/storage-from-createsignedurl",
+      "sectionHints": [
+        "Create signed URL",
+        "expiresIn",
+        "createSignedUrl"
+      ],
+      "claimToVerify": "Check object-bound short expiry and authorized generation.",
+      "approved": false
+    },
+    {
+      "id": "25.04.07",
+      "url": "https://developers.cloudflare.com/r2/pricing/",
+      "sectionHints": [
+        "Pricing",
+        "Storage",
+        "Operations"
+      ],
+      "claimToVerify": "Check storage/operations assumptions; avoid treating hypothetical estimates as live prices.",
+      "approved": false
+    },
+    {
+      "id": "26.01.02",
+      "url": "https://www.rfc-editor.org/rfc/rfc7644.html",
+      "sectionHints": [
+        "Modifying with PATCH",
+        "Deleting Resources",
+        "Versioning"
+      ],
+      "claimToVerify": "Check SCIM lifecycle and version conflict behavior.",
+      "approved": false
+    },
+    {
+      "id": "26.01.07",
+      "url": "https://www.rfc-editor.org/rfc/rfc5424.html",
+      "sectionHints": [
+        "The Syslog Protocol",
+        "Structured Data",
+        "MSGID"
+      ],
+      "claimToVerify": "Check audit event structure and distinguish secure storage/retention policy.",
+      "approved": false
+    },
+    {
+      "id": "26.02.05",
+      "url": "https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage",
+      "sectionHints": [
+        "Record usage",
+        "Meter events",
+        "Idempotency"
+      ],
+      "claimToVerify": "Check event identity, bounded values and meter aggregation.",
+      "approved": false
+    },
+    {
+      "id": "26.02.06",
+      "url": "https://docs.stripe.com/api/versioning",
+      "sectionHints": [
+        "Versioning",
+        "API version"
+      ],
+      "claimToVerify": "Check provider version compatibility and adapter normalization.",
+      "approved": false
+    },
+    {
+      "id": "26.02.08",
+      "url": "https://docs.stripe.com/webhooks",
+      "sectionHints": [
+        "Handle duplicate events",
+        "Event ordering",
+        "Verify signatures"
+      ],
+      "claimToVerify": "Check duplicate/out-of-order event handling and authenticity.",
+      "approved": false
+    },
+    {
+      "id": "26.03.01",
+      "url": "https://www.nist.gov/privacy-framework/nist-privacy-framework-core",
+      "sectionHints": [
+        "Identify-P",
+        "Inventory and Mapping",
+        "Core"
+      ],
+      "claimToVerify": "Check inventory ownership and processing ecosystem.",
+      "approved": false
+    },
+    {
+      "id": "26.03.04",
+      "url": "https://privacy.gov.ph/know-your-rights/",
+      "sectionHints": [
+        "Right to access",
+        "Right to erasure",
+        "Data portability"
+      ],
+      "claimToVerify": "Check Philippine data-subject rights; jurisdiction-specific legal review required.",
+      "approved": false
+    },
+    {
+      "id": "26.03.06",
+      "url": "https://www.nist.gov/privacy-framework",
+      "sectionHints": [
+        "Privacy Framework",
+        "Data processing ecosystem"
+      ],
+      "claimToVerify": "Check all processing locations and ownership; does not establish legal residency.",
+      "approved": false
+    },
+    {
+      "id": "26.03.08",
+      "url": "https://privacy.gov.ph/implementing-rules-regulations-data-privacy-act-2012/",
+      "sectionHints": [
+        "Retention",
+        "Personal data",
+        "Storage"
+      ],
+      "claimToVerify": "Check retention purpose and disposal/holds, with independent legal applicability review.",
+      "approved": false
+    },
+    {
+      "id": "26.04.04",
+      "url": "https://www.postgresql.org/docs/17/ddl-rowsecurity.html",
+      "sectionHints": [
+        "Row Security Policies",
+        "Policies",
+        "USING"
+      ],
+      "claimToVerify": "Check server-side tenant row access and bypass caveats.",
+      "approved": false
+    },
+    {
+      "id": "26.04.06",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "sectionHints": [
+        "Event attributes",
+        "Which events to log",
+        "Data to exclude"
+      ],
+      "claimToVerify": "Check accountable restriction events, avoid secret logging; policy fairness separate.",
+      "approved": false
+    },
+    {
+      "id": "26.04.08",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "sectionHints": [
+        "Deny by Default",
+        "Validate the Permissions on Every Request",
+        "Logging"
+      ],
+      "claimToVerify": "Check scoped admin authorization and denied mutation.",
+      "approved": false
+    },
+    {
+      "id": "27.01.03",
+      "url": "https://www.w3.org/WAI/tutorials/page-structure/",
+      "sectionHints": [
+        "Page Structure",
+        "Headings",
+        "Regions"
+      ],
+      "claimToVerify": "Check accessible information architecture and page landmarks.",
+      "approved": false
+    },
+    {
+      "id": "27.01.06",
+      "url": "https://nextjs.org/docs/app/guides/data-security",
+      "sectionHints": [
+        "Data Security",
+        "Data Access Layer",
+        "Authorization"
+      ],
+      "claimToVerify": "Check server-side data boundary and minimal DTOs.",
+      "approved": false
+    },
+    {
+      "id": "27.03.01",
+      "url": "https://www.postgresql.org/docs/17/queries-order.html",
+      "sectionHints": [
+        "Sorting Rows",
+        "ORDER BY"
+      ],
+      "claimToVerify": "Check deterministic ordering plus bounded pagination and tenant filter.",
+      "approved": false
+    },
+    {
+      "id": "27.03.07",
+      "url": "https://www.postgresql.org/docs/17/tutorial-transactions.html",
+      "sectionHints": [
+        "Transactions",
+        "COMMIT",
+        "ROLLBACK"
+      ],
+      "claimToVerify": "Check atomic mutation and audit persistence; deny-event policy separate.",
+      "approved": false
+    },
+    {
+      "id": "27.03.08",
+      "url": "https://supabase.com/docs/guides/database/postgres/row-level-security",
+      "sectionHints": [
+        "Row Level Security",
+        "Policies",
+        "Auth"
+      ],
+      "claimToVerify": "Check database tenant boundary; full integrated workspace still requires service evidence.",
+      "approved": false
+    },
+    {
+      "id": "27.04.02",
+      "url": "https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/using-jobs-in-a-workflow",
+      "sectionHints": [
+        "Using jobs in a workflow",
+        "Dependencies",
+        "needs"
+      ],
+      "claimToVerify": "Check independent required jobs and exact successful candidate.",
+      "approved": false
+    },
+    {
+      "id": "27.04.06",
+      "url": "https://grafana.com/docs/k6/latest/using-k6/metrics/reference/",
+      "sectionHints": [
+        "http_req_failed",
+        "http_req_duration",
+        "Built-in metrics"
+      ],
+      "claimToVerify": "Check error rate and latency measures across all attempts.",
+      "approved": false
+    },
+    {
+      "id": "27.04.08",
+      "url": "https://sre.google/sre-book/launching-a-product/",
+      "sectionHints": [
+        "Launching a Product",
+        "Launch",
+        "Checklist"
+      ],
+      "claimToVerify": "Check evidence categories and release hold criteria.",
+      "approved": false
+    },
+    {
+      "id": "27.05.01",
+      "url": "https://owasp.org/www-project-web-security-testing-guide/",
+      "sectionHints": [
+        "Web Security Testing Guide",
+        "Testing",
+        "Scope"
+      ],
+      "claimToVerify": "Check authorized testing methodology, reporting and remediation.",
+      "approved": false
+    },
+    {
+      "id": "27.05.02",
+      "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+      "sectionHints": [
+        "Cascading Failures",
+        "Overload",
+        "Testing"
+      ],
+      "claimToVerify": "Check bounded failure and recovery.",
+      "approved": false
+    },
+    {
+      "id": "27.05.03",
+      "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+      "sectionHints": [
+        "Architecture Decision Records",
+        "Context",
+        "Consequences"
+      ],
+      "claimToVerify": "Check alternatives, decision and consequences in an ADR.",
+      "approved": false
+    },
+    {
+      "id": "27.05.05",
+      "url": "https://www.finops.org/framework/capabilities/forecasting/",
+      "sectionHints": [
+        "Forecasting",
+        "Forecast",
+        "Cost"
+      ],
+      "claimToVerify": "Check cost drivers and sensitivity assumptions.",
+      "approved": false
+    },
+    {
+      "id": "27.05.06",
+      "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+      "sectionHints": [
+        "About releases",
+        "Release",
+        "Artifacts"
+      ],
+      "claimToVerify": "Check versioned evidence links rather than unsupported portfolio claims.",
+      "approved": false
+    },
+    {
+      "id": "27.05.07",
+      "url": "https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/about-dependabot-version-updates",
+      "sectionHints": [
+        "About Dependabot version updates",
+        "Version updates",
+        "Dependencies"
+      ],
+      "claimToVerify": "Check update process and version selection; independent migration/rollback tests remain.",
+      "approved": false
+    },
+    {
+      "id": "27.05.08",
+      "url": "https://sre.google/sre-book/launching-a-product/",
+      "sectionHints": [
+        "Launching a Product",
+        "Launch",
+        "Checklist"
+      ],
+      "claimToVerify": "Check evidence gate completeness; independent technical evaluation separate.",
+      "approved": false
+    }
+  ],
+  "independentApproval": false,
+  "publicationApproved": false
+}

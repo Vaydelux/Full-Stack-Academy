@@ -1,0 +1,54 @@
+name: Wave 54 topic-specific reference investigation recovery
+on:
+  push:
+    branches: [qualification/wave54-reference-recovery]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  investigate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5, P6, P7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave54-reference-recovery.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/recovery"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave54-reference-${{ matrix.phase }}
+          path: ${{ runner.temp }}/recovery/reference-recovery.json
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    needs: investigate
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave54-reference-*
+          path: ${{ runner.temp }}/inputs
+      - run: node scripts/wave54-reference-recovery-assemble.mjs "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/reference-recovery-complete.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave54-reference-recovery-101
+          path: ${{ runner.temp }}/reference-recovery-complete.json
+          if-no-files-found: error
+          retention-days: 30
