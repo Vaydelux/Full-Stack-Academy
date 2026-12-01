@@ -1,0 +1,61 @@
+name: Wave 55 complete source-bound reviewer dossiers
+on:
+  push:
+    branches: [qualification/wave55-review-governance]
+    paths:
+      - '.github/workflows/wave55-review-packets.yml'
+      - 'scripts/wave55-*'
+      - 'docs/qualification-wave55-packet-inputs.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  packets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/wave55-review-packets.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/packets"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave55-review-packets-${{ matrix.phase }}
+          path: ${{ runner.temp }}/packets/review-packets.json
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    needs: packets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave55-review-packets-*
+          path: ${{ runner.temp }}/packets
+      - run: node scripts/wave55-review-packets-assemble.mjs "$RUNNER_TEMP/packets" "$RUNNER_TEMP/handoff"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave55-complete-review-dossiers
+          path: ${{ runner.temp }}/handoff/*.json
+          if-no-files-found: error
+          retention-days: 30
