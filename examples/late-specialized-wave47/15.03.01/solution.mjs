@@ -1,0 +1,1 @@
+export const solve=(document,DOMPurify,plain,rich)=>{document.querySelector('#plain').textContent=plain;document.querySelector('#rich').innerHTML=DOMPurify.sanitize(rich,{ALLOWED_TAGS:['b','em'],ALLOWED_ATTR:[]});};

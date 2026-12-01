@@ -1,5 +1,3 @@
-# Isolated integration candidate
+# Wave 47 refreshed isolated integration candidate
 
-Parents: 532a02ec2d63882117aad520bac7f89f9336f36b (protected primary), 41dce685b8db4e1a9347a62e53e2128562a67fa5 (parallel qualification). Common ancestor d1c0ad626a7ac3f7d13d7f03b5ecb17d48bfdd90.
-
-Applied 346 parallel-only changes to the primary tree. Identical shared changes retained. The sole divergent path scripts/run-local-labs.mjs is retained byte-for-byte from the primary parent. Protected registry, checkpoint and package files are unchanged. This is a separate qualification branch, not a merge of either draft PR or production deployment. Qualification is pending until its three jobs succeed. No additional lesson credit or publication approval.
+The first integrated candidate c1d6b2fe75b750b72a67fb2925eb24d3b32db8d7 passed all three hosted suites (46557698781), preserving the protected primary 532a02ec2d63882117aad520bac7f89f9336f36b. The second merge parent is the exact parallel head e7cb74793874b02906c3ec18812fa633e5c85f45, including all 30 new qualified local and specialized laboratories plus the 65-archive reconciliation. The refresh adds 35 changed paths with no conflicts. All protected registry, checkpoint, package and lab-runner paths remain identical to the primary. Qualification of this refreshed commit is separate; no draft PR was merged, no registry or credit was activated, no production deployment occurred.

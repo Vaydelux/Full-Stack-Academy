@@ -1,0 +1,1 @@
+import {Session} from 'node:inspector/promises';export const solve=async work=>{const s=new Session();s.connect();try{await s.post('Profiler.enable');await s.post('Profiler.setSamplingInterval',{interval:1000});await s.post('Profiler.start');const value=work();const {profile}=await s.post('Profiler.stop');return {value,profile};}finally{s.disconnect();}};
