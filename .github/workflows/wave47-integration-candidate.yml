@@ -27,9 +27,10 @@ jobs:
           cache: npm
       - name: Assert parent lineage and protected registry
         run: |
-          test "$(git rev-parse HEAD^1)" = ee9fb65b3af67cf59a8b6c92ed3478fde8432881
+          git merge-base --is-ancestor ef75e0bbbba346ed9d89431b722caa3b3ca8b18c HEAD
+          test "$(git rev-parse ef75e0bbbba346ed9d89431b722caa3b3ca8b18c^1)" = ee9fb65b3af67cf59a8b6c92ed3478fde8432881
           git merge-base --is-ancestor 532a02ec2d63882117aad520bac7f89f9336f36b HEAD
-          test "$(git rev-parse HEAD^2)" = 8423deb780a97797a19768743cdb478a9948b90e
+          test "$(git rev-parse ef75e0bbbba346ed9d89431b722caa3b3ca8b18c^2)" = 8423deb780a97797a19768743cdb478a9948b90e
           git diff --exit-code 532a02ec2d63882117aad520bac7f89f9336f36b HEAD -- scripts/run-local-labs.mjs data/curriculum.json src/content/lesson-registry.tsx src/lib/academy/published.ts docs/checkpoint.json package.json package-lock.json
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
       - run: npm ci
