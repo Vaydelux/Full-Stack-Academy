@@ -8,7 +8,8 @@ import {
   getStepAtTime,
 } from './authored-content';
 import { lessonMap, references } from './curriculum';
-import { PUBLISHED_LESSON_IDS, lessonRubric } from './published';
+import { PUBLISHED_LESSON_IDS, lessonRubric, lessonAssessmentPolicy, assessmentSatisfied } from './published';
+import { mayRecordWritten, normalizeAssessment } from './assessment-policy.mjs';
 import { normalizeBookmarks } from './lesson-discovery';
 import { backupWithinLimit, readStoredProgress } from './runtime-boundaries.mjs';
 import type {
@@ -45,6 +46,7 @@ export const STORAGE_KEY = 'fullstack-academy-v1';
 export const BackupDataSchema = z.object({
   complete: z.record(z.string(), z.boolean()).default({}),
   quizzes: z.record(z.string(), z.boolean()).default({}),
+  writtenReviews: z.record(z.string(), z.string()).default({}),
   rubrics: z.record(z.string(), z.array(z.number().int().nonnegative())).default({}),
   notes: z.record(z.string(), z.string()).default({}),
   reflections: z.record(z.string(), z.string()).default({}),
@@ -62,6 +64,7 @@ export type PersistedProgress = z.infer<typeof BackupDataSchema>;
 const EMPTY_PROGRESS: PersistedProgress = {
   complete: {},
   quizzes: {},
+  writtenReviews: {},
   rubrics: {},
   notes: {},
   reflections: {},
@@ -73,6 +76,7 @@ const EMPTY_PROGRESS: PersistedProgress = {
 export function normalizeProgress(input: PersistedProgress): PersistedProgress {
   const complete: Record<string, boolean> = {};
   const quizzes: Record<string, boolean> = {};
+  const writtenReviews: Record<string, string> = {};
   const rubrics: Record<string, number[]> = {};
   for (const id of PUBLISHED_LESSON_IDS) {
     const rubric = lessonRubric(id) ?? [];
@@ -80,8 +84,10 @@ export function normalizeProgress(input: PersistedProgress): PersistedProgress {
       (index) => Number.isInteger(index) && index >= 0 && index < rubric.length
     ))].sort((a, b) => a - b);
     if (valid.length) rubrics[id] = valid;
-    if (input.quizzes[id] === true) quizzes[id] = true;
-    if (input.complete[id] === true && quizzes[id] &&
+    const assessment = normalizeAssessment(lessonAssessmentPolicy(id), id, input);
+    if (assessment.quiz) quizzes[id] = true;
+    if (assessment.written) writtenReviews[id] = assessment.written;
+    if (input.complete[id] === true && (assessment.quiz || assessment.written) &&
       rubric.every((_, index) => valid.includes(index))) {
       complete[id] = true;
     }
@@ -94,7 +100,7 @@ export function normalizeProgress(input: PersistedProgress): PersistedProgress {
   for (const [id, reflection] of Object.entries(input.reflections)) {
     if (lessonMap.has(id)) reflections[id] = reflection.slice(0, 20000);
   }
-  return { complete, quizzes, rubrics, notes, reflections,
+  return { complete, quizzes, writtenReviews, rubrics, notes, reflections,
     bookmarks: normalizeBookmarks(input.bookmarks, PUBLISHED_LESSON_IDS), theme: input.theme };
 }
 
@@ -216,6 +222,8 @@ export interface AcademyActions {
   toggleTheme: () => void;
   setTheme: (t: ThemeMode) => void;
   markQuizPassed: (lessonId: string) => void;
+  markWrittenReviewed: (lessonId: string, revision: string) => void;
+  resetWrittenReview: (lessonId: string) => void;
   toggleRubricItem: (lessonId: string, index: number) => void;
   setReflection: (lessonId: string, text: string) => void;
   setNote: (lessonId: string, text: string) => void;
@@ -525,10 +533,21 @@ export const useAcademy = create<AcademyStore>((set, get) => ({
   setTheme: (theme) => set((s) => updateAndSaveProgress(s, (prev) => ({ ...prev, theme }))),
 
   markQuizPassed: (lessonId) =>
-    set((s) => PUBLISHED_LESSON_IDS.includes(lessonId) ? updateAndSaveProgress(s, (prev) => ({
+    set((s) => PUBLISHED_LESSON_IDS.includes(lessonId) && lessonAssessmentPolicy(lessonId).kind === 'multiple-choice' ? updateAndSaveProgress(s, (prev) => ({
       ...prev,
       quizzes: { ...prev.quizzes, [lessonId]: true },
     })) : {}),
+
+  markWrittenReviewed: (lessonId, revision) =>
+    set((s) => s.hydrated && mayRecordWritten(lessonAssessmentPolicy(lessonId), revision, PUBLISHED_LESSON_IDS.includes(lessonId), false) ? updateAndSaveProgress(s, prev => ({...prev, writtenReviews: {...prev.writtenReviews, [lessonId]:revision}})) : {}),
+  resetWrittenReview: (lessonId) =>
+    set((s) => {
+      if (!s.hydrated || !PUBLISHED_LESSON_IDS.includes(lessonId) || lessonAssessmentPolicy(lessonId).kind !== 'written-self-assessment') return {};
+      return updateAndSaveProgress(s, prev => {
+        const writtenReviews = {...prev.writtenReviews}; delete writtenReviews[lessonId];
+        return {...prev, writtenReviews, complete:{...prev.complete,[lessonId]:false}};
+      });
+    }),
 
   toggleRubricItem: (lessonId, index) =>
     set((s) => {
@@ -577,7 +596,7 @@ export const useAcademy = create<AcademyStore>((set, get) => ({
     set((s) => {
       const criteria = lessonRubric(lessonId);
       if (!PUBLISHED_LESSON_IDS.includes(lessonId) || !criteria?.length) return {};
-      const quizOk = Boolean(s.progress.quizzes[lessonId]);
+      const quizOk = assessmentSatisfied(lessonAssessmentPolicy(lessonId), lessonId, s.progress);
       const rubric = s.progress.rubrics[lessonId] ?? [];
       const rubricOk = criteria.every((_, idx) => rubric.includes(idx));
       if (!quizOk || !rubricOk) return {};
