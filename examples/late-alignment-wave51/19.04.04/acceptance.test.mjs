@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
+import {writeFile,readFile,readdir,open} from 'node:fs/promises';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+const temp=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy51-'));try{await work(dir)}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {claim}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("19.04.04 Exclusive concurrent worker claim",{timeout:15000},async()=>{await temp(async dir=>{const results=await Promise.all(Array.from({length:12},()=>claim(join(dir,'lock'))));assert.equal(results.filter(Boolean).length,1)})});

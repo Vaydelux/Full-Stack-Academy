@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
+import {writeFile,readFile,readdir,open} from 'node:fs/promises';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+const temp=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy51-'));try{await work(dir)}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {app}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("15.02.08 Object-level GET and PATCH authorization",{timeout:15000},async()=>{const d=new DatabaseSync(':memory:');try{d.exec("CREATE TABLE tasks(tenant TEXT,id TEXT,title TEXT);INSERT INTO tasks VALUES('a','1','own'),('b','2','other')");await server(app(d),async u=>{const headers={authorization:'Bearer a'};assert.equal((await fetch(u+'/2',{headers})).status,404);assert.equal((await fetch(u+'/2',{method:'PATCH',headers,body:'{"title":"changed"}'})).status,404);assert.equal((await fetch(u+'/1')).status,401);assert.equal((await (await fetch(u+'/1',{method:'PATCH',headers,body:'{"title":"new"}'})).json()).title,'new');assert.equal(d.prepare("SELECT title FROM tasks WHERE id='2'").get().title,'other')})}finally{d.close()}});
