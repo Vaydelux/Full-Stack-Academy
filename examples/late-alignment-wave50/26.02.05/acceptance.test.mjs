@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createHash,createHmac,timingSafeEqual,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const disk=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy50-'));try{await work(join(dir,'fixture.db'))}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {meter,total}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("26.02.05 Usage metering idempotent aggregation",async()=>{const d=new DatabaseSync(':memory:');try{d.exec('CREATE TABLE usage(tenant TEXT,id TEXT,units INTEGER,PRIMARY KEY(tenant,id))');meter(d,'a','e',3);meter(d,'a','e',3);meter(d,'b','e',9);assert.equal(total(d,'a'),3);assert.equal(total(d,'b'),9)}finally{d.close()}});

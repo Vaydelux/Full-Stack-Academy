@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createHash,createHmac,timingSafeEqual,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const disk=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy50-'));try{await work(join(dir,'fixture.db'))}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {update}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("16.01.04 Tenant-local cache invalidation",async()=>{const db=new Map([['a:1',10],['b:1',20]]),cache=new Map(db);update(db,cache,'a:1',15);assert.equal(cache.get('a:1')??db.get('a:1'),15);assert.equal(cache.get('b:1'),20);});

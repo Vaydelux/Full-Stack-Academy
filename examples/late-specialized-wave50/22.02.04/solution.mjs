@@ -1,0 +1,1 @@
+export async function list(query,tenant){return (await query('SELECT p.id,count(t.id)::int n FROM projects p LEFT JOIN tasks t ON t.tenant=p.tenant AND t.project=p.id WHERE p.tenant=$1 GROUP BY p.id ORDER BY p.id LIMIT 20',[tenant])).rows}

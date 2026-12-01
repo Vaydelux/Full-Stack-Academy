@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "16.01.04",
+      "title": "Tenant-local cache invalidation",
+      "remaining": "Local Map and authoritative store; Redis invalidation and cross-process races remain.",
+      "dir": "examples/late-alignment-wave50/16.01.04"
+    },
+    {
+      "id": "16.01.05",
+      "title": "Coalesced loader with generation fence",
+      "remaining": "Controlled asynchronous local cache; distributed locking remains.",
+      "dir": "examples/late-alignment-wave50/16.01.05"
+    },
+    {
+      "id": "16.01.06",
+      "title": "Validated tenant cache keys",
+      "remaining": "Local cache-key construction; production authorization remains separate.",
+      "dir": "examples/late-alignment-wave50/16.01.06"
+    },
+    {
+      "id": "16.01.07",
+      "title": "Hit ratio and loader observations",
+      "remaining": "Local asynchronous counters; external metrics and Redis telemetry remain.",
+      "dir": "examples/late-alignment-wave50/16.01.07"
+    },
+    {
+      "id": "16.01.08",
+      "title": "Hot read stale-fill race",
+      "remaining": "Controlled local cache update race; multi-process Redis remains.",
+      "dir": "examples/late-alignment-wave50/16.01.08"
+    },
+    {
+      "id": "16.03.04",
+      "title": "Bounded retry and terminal dead state",
+      "remaining": "Deterministic job scheduler with logical time; BullMQ retry scheduling remains.",
+      "dir": "examples/late-alignment-wave50/16.03.04"
+    },
+    {
+      "id": "16.03.05",
+      "title": "Durable due-job selection",
+      "remaining": "Actual SQLite close/reopen and controlled timestamps; distributed clock and BullMQ remain.",
+      "dir": "examples/late-alignment-wave50/16.03.05"
+    },
+    {
+      "id": "16.03.06",
+      "title": "Transactional job deduplication",
+      "remaining": "Actual SQLite transaction and unique identity; external side effects still need idempotency.",
+      "dir": "examples/late-alignment-wave50/16.03.06"
+    },
+    {
+      "id": "16.03.07",
+      "title": "Safe poison-job visibility",
+      "remaining": "SQLite dead-letter metadata; no provider delivery or production observability.",
+      "dir": "examples/late-alignment-wave50/16.03.07"
+    },
+    {
+      "id": "16.03.08",
+      "title": "Durable email dispatch state",
+      "remaining": "SQLite local outbox and fake transport; provider delivery and real workers remain.",
+      "dir": "examples/late-alignment-wave50/16.03.08"
+    },
+    {
+      "id": "17.01.04",
+      "title": "Tenant-bound event subscription",
+      "remaining": "Actual loopback HTTP transport with synthetic authenticated session; hosted Realtime remains.",
+      "dir": "examples/late-alignment-wave50/17.01.04"
+    },
+    {
+      "id": "17.01.07",
+      "title": "Deduplicated event replay",
+      "remaining": "Local durable SQLite event identity; real broker ordering remains.",
+      "dir": "examples/late-alignment-wave50/17.01.07"
+    },
+    {
+      "id": "18.02.06",
+      "title": "Mail idempotency conflict",
+      "remaining": "SQLite unique send key and payload comparison; provider delivery is unverified.",
+      "dir": "examples/late-alignment-wave50/18.02.06"
+    },
+    {
+      "id": "18.04.08",
+      "title": "Raw-byte signed webhook and replay protection",
+      "remaining": "Actual HMAC and SQLite uniqueness with synthetic secret; real provider contract remains.",
+      "dir": "examples/late-alignment-wave50/18.04.08"
+    },
+    {
+      "id": "19.03.04",
+      "title": "Rollback test database transaction",
+      "remaining": "Actual SQLite transaction; Nest and PostgreSQL fixture integration remains.",
+      "dir": "examples/late-alignment-wave50/19.03.04"
+    },
+    {
+      "id": "19.03.05",
+      "title": "Migration preserves existing records",
+      "remaining": "Actual SQLite transactional migration; Prisma/PostgreSQL migration and deploy locks remain.",
+      "dir": "examples/late-alignment-wave50/19.03.05"
+    },
+    {
+      "id": "20.03.04",
+      "title": "Readiness versus liveness probes",
+      "remaining": "Actual loopback HTTP and injected dependency health; orchestrator routing remains.",
+      "dir": "examples/late-alignment-wave50/20.03.04"
+    },
+    {
+      "id": "21.02.04",
+      "title": "Circuit breaker open and half-open",
+      "remaining": "Deterministic clock and asynchronous failing dependency; real shared breaker telemetry remains.",
+      "dir": "examples/late-alignment-wave50/21.02.04"
+    },
+    {
+      "id": "21.02.05",
+      "title": "Abort propagation and retry deadline",
+      "remaining": "Actual AbortSignal with deterministic already-aborted case; network/provider timeout remains.",
+      "dir": "examples/late-alignment-wave50/21.02.05"
+    },
+    {
+      "id": "21.02.06",
+      "title": "Bounded concurrent work admission",
+      "remaining": "Actual concurrent promises with controlled release; distributed queue/backpressure remains.",
+      "dir": "examples/late-alignment-wave50/21.02.06"
+    },
+    {
+      "id": "21.02.07",
+      "title": "Degradation does not bypass authorization",
+      "remaining": "Actual loopback HTTP degraded optional dependency; live dependency outages remain.",
+      "dir": "examples/late-alignment-wave50/21.02.07"
+    },
+    {
+      "id": "21.03.04",
+      "title": "Backup snapshot and restoration",
+      "remaining": "Actual SQLite backup and restored database; offsite encryption, RPO/RTO and production recovery remain.",
+      "dir": "examples/late-alignment-wave50/21.03.04"
+    },
+    {
+      "id": "22.02.05",
+      "title": "Conditional HTTP ETag and representation changes",
+      "remaining": "Actual HTTP and content-derived ETag; shared-cache behavior remains.",
+      "dir": "examples/late-alignment-wave50/22.02.05"
+    },
+    {
+      "id": "22.02.06",
+      "title": "Gzip content negotiation and round trip",
+      "remaining": "Actual zlib compression; external proxy behavior and CPU benchmarks remain.",
+      "dir": "examples/late-alignment-wave50/22.02.06"
+    },
+    {
+      "id": "23.03.04",
+      "title": "Atomic idempotent consumer effect",
+      "remaining": "Actual SQLite atomic inbox and balance update; broker delivery guarantees remain.",
+      "dir": "examples/late-alignment-wave50/23.03.04"
+    },
+    {
+      "id": "24.02.04",
+      "title": "Stable cursor for partial sync",
+      "remaining": "Actual SQLite cursor ordering; remote synchronization transport remains.",
+      "dir": "examples/late-alignment-wave50/24.02.04"
+    },
+    {
+      "id": "24.02.05",
+      "title": "Tombstones prevent stale resurrection",
+      "remaining": "Actual SQLite revision guard; cross-device conflict semantics remain.",
+      "dir": "examples/late-alignment-wave50/24.02.05"
+    },
+    {
+      "id": "24.02.08",
+      "title": "Offline edits replay after restart",
+      "remaining": "Actual SQLite persistent pending edits and deduplication; device and remote conflict resolution remain.",
+      "dir": "examples/late-alignment-wave50/24.02.08"
+    },
+    {
+      "id": "24.03.06",
+      "title": "Parameterized local SQLite storage",
+      "remaining": "Actual SQLite file and persistence; Tauri plugin and encrypted storage remain.",
+      "dir": "examples/late-alignment-wave50/24.03.06"
+    },
+    {
+      "id": "25.01.07",
+      "title": "Data-quality assertions over events",
+      "remaining": "Actual SQLite event checks for nulls and duplicate IDs; warehouse dbt execution remains.",
+      "dir": "examples/late-alignment-wave50/25.01.07"
+    },
+    {
+      "id": "26.02.05",
+      "title": "Usage metering idempotent aggregation",
+      "remaining": "Actual SQLite meter events; provider billing and reconciliation remain.",
+      "dir": "examples/late-alignment-wave50/26.02.05"
+    },
+    {
+      "id": "26.03.05",
+      "title": "Versioned authenticated encryption",
+      "remaining": "Actual AES-GCM with synthetic keys and version lookup; KMS, custody and rotation policy remain.",
+      "dir": "examples/late-alignment-wave50/26.03.05"
+    },
+    {
+      "id": "27.03.07",
+      "title": "Tenant-scoped append-only audit projection",
+      "remaining": "Actual SQLite audit rows and restricted projection; tamper-evident external storage remains.",
+      "dir": "examples/late-alignment-wave50/27.03.07"
+    },
+    {
+      "id": "27.04.07",
+      "title": "Restored capstone tenant integrity",
+      "remaining": "Actual SQLite backup/restore and tenant composite foreign-key check; production backup drill remains.",
+      "dir": "examples/late-alignment-wave50/27.04.07"
+    }
+  ],
+  "publicationApproved": false,
+  "fullAcceptanceApproved": false
+}

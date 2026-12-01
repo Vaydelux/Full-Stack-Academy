@@ -1,0 +1,34 @@
+name: Wave 50 broad supplemental instructional acceptance
+on:
+  push:
+    branches: [qualification/wave50-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-alignment-wave50.yml'
+      - 'scripts/late-alignment-red-green-wave50.mjs'
+      - 'examples/late-alignment-wave50/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supplemental:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: ["16.01.04","16.01.05","16.01.06","16.01.07","16.01.08","16.03.04","16.03.05","16.03.06","16.03.07","16.03.08","17.01.04","17.01.07","18.02.06","18.04.08","19.03.04","19.03.05","20.03.04","21.02.04","21.02.05","21.02.06","21.02.07","21.03.04","22.02.05","22.02.06","23.03.04","24.02.04","24.02.05","24.02.08","24.03.06","25.01.07","26.02.05","26.03.05","27.03.07","27.04.07"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/late-alignment-red-green-wave50.mjs "${{ matrix.topic }}" "$RUNNER_TEMP/acceptance.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave50-alignment-${{ matrix.topic }}
+          path: ${{ runner.temp }}/acceptance.json
+          if-no-files-found: error
+          retention-days: 30

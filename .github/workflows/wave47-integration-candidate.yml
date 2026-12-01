@@ -1,7 +1,7 @@
-name: Wave 49 integrated review and cross-browser candidate
+name: Wave 50 integrated review and cross-browser candidate
 on:
   push:
-    branches: [qualification/wave49-integration-candidate]
+    branches: [qualification/wave50-integration-candidate]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,16 +27,15 @@ jobs:
           cache: npm
       - name: Assert parent lineage and protected registry
         run: |
-          git merge-base --is-ancestor ef75e0bbbba346ed9d89431b722caa3b3ca8b18c HEAD
-          test "$(git rev-parse ef75e0bbbba346ed9d89431b722caa3b3ca8b18c^1)" = ee9fb65b3af67cf59a8b6c92ed3478fde8432881
+          test "$(git rev-parse HEAD^1)" = c7892f56a6dd78f8ac13a393074a4a0a694df26f
+          test "$(git rev-parse HEAD^2)" = a7ce50b87eb46a9263d95300876cb0422ef936f6
           git merge-base --is-ancestor 532a02ec2d63882117aad520bac7f89f9336f36b HEAD
-          test "$(git rev-parse ef75e0bbbba346ed9d89431b722caa3b3ca8b18c^2)" = 8423deb780a97797a19768743cdb478a9948b90e
           git diff --exit-code 532a02ec2d63882117aad520bac7f89f9336f36b HEAD -- scripts/run-local-labs.mjs data/curriculum.json src/content/lesson-registry.tsx src/lib/academy/published.ts docs/checkpoint.json package.json package-lock.json
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
       - run: npm ci
       - if: matrix.suite == 'content'
         run: |
-          node scripts/verify-supplementary-review-wave49.mjs
+          node scripts/verify-supplementary-review-wave50.mjs
           npm run verify:content
           npm run checkpoint:check
           npm run audit:mdx:expressions
@@ -51,7 +50,7 @@ jobs:
           printf '%s\n' "$GITHUB_SHA ${{ matrix.suite }} passed; no publication or deployment" > "$RUNNER_TEMP/integration.txt"
       - uses: actions/upload-artifact@v4
         with:
-          name: wave49-integration-${{ matrix.suite }}
+          name: wave50-integration-${{ matrix.suite }}
           path: ${{ runner.temp }}/integration.txt
           if-no-files-found: error
           retention-days: 30
@@ -77,7 +76,7 @@ jobs:
           node-version: '24.11.1'
           cache: npm
       - run: |
-          node scripts/verify-supplementary-review-wave49.mjs
+          node scripts/verify-supplementary-review-wave50.mjs
           npm ci
           npm run checkpoint:check
           npm run build
@@ -86,17 +85,17 @@ jobs:
           set -euo pipefail
           browser="$RUNNER_TEMP/browser"
           mkdir "$browser"
-          (cd "$browser"; printf '{"name":"academy-wave49-browser","version":"1.0.0","private":true}\n' > package.json; npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1; npm audit --audit-level=high; npm ci --ignore-scripts --no-audit --no-fund; ./node_modules/.bin/playwright install --with-deps "$ENGINE")
+          (cd "$browser"; printf '{"name":"academy-wave50-browser","version":"1.0.0","private":true}\n' > package.json; npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1; npm audit --audit-level=high; npm ci --ignore-scripts --no-audit --no-fund; ./node_modules/.bin/playwright install --with-deps "$ENGINE")
           export ACADEMY_BROWSER_ROOT="$browser" ACADEMY_BASE_URL=http://127.0.0.1:4319
           npm run start -- --hostname 127.0.0.1 --port 4319 > "$RUNNER_TEMP/next.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in {1..90}; do if curl --fail --silent "$ACADEMY_BASE_URL/learn/reading/supplements" >/dev/null; then break; fi; sleep 1; done
-          node scripts/supplementary-review-browser-wave49.mjs "$ENGINE" "$PHASE" "$RUNNER_TEMP/review-browser.json"
+          node scripts/supplementary-review-browser-wave50.mjs "$ENGINE" "$PHASE" "$RUNNER_TEMP/review-browser.json"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
       - uses: actions/upload-artifact@v4
         with:
-          name: wave49-review-${{ matrix.phase }}-${{ matrix.engine }}
+          name: wave50-review-${{ matrix.phase }}-${{ matrix.engine }}
           path: ${{ runner.temp }}/review-browser.json
           if-no-files-found: error
           retention-days: 30

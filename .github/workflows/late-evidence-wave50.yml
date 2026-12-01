@@ -1,0 +1,39 @@
+name: Wave 50 full 210-archive evidence reconciliation
+on:
+  push:
+    branches: [qualification/wave50-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-evidence-wave50.yml'
+      - 'scripts/verify-late-evidence-wave50.mjs'
+      - 'docs/qualification-wave50-artifacts.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5, P6, P7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          mkdir "$RUNNER_TEMP/evidence"
+          node scripts/verify-late-evidence-wave50.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/evidence"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave50-reconciled-${{ matrix.phase }}
+          path: ${{ runner.temp }}/evidence/evidence.json
+          if-no-files-found: error
+          retention-days: 30
