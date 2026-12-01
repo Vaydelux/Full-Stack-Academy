@@ -1,0 +1,1 @@
+export const solve=(db,actor,input)=>{if(!actor||!input||typeof input.name!=='string'||typeof input.locale!=='string'||Object.keys(input).some(k=>!['name','locale'].includes(k)))return false;db.prepare('UPDATE profiles SET name=?,locale=? WHERE actor=?').run(input.name,input.locale,actor);return true;};

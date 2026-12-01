@@ -1,0 +1,1 @@
+export const solve=async (chunks,allowed,emit)=>{let text='';for await(const chunk of chunks){text+=chunk;emit('completed');}try{return {status:'completed',value:JSON.parse(text)};}catch{return {status:'invalid'};}};
