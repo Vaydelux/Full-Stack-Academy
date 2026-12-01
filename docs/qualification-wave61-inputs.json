@@ -1,0 +1,119 @@
+{
+  "prior": {
+    "run": 46620182121,
+    "head": "439c3a46a19e0987479f23764c1258caa4d51181",
+    "artifacts": [
+      {
+        "id": 15472550865,
+        "name": "wave60-runtime-evidence-P6",
+        "digest": "sha256:2e56b1434e03dc994c1ef7a61a87da6b7c910090f44a59fa275d9e8d840bb848"
+      },
+      {
+        "id": 15471059506,
+        "name": "wave60-runtime-evidence-P5",
+        "digest": "sha256:df29a0bb8add6adf6c6091f3ff71eaae5c5bf5294b515f05fe793dadc8a851ca"
+      },
+      {
+        "id": 15470714665,
+        "name": "wave60-runtime-evidence-P7",
+        "digest": "sha256:ca1211f38f315b2273e94518d13c1d853163874844ae5d36dc17ebfe9312efde"
+      }
+    ]
+  },
+  "accessibility": {
+    "run": 46620472935,
+    "head": "22e07ca521ddffe55a9f67aa96034208a4e1e709",
+    "artifact": {
+      "id": 15470984946,
+      "name": "wave60-contrast-summary",
+      "digest": "sha256:ff2d2f99756d5c8ca38cc277baafe15d836feeff06cd9f7cc12a8ae9d6d831f8"
+    },
+    "browserArtifacts": [
+      {
+        "id": 15472083140,
+        "name": "wave60-contrast-firefox",
+        "digest": "sha256:24174e0f0338b50bf3c6689edaa628114b8bf48e04b861bb2d3ebac88ffb19e5"
+      },
+      {
+        "id": 15470554741,
+        "name": "wave60-contrast-chromium",
+        "digest": "sha256:22b3497490bef095bbc3d8330565e14f1505b478686f684362bcd9904272d781"
+      }
+    ]
+  },
+  "native": [
+    {
+      "run": 46621611348,
+      "head": "66dc4384c17f85d7104d68b87ae7fcde1a4e013e",
+      "artifact": {
+        "id": 15472767300,
+        "name": "wave60-native-android",
+        "digest": "sha256:526b89f6ecbe4ba0079293db1036deb4323de4b81ca9f2025b1db873a3f15c6d"
+      },
+      "receipt": "android-storage-depth.json",
+      "script": "scripts/wave60-android-storage.mjs",
+      "kind": "android-emulator",
+      "topics": [
+        "24.01.01",
+        "24.01.03",
+        "24.01.08",
+        "24.02.01",
+        "24.02.02",
+        "24.02.03",
+        "24.02.05",
+        "24.02.06",
+        "24.04.01",
+        "24.04.05",
+        "24.04.06",
+        "24.04.08"
+      ]
+    },
+    {
+      "run": 46619598868,
+      "head": "2498918255cebcc6166c7c0cb773ad36f9abd86d",
+      "artifact": {
+        "id": 15472570836,
+        "name": "wave60-desktop-tauri-linux",
+        "digest": "sha256:3acdb666a15ce1b0f9a230d726b307de9c8f59ef157f91388aca4105a74e18b6"
+      },
+      "receipt": "desktop-depth.json",
+      "script": "scripts/wave60-desktop-depth.mjs",
+      "kind": "tauri-linux",
+      "topics": [
+        "24.03.02",
+        "24.03.03",
+        "24.03.04",
+        "24.03.07",
+        "24.03.08"
+      ]
+    }
+  ],
+  "publicationApproved": false,
+  "model": {
+    "run": 46621341747,
+    "head": "5293a1574c6e9f9ebe690c150d824d20cf905ee3",
+    "artifact": {
+      "id": 15472702239,
+      "name": "wave60-model-handoff",
+      "digest": "sha256:9d159e9adbf02822248776732227369714a40446069d130a46f812751ef66924"
+    },
+    "receipts": [
+      {
+        "id": 15473101156,
+        "name": "wave60-model-evaluation",
+        "digest": "sha256:f11b5967d8d17c7385313f7ce2f90d7a636d60e173e0aa9f8f6d4c1bac4140a7"
+      },
+      {
+        "id": 15472699047,
+        "name": "wave60-model-routing",
+        "digest": "sha256:c58503d85d8081156a1f6faa9eb8cc57207a0bfb71739c9d9b15238287541fdf"
+      }
+    ],
+    "topics": [
+      "25.02.02",
+      "25.02.03",
+      "25.02.06",
+      "25.02.07"
+    ]
+  }
+}
