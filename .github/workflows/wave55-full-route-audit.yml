@@ -1,7 +1,7 @@
-name: Wave 55 comprehensive curriculum route and accessibility audit
+name: Wave 55 full contrast repair regression
 on:
   push:
-    branches: [qualification/wave55-full-route-audit]
+    branches: [qualification/wave55-accessibility-repair]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,8 @@ jobs:
           node-version: '24.11.1'
       - run: |
           node --test tests/wave55-route-audit.test.mjs
+          npm audit --audit-level=high
+          node -e 'const s=require("node:fs").readFileSync("src/app/learn/[lessonId]/page.tsx","utf8");require("node:assert/strict").ok(s.includes("mb-5 text-xs text-slate-500 dark:text-slate-400"))'
           npm ci --ignore-scripts --no-audit --no-fund
           npm run verify:content
           npm run checkpoint:check

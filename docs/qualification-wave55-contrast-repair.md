@@ -1,0 +1,3 @@
+# Shared dark-theme lesson metadata contrast repair
+
+Source audit: run 46604916625, 978 color-contrast violations over 489 published MDX lessons across two engines. Exact measured foreground #62748e on background #090a0f, ratio 4.15:1 at 12px; WCAG normal-text threshold 4.5:1. Shared metadata paragraph in src/app/learn/[lessonId]/page.tsx retained text-slate-500 in dark theme. Apply dark:text-slate-400 only to this paragraph. Requalify full production-rendered 889-route matrix in its explicitly observed dark theme. Automated scans do not establish manual accessibility or conformance; prior incomplete checks remain a manual review queue. No publication, registry promotion, or completion credit.
