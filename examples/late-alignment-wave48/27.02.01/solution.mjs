@@ -1,1 +1,1 @@
-export const solve=(body,use)=>{if(!body||Object.keys(body).some(k=>k!=='title')||typeof body.title!=='string'||!body.title.trim()||body.title.length>80)return {status:400,error:'invalid-task'};return {status:201,value:use({title:body.title})};};
+export const solve=(body,invokeUseCase)=>{if(!body||Object.keys(body).some(k=>k!=='title')||typeof body.title!=='string'||!body.title.trim()||body.title.length>80)return {status:400,error:'invalid-task'};return {status:201,value:invokeUseCase({title:body.title})};};

@@ -1,0 +1,1 @@
+export const solve=(actor,docs,output,tool)=>{const allowed=docs.filter(x=>x.tenant===actor.tenant);if(!output.citations.every(id=>allowed.some(x=>x.id===id)))return {status:400};return {status:200,docs:allowed.map(x=>x.id),result:output.action.tenant===actor.tenant&&actor.canWrite?tool(output.action):'denied'};};

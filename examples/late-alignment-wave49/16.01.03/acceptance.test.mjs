@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+
+test("16.01.03 Cache-aside private projection",{timeout:20000},async()=>{let loads=0;const read=solve(async(t,id)=>{loads++;if(id==='fail')throw Error('loader');return t==='a'&&id==='one'?{id,title:'allowed',secret:'hidden'}:null;});assert.deepEqual(await read('a','one'),{id:'one',title:'allowed'});assert.deepEqual(await read('a','one'),{id:'one',title:'allowed'});assert.equal(loads,1);assert.equal(await read('b','one'),null);await assert.rejects(read('a','fail'),/loader/);await assert.rejects(read('a','fail'),/loader/);assert.equal(loads,4);});

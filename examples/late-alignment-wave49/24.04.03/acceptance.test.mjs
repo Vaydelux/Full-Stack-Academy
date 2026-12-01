@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+import {DatabaseSync} from 'node:sqlite';import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
+test("24.04.03 Durable queue resume excludes acknowledged work",{timeout:20000},async()=>{const dir=mkdtempSync(join(tmpdir(),'academy-queue-')),path=join(dir,'q.db');try{let db=new DatabaseSync(path);db.exec("CREATE TABLE queue(id TEXT,state TEXT); INSERT INTO queue VALUES('a','acknowledged'),('b','pending')");db.close();db=new DatabaseSync(path);try{assert.deepEqual(solve(db),['b']);}finally{db.close();}}finally{rmSync(dir,{recursive:true,force:true});}});

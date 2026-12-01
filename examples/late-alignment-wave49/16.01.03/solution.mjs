@@ -1,0 +1,1 @@
+export const solve=load=>{const cache=new Map();return async(t,id)=>{const k=JSON.stringify([t,id]);if(cache.has(k))return cache.get(k);const v=await load(t,id);if(!v)return null;const safe={id:v.id,title:v.title};cache.set(k,safe);return safe;};};

@@ -1,0 +1,1 @@
+export const solve=(db,id,abort)=>{db.exec('BEGIN');try{db.prepare('INSERT INTO assignment VALUES(?)').run(id);db.prepare('INSERT INTO outbox VALUES(?)').run(id);if(abort)throw Error('abort');db.exec('COMMIT');return true;}catch{db.exec('ROLLBACK');return false;}};

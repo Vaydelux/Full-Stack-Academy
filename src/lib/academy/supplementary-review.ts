@@ -1,5 +1,5 @@
 import 'server-only';
-import catalog from '../../../docs/qualification-wave48-review-catalog.json';
+import catalog from '../../../docs/qualification-wave49-review-catalog.json';
 export type SupplementaryReview = (typeof catalog.topics)[number];
 export const supplementaryReviews: readonly SupplementaryReview[] = catalog.topics;
 const byId = new Map(supplementaryReviews.map(row => [row.id, row]));

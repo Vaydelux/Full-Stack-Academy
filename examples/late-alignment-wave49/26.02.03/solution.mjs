@@ -1,0 +1,1 @@
+export const solve=(db,e)=>{const old=db.prepare('SELECT amount FROM grants WHERE id=?').get(e.id);if(old)return old.amount===e.amount?'duplicate':'conflict';db.prepare('INSERT INTO grants VALUES(?,?)').run(e.id,e.amount);return 'applied';};

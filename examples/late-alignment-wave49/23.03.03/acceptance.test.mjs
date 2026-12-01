@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+import {DatabaseSync} from 'node:sqlite';
+test("23.03.03 Relay acknowledgement loss and stable outbox ID",{timeout:20000},async()=>{const db=new DatabaseSync(':memory:');try{db.exec('CREATE TABLE orders(id TEXT PRIMARY KEY); CREATE TABLE outbox(id TEXT PRIMARY KEY)');assert.equal(solve(db,'abort',true),false);assert.equal(db.prepare('SELECT count(*) n FROM orders').get().n,0);assert.equal(solve(db,'one',false),true);const effects=new Set(),attempts=[];for(let i=0;i<2;i++){const id=db.prepare('SELECT id FROM outbox').get().id;attempts.push(id);effects.add(id);}assert.deepEqual(attempts,['one','one']);assert.equal(effects.size,1);}finally{db.close();}});

@@ -1,0 +1,1 @@
+export const solve=()=>{let v=null,fence=0;return {commit:version=>{fence=Math.max(fence,version);if(v&&v.version<fence)v=null;},fill:x=>{if(x.version<fence||v&&x.version<v.version)return false;v=x;return true;},read:()=>v};};
