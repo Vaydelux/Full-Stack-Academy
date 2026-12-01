@@ -1,0 +1,30 @@
+name: Wave 55 authenticated contrast root-cause extraction
+on:
+  push:
+    branches: [qualification/wave55-accessibility-repair]
+    paths:
+      - '.github/workflows/wave55-contrast-diagnosis.yml'
+      - 'scripts/wave55-contrast-diagnosis.mjs'
+      - 'docs/qualification-wave55-contrast-input.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave55-contrast-diagnosis.mjs "$RUNNER_TEMP/contrast"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave55-contrast-diagnosis
+          path: ${{ runner.temp }}/contrast/contrast-diagnosis.json
+          if-no-files-found: error
