@@ -1,0 +1,1 @@
+export const solve=load=>{const tiers=new Map(),names=['browser','edge','process','redis'];return {read(){const hit=names.find(x=>tiers.has(x)),value=hit?tiers.get(hit):load();for(const n of names)tiers.set(n,value);return {value,source:hit??'origin'};},evict:n=>tiers.delete(n),invalidate:()=>tiers.clear()};};

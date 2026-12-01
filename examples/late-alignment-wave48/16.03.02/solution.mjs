@@ -1,0 +1,1 @@
+export const solve=(actor,p,write)=>{if(!p||Object.keys(p).some(k=>!['id','tenant','kind'].includes(k))||typeof p.id!=='string'||!p.id||p.tenant!==actor.tenant||p.kind!=='receipt')return false;write({id:p.id,tenant:p.tenant,kind:p.kind});return true;};
