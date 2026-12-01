@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,randomUUID,generateKeyPairSync,sign,verify} from 'node:crypto';import {readFile,writeFile,realpath,symlink,rm} from 'node:fs/promises';import {join,dirname} from 'node:path';
+export function cite(db,tenant,ids){const result=ids.map(id=>db.prepare('SELECT id,body FROM sources WHERE tenant=? AND id=?').get(tenant,id));return result.every(Boolean)?result.map(x=>({...x})):null}

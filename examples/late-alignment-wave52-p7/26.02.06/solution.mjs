@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,randomUUID,generateKeyPairSync,sign,verify} from 'node:crypto';import {readFile,writeFile,realpath,symlink,rm} from 'node:fs/promises';import {join,dirname} from 'node:path';
+export function normalize(provider,e){if(provider==='a'&&e.type==='paid'&&typeof e.id==='string')return {id:e.id,state:'active'};if(provider==='b'&&e.status==='settled'&&typeof e.ref==='string')return {id:e.ref,state:'active'};return null}
