@@ -1,0 +1,48 @@
+name: Course V1 local exercise pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/course-v1-exercise-pilot.yml'
+      - 'scripts/course-v1-exercise-pilot.mjs'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1e501986b5e0e360142937fce9c2102d1f08ccfb
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/course-v1-exercise-pilot.mjs baseline audit
+  local-exercises:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1e501986b5e0e360142937fce9c2102d1f08ccfb
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: baseline
+      - run: node scripts/course-v1-exercise-pilot.mjs baseline run ${{ matrix.shard }} 8
