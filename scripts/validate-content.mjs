@@ -3,8 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as z from 'zod';
+import {assessmentPolicy} from '../src/lib/academy/assessment-policy.mjs';
+import {hasPublicationProvenance} from './automated-release-provenance.mjs';
+import {verifyPerformanceReview,reviewMetaAllowed} from './performance-rehearsal-guard.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const reviewFixture=process.env.ACADEMY_PERFORMANCE_OFFLINE==='YES'?verifyPerformanceReview(root):null;
 const contentDir = path.join(root, 'src/content/lessons');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const json = (file) => JSON.parse(read(file));
@@ -24,10 +28,13 @@ const LessonMeta = z.strictObject({
   description: z.string().min(40),
   trackId: z.string().regex(/^\d{2}$/),
   moduleId: z.string().regex(/^\d{2}\.\d{2}$/),
-  level: z.enum(['Beginner','Intermediate','Advanced']),
+  level: z.enum(['Beginner','Intermediate','Advanced','Specialization','Capstone']),
   estimatedMinutes: z.number().int().min(5).max(180),
   status: z.enum(['authored', 'verified']),
-  reviewedAt: z.iso.date(),
+  reviewedAt: z.iso.date().nullable(),
+  automatedQualifiedAt: z.iso.date().optional(),
+  assessmentKind: z.enum(['multiple-choice','written-self-assessment']).optional(),
+  assessmentRevision: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   stack: z.record(z.string(), z.string().min(1)),
   prerequisites: z.array(z.string()),
   objectives: z.array(z.string().min(15)).min(3).max(8),
@@ -64,6 +71,10 @@ assert.ok(metaFiles.length, 'At least one authored lesson is required');
 for (const name of metaFiles) {
   const source = JSON.parse(fs.readFileSync(path.join(contentDir,name), 'utf8'));
   const meta = LessonMeta.parse(source);
+  const assessment = assessmentPolicy(meta);
+  assert.notEqual(assessment.kind,'blocked','Invalid assessment policy '+meta.id);
+  assert.equal(meta.assessmentRevision!==undefined,assessment.kind==='written-self-assessment','Assessment revision mismatch '+meta.id);
+  assert.ok(hasPublicationProvenance(meta,read)||reviewMetaAllowed(meta,reviewFixture), 'Review provenance must distinguish automated qualification from human review: '+meta.id);
   assert.ok(!ids.has(meta.id), `Duplicate MDX lesson ID ${meta.id}`);
   ids.add(meta.id);
   const entry = catalogLessons.get(meta.id);
@@ -88,7 +99,7 @@ for (const name of metaFiles) {
   const body = read(`src/content/lessons/${meta.id}.mdx`);
   for (const required of [
     '## The problem', '## Build the mental model', '<LearningGoals', '<LessonStep',
-    '<KnowledgeCheck', '<LabGate', '## Bug Hunt', '## Official references',
+    assessment.kind==='written-self-assessment'?'<WrittenKnowledgeCheck':'<KnowledgeCheck', '<LabGate', '## Bug Hunt', '## Official references',
   ]) {
     assert.ok(body.includes(required), `Missing required pedagogy "${required}" in ${meta.id}`);
   }
@@ -98,6 +109,11 @@ for (const name of metaFiles) {
   // published files are prepared manually rather than through the RHF promoter.
   assert.ok(!/This staged article|This candidate is \*\*not published\*\*|Publication and human accessibility review remain outstanding|before promoting this draft/i.test(body),
     'Draft-only release copy in published MDX '+meta.id);
+  if(assessment.kind==='written-self-assessment') {
+    assert.ok(body.includes('lessonId="'+meta.id+'"')&&body.includes('revision="'+assessment.revision+'"'),'Written assessment must bind its ID and revision '+meta.id);
+    assert.ok(!body.includes('<KnowledgeCheck'),'Written lessons cannot use quiz-credit controls '+meta.id);
+    assert.ok(meta.rubric?.length,'Written assessment requires a completion rubric '+meta.id);
+  }
   for (const source of meta.sources) {
     assert.ok(body.includes(source.url), `Official reference is not linked in lesson: ${source.url}`);
   }

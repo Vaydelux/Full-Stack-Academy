@@ -1,0 +1,106 @@
+name: Wave 12 detached curriculum review matrix
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/academy-wave-12-review.yml'
+      - 'scripts/verify-persistence-review-packets.mjs'
+      - 'tests/persistence-review-packets.test.mjs'
+      - 'scripts/persistence-cross-browser-review.mjs'
+      - 'scripts/rehearse-persistence-integration.mjs'
+      - 'scripts/academy-review-browser.mjs'
+      - 'scripts/reading-practice.mjs'
+      - 'tests/reading-practice.test.mjs'
+      - 'src/**'
+      - 'drafts/**'
+      - 'data/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        # The 410-baseline overlays were superseded by the qualified 490 review; preserve active reading regressions.
+        batch: [reading-persistence-chromium, reading-persistence-firefox, P5, P6, P7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      BATCH: ${{ matrix.batch }}
+      NEXT_TELEMETRY_DISABLED: '1'
+      ACADEMY_PERSISTENCE_REVIEW: YES
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Install audited browser verifier
+        run: |
+          set -euo pipefail
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"
+          cd "$browser"
+          printf '{"name":"academy-review-browser","version":"1.0.0","private":true}\n' > package.json
+          version=$(npm view playwright@1 version --json | node -e 'const fs=require("node:fs");const raw=JSON.parse(fs.readFileSync(0,"utf8"));const a=(Array.isArray(raw)?raw:[raw]).filter(x=>/^1\.\d+\.\d+$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));if(!a.length)throw Error("No browser candidate");process.stdout.write(a.at(-1))')
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
+          npm audit --audit-level=high --json > "$browser/npm-audit.json"
+          npm ci --ignore-scripts --no-audit --no-fund
+          engine=chromium
+          if [[ "$BATCH" == *-firefox ]]; then engine=firefox; fi
+          ./node_modules/.bin/playwright install --with-deps "$engine"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Verify exact historical packet metadata
+        if: ${{ startsWith(matrix.batch, 'persistence-') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Vaydelux/Full-Stack-Academy/actions/runs/46420831203 | node -e 'const a=require("node:assert/strict"),x=JSON.parse(require("node:fs").readFileSync(0));a.equal(x.head_sha,"3649d4b7587858423f7e726ef814085916fa0a6a");a.equal(x.conclusion,"success")'
+          gh api repos/Vaydelux/Full-Stack-Academy/actions/artifacts/15379855408 | node -e 'const a=require("node:assert/strict"),x=JSON.parse(require("node:fs").readFileSync(0));a.equal(x.workflow_run.id,46420831203);a.equal(x.expired,false);a.equal(x.digest,"sha256:c2198a31495c54d4c4963a8102db9b7d51002113d01fe5a2b20ea74bbd360ffe")'
+          mkdir "$RUNNER_TEMP/persistence-packets"
+          gh run download 46420831203 --repo Vaydelux/Full-Stack-Academy --name persistence-80-review-packets-3649d4b7587858423f7e726ef814085916fa0a6a --dir "$RUNNER_TEMP/persistence-packets"
+          node --test tests/persistence-review-packets.test.mjs
+          node scripts/verify-persistence-review-packets.mjs "$RUNNER_TEMP/persistence-packets" "$RUNNER_TEMP/persistence-packet-binding.json"
+      - name: Build and verify the isolated review candidate
+        run: |
+          set -euo pipefail
+          if [[ "$BATCH" == persistence-* ]]; then
+            work="$RUNNER_TEMP/academy-review-worktree"
+            git worktree add --detach "$work" HEAD
+            trap 'git worktree remove --force "$work"' EXIT
+            (
+              cd "$work"
+              npm ci
+              node scripts/rehearse-persistence-integration.mjs
+              if [[ "$BATCH" == persistence-firefox ]]; then
+                node scripts/persistence-cross-browser-review.mjs
+              else
+                node scripts/academy-review-browser.mjs persistence
+              fi
+            )
+          else
+            npm ci
+            node --test tests/reading-practice.test.mjs
+            npm run build
+            node scripts/academy-review-browser.mjs "$BATCH"
+          fi
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wave12-review-${{ matrix.batch }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/academy-review-*.json
+            ${{ runner.temp }}/persistence-firefox.json
+            ${{ runner.temp }}/persistence-fixture.json
+            ${{ runner.temp }}/persistence-packet-binding.json
+            ${{ runner.temp }}/academy-browser/package-lock.json
+            ${{ runner.temp }}/academy-browser/npm-audit.json
+          if-no-files-found: warn
+          retention-days: 30

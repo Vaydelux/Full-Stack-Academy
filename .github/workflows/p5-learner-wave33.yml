@@ -1,0 +1,35 @@
+name: Wave 33 P5 security and realtime learner red-green contracts
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/p5-learner-wave33.yml'
+      - 'scripts/p5-learner-wave33.mjs'
+      - 'examples/p5-learner-wave33/**'
+permissions:
+  contents: read
+jobs:
+  learner:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ["15.01","15.02","15.03","15.04","17.01","17.02","17.03"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MODULE: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/p5-learner-wave33.mjs "$MODULE" "$RUNNER_TEMP/learner.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave33-learner-${{ matrix.module }}
+          path: ${{ runner.temp }}/learner.json
+          if-no-files-found: error
+          retention-days: 30

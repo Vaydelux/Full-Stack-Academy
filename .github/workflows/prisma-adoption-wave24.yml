@@ -1,0 +1,106 @@
+name: Wave 24 guarded 442-lesson Prisma adoption
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/prisma-adoption-wave24.yml'
+      - 'scripts/prisma-adoption-*.mjs'
+      - 'scripts/prisma-transport-wave24.*'
+      - 'scripts/prepare-prisma-adoption.mjs'
+      - 'scripts/persistence-wave24-evidence.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node --test tests/prisma-adoption-project-wave25.test.mjs
+      - run: node scripts/persistence-wave24-evidence.mjs setup "$RUNNER_TEMP/evidence.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisma-adoption-evidence
+          path: ${{ runner.temp }}/evidence.json
+          if-no-files-found: error
+  transport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: bash scripts/prisma-transport-wave24.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisma-adoption-transport
+          path: ${{ runner.temp }}/transport.json
+          if-no-files-found: error
+  adopt:
+    needs: [evidence,transport]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      ACADEMY_PRISMA_ADOPTION: YES
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: prisma-adoption-evidence
+          path: ${{ runner.temp }}/prisma-adoption-input
+      - uses: actions/download-artifact@v4
+        with:
+          name: prisma-adoption-transport
+          path: ${{ runner.temp }}/prisma-adoption-input
+      - name: Install browser and isolated PostgreSQL prerequisites
+        run: |
+          set -euo pipefail
+          bash scripts/install-pg17-runner-client.sh
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"; cd "$browser"
+          printf '{"name":"academy-adoption-browser","version":"1.0.0","private":true}\n' > package.json
+          version=$(npm view playwright@1 version --json | node -e 'const raw=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log((Array.isArray(raw)?raw:[raw]).filter(x=>/^1\.\d+\.\d+$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).at(-1))')
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
+          npm audit --audit-level=high --json > "$browser/npm-audit.json"
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium firefox
+          echo "ACADEMY_CHROME_BIN=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+          echo 'ACADEMY_NATIVE_BROWSER_DRIVER=playwright' >> "$GITHUB_ENV"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Install actual pooler fixture prerequisite
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pgbouncer
+          sudo systemctl stop pgbouncer || true
+      - name: Strict offline and browser acceptance of exact adoption candidate
+        run: bash scripts/qualify-p3-isolated.sh --prisma-adoption
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisma-adoption-442-${{ github.sha }}
+          path: ${{ runner.temp }}/prisma-adoption-output/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,1 @@
+export const solve=(flags,actor,op)=>{if(op.kind==='read')return flags[actor.tenant]===true&&actor.canUse===true;if(actor.admin!==true||actor.tenant!==op.tenant)return false;flags[op.tenant]=op.enabled;return true;};

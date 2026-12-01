@@ -1,0 +1,40 @@
+{
+  "id": "12.01.03",
+  "title": "JOINs",
+  "description": "A join combines related entities through their key relationships. The join cardinality determines whether rows disappear or multiply.",
+  "trackId": "12",
+  "moduleId": "12.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 55,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.01.02"
+  ],
+  "objectives": [
+    "A join combines related entities through their key relationships. The join cardinality determines whether rows disappear or multiply.",
+    "A JOIN on similarly named IDs is not evidence of a relationship. Read the foreign-key declaration and choose INNER JOIN versus LEFT JOIN intentionally. A database key alone does not enforce row-level authorization.",
+    "Incorrect ON predicates can silently return no rows—or connect a record to the wrong person."
+  ],
+  "labId": "lab.node.postgresql-12-01-03",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

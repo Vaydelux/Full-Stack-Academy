@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "16.04.06",
+      "kind": "bullmq",
+      "title": "Real queue worker scaling and bounded concurrency",
+      "scope": "BullMQ and Redis synthetic jobs; no production capacity claim.",
+      "dir": "examples/late-specialized-wave51/16.04.06"
+    },
+    {
+      "id": "17.03.04",
+      "kind": "yjs",
+      "title": "Concurrent CRDT updates converge",
+      "scope": "Actual Yjs documents; hosted synchronization and authorization remain.",
+      "dir": "examples/late-specialized-wave51/17.03.04"
+    },
+    {
+      "id": "17.03.07",
+      "kind": "yjs",
+      "title": "Offline edit replay preserves pending updates",
+      "scope": "Actual Yjs updates with synthetic interrupted transport; hosted conflict policy remains.",
+      "dir": "examples/late-specialized-wave51/17.03.07"
+    },
+    {
+      "id": "17.02.05",
+      "kind": "pg",
+      "title": "Fan-out deduplicates per tenant and recipient",
+      "scope": "Real PostgreSQL audience snapshot and unique deliveries; provider dispatch remains.",
+      "dir": "examples/late-specialized-wave51/17.02.05"
+    },
+    {
+      "id": "18.01.07",
+      "kind": "bullmq",
+      "title": "Background asset processing cannot bypass failed scan",
+      "scope": "Real BullMQ jobs and Redis asset state; real malware scanner and object storage remain.",
+      "dir": "examples/late-specialized-wave51/18.01.07"
+    },
+    {
+      "id": "19.03.01",
+      "kind": "nest",
+      "title": "Nest test module resolves repository injection",
+      "scope": "Actual Nest testing module; production repository integration remains.",
+      "dir": "examples/late-specialized-wave51/19.03.01"
+    },
+    {
+      "id": "19.03.02",
+      "kind": "nest",
+      "title": "Nest service unit boundary and minimal DTO",
+      "scope": "Actual Nest test module with injected synthetic repository; DB remains separate.",
+      "dir": "examples/late-specialized-wave51/19.03.02"
+    },
+    {
+      "id": "19.03.03",
+      "kind": "nest",
+      "title": "Nest HTTP route authorization and DTO",
+      "scope": "Actual Nest HTTP route and synthetic session; production identity remains.",
+      "dir": "examples/late-specialized-wave51/19.03.03"
+    },
+    {
+      "id": "19.03.08",
+      "kind": "nestpg",
+      "title": "Full Nest request with PostgreSQL data",
+      "scope": "Actual Nest HTTP and PostgreSQL query; production auth and schema remain.",
+      "dir": "examples/late-specialized-wave51/19.03.08"
+    },
+    {
+      "id": "20.01.03",
+      "kind": "docker",
+      "title": "Compose dependency health gates startup",
+      "scope": "Actual Docker Compose healthcheck and service dependency; deployment topology remains.",
+      "dir": "examples/late-specialized-wave51/20.01.03"
+    },
+    {
+      "id": "20.01.08",
+      "kind": "docker",
+      "title": "Local stack private network and restricted execution",
+      "scope": "Actual Redis and Alpine containers on an internal network; production topology remains.",
+      "dir": "examples/late-specialized-wave51/20.01.08"
+    },
+    {
+      "id": "20.04.02",
+      "kind": "docker",
+      "title": "Caddy reverse proxy to private application",
+      "scope": "Actual Caddy and private HTTP upstream; public TLS and certificate issuance remain.",
+      "dir": "examples/late-specialized-wave51/20.04.02"
+    },
+    {
+      "id": "21.01.04",
+      "kind": "otel",
+      "title": "OpenTelemetry parent-child trace and failure",
+      "scope": "Actual SDK in-memory exporter; external collector and sampling policy remain.",
+      "dir": "examples/late-specialized-wave51/21.01.04"
+    },
+    {
+      "id": "21.01.05",
+      "kind": "otel",
+      "title": "Exported service and request span attributes",
+      "scope": "Actual OpenTelemetry SDK and resource attributes; remote collector remains.",
+      "dir": "examples/late-specialized-wave51/21.01.05"
+    },
+    {
+      "id": "22.02.02",
+      "kind": "fastify",
+      "title": "Matched Fastify and Express request experiment",
+      "scope": "Actual Fastify and Express loopback requests with identical input; no throughput ranking claim.",
+      "dir": "examples/late-specialized-wave51/22.02.02"
+    },
+    {
+      "id": "25.01.04",
+      "kind": "pg",
+      "title": "Warehouse grain preserves curated order totals",
+      "scope": "Actual PostgreSQL aggregation with traceable source; warehouse ingestion remains.",
+      "dir": "examples/late-specialized-wave51/25.01.04"
+    },
+    {
+      "id": "25.01.05",
+      "kind": "clickhouse",
+      "title": "ClickHouse actual aggregate on synthetic events",
+      "scope": "Disposable ClickHouse query; no cross-engine performance claim.",
+      "dir": "examples/late-specialized-wave51/25.01.05"
+    },
+    {
+      "id": "25.01.08",
+      "kind": "pg",
+      "title": "Dashboard distinct-event counts and freshness",
+      "scope": "PostgreSQL event aggregation; actual dashboard UI remains.",
+      "dir": "examples/late-specialized-wave51/25.01.08"
+    },
+    {
+      "id": "25.03.05",
+      "kind": "postgis",
+      "title": "Coordinate validation before PostGIS insertion",
+      "scope": "Actual PostGIS geometry with coordinate bounds; GPS uncertainty remains.",
+      "dir": "examples/late-specialized-wave51/25.03.05"
+    },
+    {
+      "id": "25.03.08",
+      "kind": "postgis",
+      "title": "Tenant-scoped bounded radius search",
+      "scope": "Actual PostGIS geography distance and stable ordering; map UI and GPS accuracy remain.",
+      "dir": "examples/late-specialized-wave51/25.03.08"
+    },
+    {
+      "id": "26.01.06",
+      "kind": "pg",
+      "title": "Organization policy update and tenant audit",
+      "scope": "Actual PostgreSQL transaction; production identity and emergency recovery remain.",
+      "dir": "examples/late-specialized-wave51/26.01.06"
+    },
+    {
+      "id": "26.01.07",
+      "kind": "pg",
+      "title": "Audit records successful and denied decisions without credentials",
+      "scope": "Actual PostgreSQL audit projection; external append-only storage remains.",
+      "dir": "examples/late-specialized-wave51/26.01.07"
+    },
+    {
+      "id": "26.02.08",
+      "kind": "pg",
+      "title": "Billing version and duplicate event entitlement",
+      "scope": "Actual PostgreSQL version-guarded update; real provider sandbox remains.",
+      "dir": "examples/late-specialized-wave51/26.02.08"
+    },
+    {
+      "id": "26.03.08",
+      "kind": "pg",
+      "title": "Retention dry-run preserves legal holds",
+      "scope": "Actual PostgreSQL candidate selection; no live deletion or legal approval.",
+      "dir": "examples/late-specialized-wave51/26.03.08"
+    },
+    {
+      "id": "26.04.08",
+      "kind": "pg",
+      "title": "Safe admin action and audit in one transaction",
+      "scope": "Actual PostgreSQL transaction; production operator identity remains.",
+      "dir": "examples/late-specialized-wave51/26.04.08"
+    },
+    {
+      "id": "27.02.02",
+      "kind": "nest",
+      "title": "Nest domain use case and injected authorization policy",
+      "scope": "Actual Nest DI and route test; production identity remains.",
+      "dir": "examples/late-specialized-wave51/27.02.02"
+    },
+    {
+      "id": "27.02.07",
+      "kind": "nestpg",
+      "title": "Capstone API integration changes actual database",
+      "scope": "Actual Nest HTTP PATCH and PostgreSQL update; production schema and identity remain.",
+      "dir": "examples/late-specialized-wave51/27.02.07"
+    },
+    {
+      "id": "27.02.08",
+      "kind": "nestpg",
+      "title": "Secured API milestone minimal tenant projection",
+      "scope": "Actual Nest HTTP and PostgreSQL tenant authorization; broader production release remains.",
+      "dir": "examples/late-specialized-wave51/27.02.08"
+    },
+    {
+      "id": "27.03.05",
+      "kind": "ws",
+      "title": "Actual WebSocket tenant event replay",
+      "scope": "Actual loopback WebSocket server and reconnect history; hosted realtime and signed auth remain.",
+      "dir": "examples/late-specialized-wave51/27.03.05"
+    },
+    {
+      "id": "27.01.07",
+      "kind": "browser",
+      "title": "Keyboard-accessible form error recovery",
+      "scope": "Actual Chromium keyboard and accessible names; broader WCAG/manual audit remains.",
+      "dir": "examples/late-specialized-wave51/27.01.07"
+    }
+  ],
+  "publicationApproved": false,
+  "fullAcceptanceApproved": false
+}

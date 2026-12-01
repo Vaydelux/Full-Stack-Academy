@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "16.02.02",
+      "kind": "redis",
+      "title": "Recoverability-aware eviction under memory pressure",
+      "scope": "Real Redis policy and memory pressure on a disposable instance; no production sizing.",
+      "dir": "examples/late-specialized-wave50/16.02.02"
+    },
+    {
+      "id": "16.02.04",
+      "kind": "docker",
+      "title": "Redis isolated network and restricted ACL",
+      "scope": "Actual disposable container with no published port and command-limited ACL; TLS/rotation separate.",
+      "dir": "examples/late-specialized-wave50/16.02.04"
+    },
+    {
+      "id": "16.02.06",
+      "kind": "redis",
+      "title": "Shared atomic fixed-window admission",
+      "scope": "Actual Redis Lua increment and expiry across two clients; fixed-window boundary bursts remain.",
+      "dir": "examples/late-specialized-wave50/16.02.06"
+    },
+    {
+      "id": "16.02.07",
+      "kind": "redis",
+      "title": "Measured hot-key load distribution",
+      "scope": "Actual Redis counter workload with logical buckets; no claim of cluster throughput.",
+      "dir": "examples/late-specialized-wave50/16.02.07"
+    },
+    {
+      "id": "16.02.08",
+      "kind": "redis",
+      "title": "Redis stale-write generation fence",
+      "scope": "Actual Redis atomic Lua version check; cross-service ordering remains.",
+      "dir": "examples/late-specialized-wave50/16.02.08"
+    },
+    {
+      "id": "16.04.04",
+      "kind": "redis",
+      "title": "Poison job quarantine and explicit redrive",
+      "scope": "Actual Redis hashes and lists; BullMQ scheduler and distributed worker recovery remain.",
+      "dir": "examples/late-specialized-wave50/16.04.04"
+    },
+    {
+      "id": "16.04.07",
+      "kind": "redis",
+      "title": "Outbox retains committed intent through queue outage",
+      "scope": "Actual Redis stop/start and local SQLite outbox; crash-after-send and external queue guarantees remain.",
+      "dir": "examples/late-specialized-wave50/16.04.07"
+    },
+    {
+      "id": "18.03.04",
+      "kind": "pg",
+      "title": "Tenant-bound search cursor and revision",
+      "scope": "Actual PostgreSQL ordered queries; external search engine cursor signing remains.",
+      "dir": "examples/late-specialized-wave50/18.03.04"
+    },
+    {
+      "id": "18.03.05",
+      "kind": "pg",
+      "title": "Versioned index tombstone upsert",
+      "scope": "Actual PostgreSQL conditional upsert; external indexing delivery remains.",
+      "dir": "examples/late-specialized-wave50/18.03.05"
+    },
+    {
+      "id": "18.03.08",
+      "kind": "pg",
+      "title": "Ranked tenant search with hidden-record exclusion",
+      "scope": "Actual PostgreSQL full-text ranking and stable page; external engine benchmark remains.",
+      "dir": "examples/late-specialized-wave50/18.03.08"
+    },
+    {
+      "id": "19.03.06",
+      "kind": "pg",
+      "title": "Forced RLS with missing and foreign context",
+      "scope": "Actual non-superuser PostgreSQL row policy; Nest request context wiring remains.",
+      "dir": "examples/late-specialized-wave50/19.03.06"
+    },
+    {
+      "id": "22.02.04",
+      "kind": "pg",
+      "title": "Bounded tenant join eliminates N plus one",
+      "scope": "Actual PostgreSQL query execution and query counter; production plan tuning remains.",
+      "dir": "examples/late-specialized-wave50/22.02.04"
+    },
+    {
+      "id": "23.04.05",
+      "kind": "pg",
+      "title": "Partition skew and hot-tenant visibility",
+      "scope": "Actual PostgreSQL partition routing; no throughput or sharding claim.",
+      "dir": "examples/late-specialized-wave50/23.04.05"
+    },
+    {
+      "id": "27.02.06",
+      "kind": "pg",
+      "title": "Tenant-safe API permission and DTO",
+      "scope": "Actual PostgreSQL lookup and status/DTO boundary; real Nest authentication remains.",
+      "dir": "examples/late-specialized-wave50/27.02.06"
+    },
+    {
+      "id": "27.03.06",
+      "kind": "pg",
+      "title": "Bounded workspace full-text search",
+      "scope": "Actual PostgreSQL query and bounded tenant projection; provider indexing and API transport remain.",
+      "dir": "examples/late-specialized-wave50/27.03.06"
+    },
+    {
+      "id": "27.03.04",
+      "kind": "redis",
+      "title": "Workspace cache tenant invalidation",
+      "scope": "Actual Redis scoped cache keys; database commit synchronization remains.",
+      "dir": "examples/late-specialized-wave50/27.03.04"
+    },
+    {
+      "id": "25.03.06",
+      "kind": "postgis",
+      "title": "Tenant geofence boundary with ST_Covers",
+      "scope": "Actual PostGIS planar geometry and explicit boundary rule; location uncertainty and geography separate.",
+      "dir": "examples/late-specialized-wave50/25.03.06"
+    },
+    {
+      "id": "20.01.02",
+      "kind": "docker",
+      "title": "Multi-stage image excludes build fixture",
+      "scope": "Actual Docker build and filesystem inspection; image signing and vulnerability scan remain.",
+      "dir": "examples/late-specialized-wave50/20.01.02"
+    },
+    {
+      "id": "20.01.04",
+      "kind": "docker",
+      "title": "Volume recreation and read-only config",
+      "scope": "Actual disposable Docker volume and read-only bind mount; backup and host storage policy remain.",
+      "dir": "examples/late-specialized-wave50/20.01.04"
+    },
+    {
+      "id": "20.01.05",
+      "kind": "docker",
+      "title": "Private network service reachability",
+      "scope": "Actual internal Docker network and Redis client access without host publication; orchestration and firewall policy remain.",
+      "dir": "examples/late-specialized-wave50/20.01.05"
+    },
+    {
+      "id": "20.01.06",
+      "kind": "docker",
+      "title": "Non-root read-only container execution",
+      "scope": "Actual Docker uid and read-only filesystem check; application compatibility and seccomp remain.",
+      "dir": "examples/late-specialized-wave50/20.01.06"
+    },
+    {
+      "id": "25.04.03",
+      "kind": "ffmpeg",
+      "title": "Bounded FFmpeg argument and input handling",
+      "scope": "Actual FFmpeg synthetic video fixture and bounded thumbnail output; sandboxing untrusted codecs remains.",
+      "dir": "examples/late-specialized-wave50/25.04.03"
+    },
+    {
+      "id": "25.04.08",
+      "kind": "ffmpeg",
+      "title": "Deduplicated thumbnail job execution",
+      "scope": "Actual FFmpeg synthetic video plus local idempotent job tracking; distributed queue and crash recovery remain.",
+      "dir": "examples/late-specialized-wave50/25.04.08"
+    }
+  ],
+  "publicationApproved": false,
+  "fullAcceptanceApproved": false
+}

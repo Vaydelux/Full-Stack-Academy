@@ -1,0 +1,40 @@
+name: Wave 26 exact Prisma migration and multi-schema acceptance
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/prisma-advanced-wave26.yml'
+      - 'scripts/prisma-advanced-wave26.sh'
+      - 'examples/p4-runtime/prisma/topic-data/advanced-project-wave26.mjs'
+permissions:
+  contents: read
+jobs:
+  project:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [history, drift, multi]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Run pinned CLI against independent disposable databases
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          bash -n scripts/prisma-advanced-wave26.sh
+          bash scripts/prisma-advanced-wave26.sh "$MODE" | tee "$RUNNER_TEMP/advanced.log"
+          test "$(grep -c '^ADVANCED_PROJECT ' "$RUNNER_TEMP/advanced.log")" = 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisma-advanced-wave26-${{ matrix.mode }}
+          path: ${{ runner.temp }}/advanced.log
+          if-no-files-found: error
+          retention-days: 30

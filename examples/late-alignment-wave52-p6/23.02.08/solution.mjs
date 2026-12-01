@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash} from 'node:crypto';import {readFile,writeFile,rename,rm} from 'node:fs/promises';import {join} from 'node:path';import {execFileSync} from 'node:child_process';
+export function cycle(g){const active=new Set(),done=new Set();function visit(n){if(active.has(n))return true;if(done.has(n))return false;active.add(n);if((g[n]??[]).some(visit))return true;active.delete(n);done.add(n);return false}return Object.keys(g).some(visit)}

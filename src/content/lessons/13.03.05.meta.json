@@ -1,0 +1,41 @@
+{
+  "id": "13.03.05",
+  "title": "Multi-schema considerations",
+  "description": "PostgreSQL schemas separate namespaces and can support permission boundaries. Prisma multi-schema modeling uses datasource schemas and explicit @@schema assignments.",
+  "trackId": "13",
+  "moduleId": "13.03",
+  "level": "Intermediate",
+  "estimatedMinutes": 70,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17",
+    "prisma": "7"
+  },
+  "prerequisites": [
+    "13.03.04"
+  ],
+  "objectives": [
+    "PostgreSQL schemas separate namespaces and can support permission boundaries. Prisma multi-schema modeling uses datasource schemas and explicit @@schema assignments.",
+    "Declare intended schemas and map each model deliberately. Test actual GRANT/revoke privileges and confirm the private schema is not Data API-exposed.",
+    "A PostgreSQL schema name or Prisma @@schema does not itself provide access control. Misconfigured grants, SECURITY DEFINER functions and privileged Prisma roles can still leak data."
+  ],
+  "labId": "lab.node.persistence-13-03-05",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/multi-schema"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://www.prisma.io/docs/orm/v7"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

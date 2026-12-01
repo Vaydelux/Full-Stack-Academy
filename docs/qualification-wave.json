@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "wave": "08-integrated-runtime-security",
+  "baseline": "8277c2ce84fbff2bba50d8170faa2e33f3a3455b",
+  "branch": "publication/p1-review-handoff",
+  "workflows": [
+    {
+      "file": ".github/workflows/p3-postgres-qualification.yml",
+      "jobs": 2
+    },
+    {
+      "file": ".github/workflows/p4-supabase-local.yml",
+      "jobs": 8
+    },
+    {
+      "file": ".github/workflows/persistence-combined.yml",
+      "jobs": 1
+    },
+    {
+      "file": ".github/workflows/persistence-advanced.yml",
+      "jobs": 3
+    },
+    {
+      "file": ".github/workflows/persistence-pg-replication.yml",
+      "jobs": 1
+    },
+    {
+      "file": ".github/workflows/persistence-pg-review.yml",
+      "jobs": 2
+    },
+    {
+      "file": ".github/workflows/persistence-batch-02.yml",
+      "jobs": 1
+    },
+    {
+      "file": ".github/workflows/persistence-setup.yml",
+      "jobs": 6
+    },
+    {
+      "file": ".github/workflows/persistence-contracts.yml",
+      "jobs": 4
+    },
+    {
+      "file": ".github/workflows/persistence-acceptance-handoff.yml",
+      "jobs": 1
+    },
+    {
+      "file": ".github/workflows/persistence-pitr-practice.yml",
+      "jobs": 2
+    },
+    {
+      "file": ".github/workflows/p5-database-integration.yml",
+      "jobs": 6
+    },
+    {
+      "file": ".github/workflows/p5-distributed-live.yml",
+      "jobs": 1
+    },
+    {
+      "file": ".github/workflows/late-phase-batches.yml",
+      "jobs": 4
+    },
+    {
+      "file": ".github/workflows/strict-root-audit.yml",
+      "jobs": 2
+    },
+    {
+      "file": ".github/workflows/late-topic-exercises.yml",
+      "jobs": 50
+    },
+    {
+      "file": ".github/workflows/p1-candidate-qualification.yml",
+      "jobs": 2
+    },
+    {
+      "file": ".github/workflows/strict-workspace-audit.yml",
+      "jobs": 10
+    }
+  ],
+  "expectedJobs": 106,
+  "publicationApproved": false,
+  "notes": "Explicit full-wave trigger for existing isolated read-only qualification jobs. A passing wave is not full topic, external provider, device or human qualification."
+}

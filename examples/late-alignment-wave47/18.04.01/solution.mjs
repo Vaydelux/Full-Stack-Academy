@@ -1,0 +1,1 @@
+export const solve=async (actor,input,transport)=>{if(actor?.allowed!==true||input.destination!=='https://provider.invalid/send'||Object.hasOwn(input,'authorization'))return {status:403};return transport('https://provider.invalid/send',{authorization:'Bearer synthetic-fixture',body:{id:input.id}});};

@@ -1,0 +1,3 @@
+# Wave 37 — 48 P6 editable learner contracts
+
+Six independent modules cover load and fault testing, CI evidence, deployment decisions, Linux operations, scaling and distributed design. Each topic has an editable starter, local reference, executable red/green acceptance and README. Actual HTTP, SQLite, child-process exit and file permission evidence is distinguished from local policy models. The CI lockfile and workflow reads are explicitly bound as dependencies. Remaining P6 infrastructure modules (React DOM, Nest/PostgreSQL, Docker and Chromium) require real runtime learner tests. No production action or credit promotion.

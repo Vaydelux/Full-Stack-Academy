@@ -1,0 +1,115 @@
+name: Wave 28 detached 490-lesson adoption-shape preflight
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/persistence-wave28.yml'
+      - 'scripts/*wave28.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/remaining-persistence-evidence-wave28.mjs "$RUNNER_TEMP/verified-input"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Project both batches without changing the branch
+        run: |
+          set -euo pipefail
+          export ACADEMY_WAVE28_SOURCE="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$GITHUB_SHA"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          (cd "$candidate"; node scripts/prepare-persistence-wave28.mjs "$RUNNER_TEMP/verified-input/evidence.json" "$RUNNER_TEMP/candidate-output")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave28-detached-candidate
+          path: ${{ runner.temp }}/candidate-output/
+          if-no-files-found: error
+          retention-days: 30
+  gates:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [content, static, build, chromium-0, chromium-1, chromium-2, firefox-0, firefox-1, firefox-2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      GATE: ${{ matrix.gate }}
+      ACADEMY_WAVE28_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave28-detached-candidate
+          path: ${{ runner.temp }}/candidate-input
+      - name: Validate exact detached projection
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$GITHUB_SHA"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          cd "$candidate"
+          node scripts/verify-persistence-candidate-wave28.mjs apply "$RUNNER_TEMP/candidate-input"
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          npm ci
+          case "$GATE" in
+            content)
+              npm run verify:content
+              npm run checkpoint:check
+              npm run validate
+              npm run test:p4-source
+              ;;
+            static)
+              npm run lint
+              npm run typecheck
+              npm run test:js-syntax
+              ;;
+            build)
+              npm run build
+              ;;
+            chromium-*|firefox-*)
+              engine="${GATE%-*}"
+              shard="${GATE##*-}"
+              browser="$RUNNER_TEMP/academy-browser"
+              mkdir "$browser"
+              (cd "$browser"; printf '{"name":"academy-candidate-browser","version":"1.0.0","private":true}\n' > package.json; npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1; npm audit --audit-level=high; npm ci --ignore-scripts --no-audit --no-fund; ./node_modules/.bin/playwright install --with-deps "$engine")
+              export ACADEMY_BROWSER_ROOT="$browser"
+              export ACADEMY_CLIENT_CANARY="academy_nonsecret_$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')"
+              DATABASE_URL="postgres://fixture:$ACADEMY_CLIENT_CANARY@127.0.0.1:1/fixture" NEXT_PUBLIC_DATABASE_URL="postgres://fixture:$ACADEMY_CLIENT_CANARY@127.0.0.1:1/fixture" npm run build
+              node scripts/prisma-adoption-client-scan.mjs "$ACADEMY_CLIENT_CANARY"
+              node scripts/remaining-persistence-browser-wave28.mjs "$engine" "$shard"
+              ;;
+            *) exit 1 ;;
+          esac
+          node scripts/verify-persistence-candidate-wave28.mjs verify "$RUNNER_TEMP/candidate-input"
+          node -e 'console.log(JSON.stringify({gate:process.env.GATE,commit:process.env.GITHUB_SHA,qualificationOnly:true,publicationApproved:false}))' > "$RUNNER_TEMP/gate.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave28-gate-${{ matrix.gate }}
+          path: |
+            ${{ runner.temp }}/gate.json
+            ${{ runner.temp }}/persistence-wave28-browser.json
+          if-no-files-found: error
+          retention-days: 30

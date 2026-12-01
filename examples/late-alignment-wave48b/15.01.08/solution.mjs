@@ -1,0 +1,1 @@
+export const solve=(db,actor,op,issue)=>{if(!actor?.member||actor.tenant!==op.tenant)return 404;if(op.kind==='upload'){db.prepare('INSERT INTO docs VALUES(?,?)').run(op.id,actor.tenant);return 201;}if(!db.prepare('SELECT id FROM docs WHERE id=? AND tenant=?').get(op.id,actor.tenant))return 404;return op.kind==='link'?issue(op.id):200;};

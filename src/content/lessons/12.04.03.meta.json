@@ -1,0 +1,40 @@
+{
+  "id": "12.04.03",
+  "title": "Partial and covering indexes",
+  "description": "A partial index stores entries matching its predicate. INCLUDE columns can make index-only scans possible when other visibility conditions are met.",
+  "trackId": "12",
+  "moduleId": "12.04",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17"
+  },
+  "prerequisites": [
+    "12.04.02"
+  ],
+  "objectives": [
+    "A partial index stores entries matching its predicate. INCLUDE columns can make index-only scans possible when other visibility conditions are met.",
+    "Confirm predicate and included column in pg_indexes, then use EXPLAIN (ANALYZE, BUFFERS) and table statistics before keeping the index.",
+    "Include columns consume space and increase write amplification. Index-only scans also depend on MVCC visibility map coverage; never promise one merely because INCLUDE exists."
+  ],
+  "labId": "lab.node.persistence-12-04-03",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://www.postgresql.org/docs/current/indexes-partial.html"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

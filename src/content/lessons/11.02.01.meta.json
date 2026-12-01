@@ -1,0 +1,41 @@
+{
+  "id": "11.02.01",
+  "title": "Middleware execution",
+  "trackId": "11",
+  "moduleId": "11.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "description": "Middleware has to call next exactly once after attaching safe request data. GET /tasks completes and carries a correlation ID without hanging.",
+  "labId": "lab.node.nestjs-middleware-execution",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.01.08"
+  ],
+  "objectives": [
+    "Middleware has to call next exactly once after attaching safe request data.",
+    "GET /tasks completes and carries a correlation ID without hanging.",
+    "Do not create a trust boundary from an unverified client-supplied header."
+  ],
+  "rubric": [
+    "Middleware has to call next exactly once after attaching safe request data.",
+    "GET /tasks completes and carries a correlation ID without hanging.",
+    "Do not create a trust boundary from an unverified client-supplied header."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/middleware"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

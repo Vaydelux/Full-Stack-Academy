@@ -1,0 +1,41 @@
+{
+  "id": "11.03.06",
+  "title": "Application transactions",
+  "trackId": "11",
+  "moduleId": "11.03",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "description": "Multi-write invariants require a real database transaction with rollback on failure. Force a second-write error and verify the database has neither write after rollback.",
+  "labId": "lab.node.nestjs-application-transactions",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.03.05"
+  ],
+  "objectives": [
+    "Multi-write invariants require a real database transaction with rollback on failure.",
+    "Force a second-write error and verify the database has neither write after rollback.",
+    "A fake in-memory array cannot certify PostgreSQL transaction isolation or rollback."
+  ],
+  "rubric": [
+    "Multi-write invariants require a real database transaction with rollback on failure.",
+    "Force a second-write error and verify the database has neither write after rollback.",
+    "A fake in-memory array cannot certify PostgreSQL transaction isolation or rollback."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/techniques/database"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

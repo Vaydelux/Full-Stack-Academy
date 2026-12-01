@@ -1,0 +1,41 @@
+{
+  "id": "13.02.08",
+  "title": "Lab repository API",
+  "description": "A repository API should expose domain-safe methods, not arbitrary privileged query primitives. It accepts server-authenticated tenant context and returns allowlisted DTOs only.",
+  "trackId": "13",
+  "moduleId": "13.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 100,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17",
+    "prisma": "7"
+  },
+  "prerequisites": [
+    "13.02.07"
+  ],
+  "objectives": [
+    "A repository API should expose domain-safe methods, not arbitrary privileged query primitives. It accepts server-authenticated tenant context and returns allowlisted DTOs only.",
+    "Check the project exists inside the verified tenant, then query a bounded, tenant-scoped task list with public fields and stable ordering.",
+    "Tenant isolation is the baseline, not all authorization. Add user-to-project membership rules if not every tenant member may read every project."
+  ],
+  "labId": "lab.node.persistence-13-02-08",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://www.prisma.io/docs/orm/v7/prisma-client/queries/crud"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://www.prisma.io/docs/orm/v7"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

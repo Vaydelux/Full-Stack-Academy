@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
+import {writeFile,readFile,readdir,open} from 'node:fs/promises';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+const temp=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy51-'));try{await work(dir)}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {change}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("26.04.04 Tenant administrator scoped mutation",{timeout:15000},async()=>{const d=new DatabaseSync(':memory:');try{d.exec("CREATE TABLE members(id TEXT,tenant TEXT,role TEXT);INSERT INTO members VALUES('1','a','member'),('2','b','member')");assert.equal(change(d,{role:'admin',tenant:'a'},'2','viewer'),false);assert.equal(change(d,{role:'member',tenant:'a'},'1','viewer'),false);assert.equal(change(d,{role:'admin',tenant:'a'},'1','viewer'),true);assert.equal(d.prepare("SELECT role FROM members WHERE id='2'").get().role,'member')}finally{d.close()}});

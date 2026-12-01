@@ -1,0 +1,41 @@
+{
+  "id": "11.03.03",
+  "title": "Domain entities vs DTOs",
+  "trackId": "11",
+  "moduleId": "11.03",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "description": "Persistent entities may hold sensitive fields that must not be serialized into public DTOs. An account DTO response has only public id and displayName; hidden fields are absent.",
+  "labId": "lab.node.nestjs-domain-entities-dtos",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.03.02"
+  ],
+  "objectives": [
+    "Persistent entities may hold sensitive fields that must not be serialized into public DTOs.",
+    "An account DTO response has only public id and displayName; hidden fields are absent.",
+    "DTO shaping is not role authorization; enforce permissions before selecting records."
+  ],
+  "rubric": [
+    "Persistent entities may hold sensitive fields that must not be serialized into public DTOs.",
+    "An account DTO response has only public id and displayName; hidden fields are absent.",
+    "DTO shaping is not role authorization; enforce permissions before selecting records."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/techniques/serialization"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

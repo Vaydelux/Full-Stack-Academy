@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createHash,createHmac,timingSafeEqual,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const disk=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy50-'));try{await work(join(dir,'fixture.db'))}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {quality}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("25.01.07 Data-quality assertions over events",async()=>{const d=new DatabaseSync(':memory:');try{d.exec("CREATE TABLE events(tenant TEXT,event_id TEXT);INSERT INTO events VALUES('a','x'),('a','x'),('b','x'),(NULL,'z')");assert.deepEqual(quality(d),{missing:1,duplicates:1})}finally{d.close()}});

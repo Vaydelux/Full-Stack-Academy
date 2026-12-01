@@ -1,0 +1,55 @@
+name: Wave 56 runtime depth evidence reconciliation
+on:
+  push:
+    branches: [qualification/wave56-runtime-evidence]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave56-runtime-evidence.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/evidence"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave56-runtime-evidence-${{ matrix.phase }}
+          path: ${{ runner.temp }}/evidence/runtime-evidence-phase.json
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    needs: reconcile
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave56-runtime-evidence-*
+          path: ${{ runner.temp }}/inputs
+      - run: node scripts/wave56-runtime-evidence-assemble.mjs "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/handoff"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave56-final-runtime-handoff
+          path: ${{ runner.temp }}/handoff/*.json
+          if-no-files-found: error
+          retention-days: 30

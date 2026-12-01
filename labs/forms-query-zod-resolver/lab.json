@@ -1,0 +1,16 @@
+{
+  "id": "lab.react.forms-query-zod-resolver",
+  "lessonId": "09.02.03",
+  "title": "Zod resolvers",
+  "runtime": "react-19-rhf-7-zod-4-browser-node-24",
+  "status": "authored",
+  "starter": "labs/forms-query-zod-resolver/starter/solution.tsx",
+  "solution": "labs/forms-query-zod-resolver/solution/solution.tsx",
+  "tests": "labs/forms-query-zod-resolver/solution.test.mjs",
+  "verify": [
+    "npm run lab:forms-query-zod-resolver",
+    "npm run qualify:forms-query:react-browser"
+  ],
+  "expected": "The string `  done ` must be transformed to `done`. `   ` and a 101-character title must not invoke the submit callback. Server 422 must still be handled.",
+  "security": "zodResolver is not authorization or persistence. The loopback API rejects invalid title/priority independently and must not trust the browser schema."
+}

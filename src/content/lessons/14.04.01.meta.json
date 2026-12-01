@@ -1,0 +1,40 @@
+{
+  "id": "14.04.01",
+  "title": "Buckets public vs private",
+  "description": "Supabase Storage separates bucket visibility from authenticated object operations. A public bucket grants link-based downloads; a private bucket requires authorized reads or short-lived signed URLs.",
+  "trackId": "14",
+  "moduleId": "14.04",
+  "level": "Intermediate",
+  "estimatedMinutes": 70,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17"
+  },
+  "prerequisites": [
+    "14.03.08"
+  ],
+  "objectives": [
+    "Supabase Storage separates bucket visibility from authenticated object operations. A public bucket grants link-based downloads; a private bucket requires authorized reads or short-lived signed URLs.",
+    "Create a private bucket with appropriate type/size limits, add path-scoped Storage RLS policies, and authorize signed download requests on the server.",
+    "A private flag alone does not prevent overbroad authenticated Storage policies. Public URLs, CDN/browser cache and signed URLs require their own revocation and expiry review."
+  ],
+  "labId": "lab.node.persistence-14-04-01",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://supabase.com/docs/guides/storage/buckets/fundamentals"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://supabase.com/docs/guides/realtime/authorization"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

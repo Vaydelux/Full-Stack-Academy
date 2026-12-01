@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createHash,createHmac,timingSafeEqual,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const disk=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy50-'));try{await work(join(dir,'fixture.db'))}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {restore}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("27.04.07 Restored capstone tenant integrity",async()=>{await disk(async path=>{const d=new DatabaseSync(':memory:');try{d.exec("PRAGMA foreign_keys=ON;CREATE TABLE projects(tenant TEXT,id TEXT,PRIMARY KEY(tenant,id));CREATE TABLE tasks(tenant TEXT,id TEXT,project TEXT,FOREIGN KEY(tenant,project) REFERENCES projects(tenant,id));INSERT INTO projects VALUES('a','p'),('b','p');INSERT INTO tasks VALUES('a','t','p'),('b','t','p')");assert.deepEqual(await restore(d,path),{integrity:'ok',foreign:0,counts:[{tenant:'a',n:1},{tenant:'b',n:1}]})}finally{d.close()}});});

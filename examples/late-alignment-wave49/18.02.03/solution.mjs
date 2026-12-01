@@ -1,0 +1,1 @@
+export const solve=async(adapter,job)=>{try{const r=await adapter(job);return typeof r?.receipt==='string'&&r.receipt?{state:'accepted',receipt:r.receipt}:{state:'uncertain'};}catch{return {state:'uncertain'};}};

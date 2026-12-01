@@ -1,0 +1,40 @@
+{
+  "id": "12.03.06",
+  "title": "Unique race protections",
+  "description": "Uniqueness belongs in the database. Two concurrent requests can both pass an application-level preflight check before either inserts.",
+  "trackId": "12",
+  "moduleId": "12.03",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.03.05"
+  ],
+  "objectives": [
+    "Uniqueness belongs in the database. Two concurrent requests can both pass an application-level preflight check before either inserts.",
+    "Reproduce and explain the negative SQL assertion before changing the solution.",
+    "A uniqueness constraint prevents duplicate committed keys; it does not make an unrelated read-modify-write sequence atomic. The actual two-client race still needs a concurrency test and error handling for SQLSTATE 23505."
+  ],
+  "labId": "lab.node.postgresql-12-03-06",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

@@ -1,0 +1,1 @@
+export async function nearest(db,tenant,v){if(v.length!==3)return null;return (await db.query('SELECT id FROM docs WHERE tenant=$1 ORDER BY embedding <-> $2::vector,id LIMIT 2',[tenant,JSON.stringify(v)])).rows.map(x=>x.id)}

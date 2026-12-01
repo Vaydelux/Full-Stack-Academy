@@ -1,0 +1,5 @@
+# Independent review signature contract — Wave 55
+
+A reviewer name or boolean is not authorization. Candidate approvals are signed Ed25519 receipts over a domain-separated canonical payload, bound to exact topic, source and review revision, authenticated evidence bytes, domain, reviewer identity and validity interval. Six domains, at least two distinct authorized reviewers, and separate security/runtime reviewers are required. Rejections, duplicates, expired or revoked keys, replay and evidence mismatch fail closed.
+
+The committed trust registry is intentionally empty. Only the repository owner through a separately reviewed trust-root change may enroll genuine independent reviewers and bind verified authors. The signer test keys are generated in process and never persisted. Authenticated evidence inventory must be produced by a trusted verifier, not by a submitter. This is a proposal and unit-tested library, not a production signature service, activated promotion gate, or independent approval. No automated reviewer may sign real approvals. No registry mutation or course credit.

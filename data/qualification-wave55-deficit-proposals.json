@@ -1,0 +1,568 @@
+{
+  "schemaVersion": 1,
+  "deficit": {
+    "run": 46605176045,
+    "head": "feacb299b5f425dd795e6a359871c8fd0225d5a0",
+    "artifact": {
+      "id": 15466215041,
+      "name": "wave55-exact-deficits",
+      "digest": "sha256:413d08e2d0e7578c6b1fca967d1b5c52193b9d1bbba4eb37e8a462efde169549"
+    }
+  },
+  "assessment": [
+    {
+      "id": "16.04.06",
+      "questions": [
+        {
+          "id": "16.04.06-manual-1",
+          "prompt": "Queue age increases after worker concurrency doubles and the mail provider returns 429. Which measurements determine whether scaling helped?",
+          "criteria": [
+            "Compare age of oldest pending job, successful throughput and retry/error rate before and after under the same load.",
+            "Check provider saturation/rate limits; reduce or bound concurrency rather than treating worker count as capacity."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "17.02.02",
+      "questions": [
+        {
+          "id": "17.02.02-manual-1",
+          "prompt": "How should marking a notification read behave when the authenticated user does not own it and has disabled future in-app notifications?",
+          "criteria": [
+            "Authorize the stored notification by tenant and user before changing read state.",
+            "Apply the preference to future notices independently from read/delivery status; do not rewrite other users' records."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "17.02.04",
+      "questions": [
+        {
+          "id": "17.02.04-manual-1",
+          "prompt": "A localized title contains markup, an ampersand and a secret token. Which two protections belong in a channel-specific template?",
+          "criteria": [
+            "Escape untrusted substitutions for the actual output context so the title remains data.",
+            "Exclude credentials and sensitive tokens from the template payload; verify using a synthetic marker."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "17.02.05",
+      "questions": [
+        {
+          "id": "17.02.05-manual-1",
+          "prompt": "Why must a fan-out event shared by Alice and Bob have a recipient-specific uniqueness key?",
+          "criteria": [
+            "A global event-only key would incorrectly discard the second recipient.",
+            "Use a unique identity including tenant, recipient and event, and verify replay leaves one row per intended recipient."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        },
+        {
+          "id": "17.02.05-manual-2",
+          "prompt": "How should a worker handle a ten-thousand-recipient audience when the delivery provider has a strict rate limit?",
+          "criteria": [
+            "Snapshot or page the intended authorized audience and enqueue bounded batches with stable delivery identities.",
+            "Throttle dispatch and record retries without re-expanding the audience or resending acknowledged work."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "17.02.08",
+      "questions": [
+        {
+          "id": "17.02.08-manual-1",
+          "prompt": "Which negative checks distinguish a tenant-scoped notification center from a delivery-status screen?",
+          "criteria": [
+            "A foreign tenant or user cannot list or mark another user's notifications; duplicate event identities are not stored twice.",
+            "Preferences and quiet hours apply to intended channels, read state remains separate, and retention/pagination are bounded."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "18.03.03",
+      "questions": [
+        {
+          "id": "18.03.03-manual-1",
+          "prompt": "Two documents match the same search term, one in the title and one only in the body. What ranking and stability criteria should the test assert?",
+          "criteria": [
+            "Title match scores above the body-only result under the declared ranking policy.",
+            "Changing input order must not change the winner; define a deterministic tie-breaker for equal scores."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "18.03.05",
+      "questions": [
+        {
+          "id": "18.03.05-manual-1",
+          "prompt": "Version 2 reaches the index before version 1. What predicate prevents stale events from changing the projection?",
+          "criteria": [
+            "Store the latest accepted version and permit updates only when the incoming revision is newer.",
+            "Assert that replaying the older event does not change the persisted fields or revision."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        },
+        {
+          "id": "18.03.05-manual-2",
+          "prompt": "A delete at version 3 is followed by a replayed update at version 2. What must the indexer retain?",
+          "criteria": [
+            "Retain a versioned tombstone or equivalent deletion checkpoint.",
+            "Reject the stale update and test that the deleted record remains absent from search."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "18.03.06",
+      "questions": [
+        {
+          "id": "18.03.06-manual-1",
+          "prompt": "Before replacing PostgreSQL full-text search with a dedicated engine, what evidence must a team compare?",
+          "criteria": [
+            "Measure representative query relevance, latency, indexing lag and operational cost on the same corpus and workload.",
+            "Test tenant filtering, deletion/replay behavior and failure recovery; a disposable Meilisearch fixture is not a Typesense or production certification."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "18.03.07",
+      "questions": [
+        {
+          "id": "18.03.07-manual-1",
+          "prompt": "How can a search dashboard report zero-result rates and latency without retaining users' sensitive query strings?",
+          "criteria": [
+            "Record bounded numeric metrics and coarse approved categories rather than raw query text.",
+            "Enforce tenant-scoped aggregation, access controls and a retention rule; test that a synthetic secret is absent from records."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "19.01.02",
+      "questions": [
+        {
+          "id": "19.01.02-manual-1",
+          "prompt": "A stock reservation request exceeds available units. What public contract should remain true even if the implementation changes?",
+          "criteria": [
+            "Return a rejection that does not mutate the available stock or grant a reservation.",
+            "Test both success and rejection at the public boundary rather than private helper calls; a real transaction race requires separate evidence."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "19.02.03",
+      "questions": [
+        {
+          "id": "19.02.03-manual-1",
+          "prompt": "Request A begins first, request B begins second, and A resolves last. Which response may update the displayed result?",
+          "criteria": [
+            "Only the current request B may commit to the visible result.",
+            "Exercise both completion orders with controlled promises and verify that stale A cannot overwrite B."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "19.02.04",
+      "questions": [
+        {
+          "id": "19.02.04-manual-1",
+          "prompt": "Why intercept a 503 response at the HTTP boundary instead of mocking the UI's success function?",
+          "criteria": [
+            "The actual client sees a real response status and exercises its parsing/error or retry path.",
+            "Keep requests inside a deterministic test fixture, assert the visible failure state and prevent unexpected external traffic."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "19.02.08",
+      "questions": [
+        {
+          "id": "19.02.08-manual-1",
+          "prompt": "How can a flaky stale-response interaction test be made deterministic without increasing its retry count?",
+          "criteria": [
+            "Control request resolution explicitly, including the out-of-order completion scenario.",
+            "Wait for observable state transitions and assert the final result; remove timing sleeps or retries that hide the defect."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "19.04.04",
+      "questions": [
+        {
+          "id": "19.04.04-manual-1",
+          "prompt": "Two workers simultaneously attempt to claim the same work item. What evidence proves the claim operation is exclusive?",
+          "criteria": [
+            "Run the competing operations together and observe exactly one successful claim.",
+            "Verify the other claimant cannot execute the protected effect; a sequential test alone cannot exercise the race."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        },
+        {
+          "id": "19.04.04-manual-2",
+          "prompt": "Why does passing an exclusive file-create test not establish a safe distributed database lease?",
+          "criteria": [
+            "The filesystem fixture proves only its local primitive and environment's behavior.",
+            "A database lease must separately prove atomic claims across clients, expiry/recovery and prevention of stale-owner effects."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "19.04.05",
+      "questions": [
+        {
+          "id": "19.04.05-manual-1",
+          "prompt": "What makes an injected dependency-failure recovery experiment meaningful rather than merely successful?",
+          "criteria": [
+            "Define failure duration, baseline, expected recovery threshold and a nonempty bounded observation window.",
+            "Retain failed requests and retry counts, verify normal operation returns, and stop if the experiment exceeds its safety bounds."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "20.02.04",
+      "questions": [
+        {
+          "id": "20.02.04-manual-1",
+          "prompt": "A CI job executes an untrusted contribution. How can it demonstrate that deployment credentials are not accessible?",
+          "criteria": [
+            "Run with least privilege and without deployment secrets or write-capable credentials; pass only an explicit environment allowlist.",
+            "Use a synthetic marker to assert no inheritance or log disclosure; separately review actual CI permissions and event boundaries."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "20.04.02",
+      "questions": [
+        {
+          "id": "20.04.02-manual-1",
+          "prompt": "What additional evidence is required before an internal Caddy proxy fixture can qualify an internet-facing deployment?",
+          "criteria": [
+            "Verify intended public port exposure and that the upstream and database are not directly published.",
+            "Separately demonstrate actual TLS/certificate behavior, host access rules and deployment recovery; local proxy traffic alone is insufficient."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "21.03.03",
+      "questions": [
+        {
+          "id": "21.03.03-manual-1",
+          "prompt": "A log record exceeds its normal retention period but is subject to an approved hold. How should the retention review treat it?",
+          "criteria": [
+            "Retain held data and flag the reason rather than automatically deleting it.",
+            "Limit access and payload exposure, record a review/expiry path and independently validate legal or policy applicability."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "21.03.04",
+      "questions": [
+        {
+          "id": "21.03.04-manual-1",
+          "prompt": "A backup file exists and its checksum matches. What additional observations are needed before recovery readiness is accepted?",
+          "criteria": [
+            "Restore into an isolated target and verify expected records and database integrity through an actual read.",
+            "Record elapsed recovery and source recovery-point age against predefined RTO/RPO; never infer recovery from backup existence alone."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    },
+    {
+      "id": "21.03.07",
+      "questions": [
+        {
+          "id": "21.03.07-manual-1",
+          "prompt": "If application instances can process 400 requests per second but the database can sustain only 150, why is adding instances insufficient?",
+          "criteria": [
+            "The end-to-end system is constrained by the smallest relevant dependency capacity, not aggregate app CPU alone.",
+            "Apply measured safety headroom and validate the database or downstream bottleneck under representative load."
+          ],
+          "maxPoints": 2,
+          "approved": false
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "18.02.03",
+      "claim": "SMTP acceptance transfers responsibility for relay or delivery; acknowledgment is not proof of final inbox delivery.",
+      "candidates": [
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc5321.html",
+          "hints": [
+            "accepting responsibility",
+            "delivering or relaying",
+            "250 OK"
+          ]
+        },
+        {
+          "url": "https://www.rfc-editor.org/rfc/inline-errata/rfc5321.html",
+          "hints": [
+            "accepting responsibility",
+            "delivering or relaying",
+            "250 OK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20.04.05",
+      "claim": "Host firewall rules constrain inbound service access; topology and recovery need separate evidence.",
+      "candidates": [
+        {
+          "url": "https://ubuntu.com/server/docs/firewalls/",
+          "hints": [
+            "firewall",
+            "ufw",
+            "allow"
+          ]
+        },
+        {
+          "url": "https://documentation.ubuntu.com/security/security-features/network/firewall/",
+          "hints": [
+            "firewall",
+            "netfilter",
+            "ufw"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "22.03.03",
+      "claim": "Cache-aside can expose stale values; version guards require separate implementation tests.",
+      "candidates": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+          "hints": [
+            "consistency",
+            "cache",
+            "stale"
+          ]
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/caching",
+          "hints": [
+            "cache aside",
+            "stale data",
+            "consistency"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "23.03.02",
+      "claim": "Separate write and read stores can lag event generation; authorization must not rely on stale projections.",
+      "candidates": [
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs",
+          "hints": [
+            "eventual consistency",
+            "read model",
+            "write model"
+          ]
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/minimize-coordination",
+          "hints": [
+            "eventual consistency",
+            "data store",
+            "cqrs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "24.01.05",
+      "claim": "iOS development provisioning associates app identity, developer certificates and registered devices; simulator launch is not device signing.",
+      "candidates": [
+        {
+          "url": "https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile",
+          "hints": [
+            "development provisioning profile",
+            "development certificates",
+            "devices"
+          ]
+        },
+        {
+          "url": "https://developer.apple.com/help/glossary/development-provisioning-profile/",
+          "hints": [
+            "development provisioning profile",
+            "devices",
+            "app id"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "26.03.01",
+      "claim": "Privacy Framework inventory and mapping includes data-processing actions, components and accountable roles.",
+      "candidates": [
+        {
+          "url": "https://www.nccoe.nist.gov/publication/1800-27/VolB/vol-b-appendix.html",
+          "hints": [
+            "inventory and mapping",
+            "data processing",
+            "component owners"
+          ]
+        },
+        {
+          "url": "https://www.nist.gov/privacy-framework/resource-repository/browse/guidelines-and-tools",
+          "hints": [
+            "inventory and mapping",
+            "data processing ecosystem",
+            "id.im-p"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "26.03.04",
+      "claim": "Philippine statutory access, erasure and portability rights have conditions; confirm applicability and holds independently.",
+      "candidates": [
+        {
+          "url": "https://lawphil.net/statutes/repacts/ra2012/ra_10173_2012.html",
+          "hints": [
+            "rights of the data subject",
+            "right to data portability",
+            "blocking"
+          ]
+        },
+        {
+          "url": "https://privacy.gov.ph/data-subject-rights/",
+          "hints": [
+            "right to erasure or blocking",
+            "right to data portability",
+            "access"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "26.03.08",
+      "claim": "Philippine retention rules consider purpose, legal claims and other lawful grounds; actual deletion policy needs legal review.",
+      "candidates": [
+        {
+          "url": "https://lawphil.net/statutes/repacts/ra2012/ra_10173_2012.html",
+          "hints": [
+            "general data privacy principles",
+            "retained only for as long as necessary",
+            "legal claims"
+          ]
+        },
+        {
+          "url": "https://privacy.gov.ph/Data-Privacy-Act/",
+          "hints": [
+            "general data privacy principles",
+            "retained only for as long as necessary",
+            "legal claims"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "27.04.08",
+      "claim": "Operational readiness review records risks, architecture and operations requirements and release quality; missing evidence remains a hold.",
+      "candidates": [
+        {
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_ready_to_support_const_orr.html",
+          "hints": [
+            "operational readiness",
+            "checklist",
+            "security"
+          ]
+        },
+        {
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/ops05-bp04.html",
+          "hints": [
+            "operational readiness",
+            "checklist",
+            "risk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "27.05.08",
+      "claim": "An operational review process records checklist findings and feedback; an independent technical assessment still requires actual reproducibility.",
+      "candidates": [
+        {
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/operational-readiness-reviews/inspect-the-process.html",
+          "hints": [
+            "checklist",
+            "review",
+            "findings"
+          ]
+        },
+        {
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/operational-readiness-reviews/the-orr-tool.html",
+          "hints": [
+            "review",
+            "residual risk",
+            "action items"
+          ]
+        }
+      ]
+    }
+  ],
+  "independentApproved": false,
+  "publicationApproved": false
+}

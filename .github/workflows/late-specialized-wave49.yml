@@ -1,0 +1,76 @@
+name: Wave 49 six specialized runtime acceptance jobs
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-specialized-wave49.yml'
+      - 'scripts/late-specialized-red-green-wave49.mjs'
+      - 'examples/late-specialized-wave49/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: ["16.02.03","18.03.02","19.04.03","22.02.03","25.03.02","20.04.03"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Configure isolated dependency root
+        run: printf 'ACADEMY_SPEC_ROOT=%s/spec\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - if: matrix.topic == '16.02.03'
+        run: |
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund ioredis@5.8.2
+          npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+          cid=$(docker run -d --label academy.wave49=redis -p 127.0.0.1::6379 redis:7.4 redis-server --maxmemory-policy noeviction --appendonly yes --appendfsync always)
+          printf '%s\n' "$cid" > "$RUNNER_TEMP/container-id"
+          for i in {1..60}; do if docker exec "$cid" redis-cli ping | grep -Fxq PONG; then break; fi; sleep 1; done
+          port=$(docker port "$cid" 6379/tcp | sed 's/127.0.0.1://')
+          printf 'ACADEMY_SPEC_CONTAINER=%s\nACADEMY_SPEC_REDIS=redis://127.0.0.1:%s/0\n' "$cid" "$port" >> "$GITHUB_ENV"
+      - if: matrix.topic == '18.03.02' || matrix.topic == '19.04.03' || matrix.topic == '22.02.03' || matrix.topic == '25.03.02'
+        env:
+          TOPIC: ${{ matrix.topic }}
+        run: |
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          npm install --prefix "$ACADEMY_SPEC_ROOT" --save-exact --ignore-scripts --no-audit --no-fund pg@8.23.1
+          npm audit --prefix "$ACADEMY_SPEC_ROOT" --audit-level=high
+          export POSTGRES_PASSWORD=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          image=postgres:17
+          if [[ "$TOPIC" == 25.03.02 ]]; then image=postgis/postgis:17-3.5; fi
+          cid=$(docker run -d --label academy.wave49=postgres -e POSTGRES_PASSWORD -p 127.0.0.1::5432 "$image")
+          printf '%s\n' "$cid" > "$RUNNER_TEMP/container-id"
+          for i in {1..60}; do if docker exec "$cid" pg_isready -h 127.0.0.1 -U postgres >/dev/null; then break; fi; sleep 1; done
+          if [[ "$TOPIC" == 18.03.02 ]]; then docker exec "$cid" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm'; fi
+          port=$(docker port "$cid" 5432/tcp | sed 's/127.0.0.1://')
+          password=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+          echo "::add-mask::$password"
+          docker exec -i "$cid" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 <<SQL
+          CREATE ROLE academy_fixture LOGIN PASSWORD '$password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+          GRANT CONNECT,TEMPORARY ON DATABASE postgres TO academy_fixture;
+          SQL
+          printf 'ACADEMY_SPEC_PG=postgres://academy_fixture:%s@127.0.0.1:%s/postgres\n' "$password" "$port" >> "$GITHUB_ENV"
+      - run: node scripts/late-specialized-red-green-wave49.mjs "${{ matrix.topic }}" "$RUNNER_TEMP/acceptance.json"
+      - if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/container-id" ]]; then
+            cid=$(cat "$RUNNER_TEMP/container-id")
+            [[ "$cid" =~ ^[a-f0-9]{64}$ ]]
+            docker rm -f "$cid"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave49-specialized-${{ matrix.topic }}
+          path: ${{ runner.temp }}/acceptance.json
+          if-no-files-found: error
+          retention-days: 30

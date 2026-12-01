@@ -1,0 +1,45 @@
+name: Parallel PostgreSQL performance and operations evidence
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - 'docs/qualification-wave.json'
+      - '.github/workflows/persistence-pg-review.yml'
+      - 'scripts/qualify-pg-review-batch.mjs'
+      - 'scripts/qualify-p3-isolated.sh'
+      - 'drafts/postgresql/**'
+permissions:
+  contents: read
+jobs:
+  postgres:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [performance, operations]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Install PostgreSQL 17 client
+        run: |
+          bash scripts/install-pg17-runner-client.sh
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - name: Execute isolated topic evidence
+        run: |
+          set -euo pipefail
+          bash scripts/qualify-p3-isolated.sh "--$SUITE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pg-review-${{ matrix.suite }}-${{ github.sha }}
+          path: ${{ runner.temp }}/pg-review-*
+          if-no-files-found: error
+          retention-days: 7

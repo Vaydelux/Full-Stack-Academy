@@ -1,0 +1,3 @@
+# Wave 39 — 64 P7 local learner contracts
+
+Eight modules cover analytics, AI, geospatial, media, identity, billing, privacy and administration. Each topic has an editable starter, reference solution, acceptance test and README. Actual local SQLite, HTTP, cryptography, subprocesses, workspace authorization and file permissions are distinguished from adapter and policy models. No live provider credentials, payment actions, production resources, or external identity are used. CI requires explicit assertion-based starter rejection and reference solution success, with exact source and dependency fingerprints. No registry changes, credit, human review, merge or deployment. Native platforms and five capstone modules still require independent learner development.

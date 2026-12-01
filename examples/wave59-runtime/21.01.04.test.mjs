@@ -1,0 +1,2 @@
+import test from 'node:test';import {assert,sql,actor,cid,docker,redis,until,server,sdk,wsSdk,spec,nest,nestHttp,traceProbe,httpGet,DatabaseSync,scratch,baseImage,build,cmd,writeFileSync,readFileSync,chmodSync,join} from './fixture.mjs';
+test("21.01.04 Actual OpenTelemetry SDK span export to disposable OTLP collector",async()=>{await traceProbe('sampling',async({provider,tracer,flush,receipt})=>{tracer.startSpan('academy-sampled').end();await flush();assert.match(await receipt(),/academy-sampled/);});});

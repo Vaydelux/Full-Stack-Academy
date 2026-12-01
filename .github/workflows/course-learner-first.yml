@@ -1,0 +1,82 @@
+name: Course learner-first acceptance
+on:
+  push:
+    branches: [course/learner-first-completion]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [test, lint, typecheck, 'test:curriculum-readiness']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run "${{ matrix.suite }}"
+      - if: matrix.suite == 'test'
+        run: node --test tests/independent-study.test.mjs
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run verify:content
+          npm run build
+          tar --exclude=.next/cache -czf "$RUNNER_TEMP/next-build.tgz" .next
+      - uses: actions/upload-artifact@v4
+        with:
+          name: course-learner-build
+          path: ${{ runner.temp }}/next-build.tgz
+          if-no-files-found: error
+          retention-days: 7
+  learners:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,firefox]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: course-learner-build
+          path: ${{ runner.temp }}/build
+      - run: |
+          set -euo pipefail
+          tar -xzf "$RUNNER_TEMP/build/next-build.tgz"
+          browser="$RUNNER_TEMP/browser"
+          mkdir "$browser"
+          (cd "$browser"; printf '{"private":true}\n' > package.json; npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1; npm ci --ignore-scripts --no-audit --no-fund; ./node_modules/.bin/playwright install --with-deps "${{ matrix.engine }}")
+          export ACADEMY_BROWSER_ROOT="$browser" ACADEMY_BASE_URL=http://127.0.0.1:4319
+          npm run start -- --hostname 127.0.0.1 --port 4319 > "$RUNNER_TEMP/next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for i in {1..90}; do if curl --fail --silent "$ACADEMY_BASE_URL/learn" >/dev/null; then ready=1; break; fi; sleep 1; done
+          test "$ready" = 1
+          node scripts/course-learner-smoke.mjs "${{ matrix.engine }}"

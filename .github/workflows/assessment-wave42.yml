@@ -1,0 +1,98 @@
+name: Wave 42 repaired written assessment architecture and all-phase preview
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/assessment-wave42.yml'
+      - 'scripts/*assessment-wave42*'
+      - 'src/lib/academy/assessment-policy.*'
+      - 'src/components/course/WrittenKnowledgeCheck.tsx'
+      - 'scripts/validate-content.mjs'
+      - 'tests/assessment-store-wave42.test.ts'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7]
+        engine: [chromium,firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      PHASE: ${{ matrix.phase }}
+      ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/fetch-late-guided-inventory-wave41.mjs "$RUNNER_TEMP/inventory.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Actual detached baseline, static gates, store tests and browser
+        run: |
+          set -euo pipefail
+          source="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" a3b338fc925d885b4ef7e821887dd8cddc987349
+          pid=''
+          cleanup() { if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi; git worktree remove --force "$candidate"; }
+          trap cleanup EXIT
+          mkdir "$RUNNER_TEMP/report"
+          node scripts/prepare-assessment-wave42.mjs "$candidate" "$PHASE" "$RUNNER_TEMP/inventory.json" "$RUNNER_TEMP/report/plan.json"
+          cd "$candidate"
+          npm ci
+          node --test tests/assessment-policy-wave42.test.mjs tests/reading-practice.test.mjs tests/reading-release-boundary.test.mjs
+          node --import tsx --test tests/assessment-store-wave42.test.ts
+          npm run verify:content
+          npm run checkpoint:check
+          npm run typecheck
+          if [[ "$ENGINE" == chromium ]]; then npm run lint; fi
+          browser="$RUNNER_TEMP/browser"
+          mkdir "$browser"
+          (cd "$browser"; printf '{"name":"academy-wave42-browser","version":"1.0.0","private":true}\n' > package.json; npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1; npm audit --audit-level=high; npm ci --ignore-scripts --no-audit --no-fund; ./node_modules/.bin/playwright install --with-deps "$ENGINE")
+          export ACADEMY_BROWSER_ROOT="$browser"
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 4319 > "$RUNNER_TEMP/next.log" 2>&1 &
+          pid=$!
+          for i in {1..90}; do if curl --fail --silent http://127.0.0.1:4319/learn >/dev/null; then break; fi; sleep 1; done
+          export ACADEMY_BASE_URL=http://127.0.0.1:4319
+          node "$source/scripts/assessment-browser-wave42.mjs" "$ENGINE" "$RUNNER_TEMP/report/plan.json" "$RUNNER_TEMP/report/browser.json"
+          cd "$source"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave42-assessment-${{ matrix.phase }}-${{ matrix.engine }}
+          path: ${{ runner.temp }}/report/
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    needs: preview
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave42-assessment-*
+          path: ${{ runner.temp }}/reports
+      - run: node scripts/assemble-assessment-wave42.mjs "$RUNNER_TEMP/reports" "$RUNNER_TEMP/assessment.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave42-assessment-qualification
+          path: ${{ runner.temp }}/assessment.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,5 @@
+# Remaining integration qualification batch
+
+Latest server, baseline and API jobs passed; auth failed on default disabled TOTP enrollment and realtime failed on Postgres Changes after private channel and Presence checks succeeded. Enable TOTP and email confirmation only in disposable auth configuration; add publication visibility readiness and bounded event diagnostics, retaining all assertions.
+
+New nine source-bound partial exercises across independent Prisma isolation and Supabase architecture jobs: actual Prisma two-user queries and HTTP actor boundary, project scoping, real Supabase public vs privileged REST client, explicit environment approval, endpoint separation, readiness predicate and reset request. Browser constructor, Nest decorators and readiness inputs are harness adapters; no production pooler, browser or external provider qualification claimed. 60 partial mappings + 15 PG evidence topics targeted. Full publication blockers unchanged.

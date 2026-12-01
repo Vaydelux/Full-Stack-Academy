@@ -3,7 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isSqlContract } from '../../../scripts/persistence-release-plan.mjs';
+import { inspectPublishedSql } from '../../../scripts/pg-promotion-guard.mjs';
 import { readPersistencePublishedCount } from '../../../scripts/persistence-publication-baseline.mjs';
+import { hasPerformanceAdoptionProvenance } from '../../../scripts/performance-adoption-provenance.mjs';
+import { hasOperationsAdoptionProvenance } from '../../../scripts/operations-adoption-provenance.mjs';
+import { verifyPerformanceReview } from '../../../scripts/performance-rehearsal-guard.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const modules=[
@@ -26,6 +30,10 @@ export function inspectExtendedPostgresDrafts(){
  const issue=(id,reason)=>problems.push({id,reason});
  const curr=json('data/curriculum.json'),baseline=json('docs/checkpoint.json').snapshot;
  const published=baseline.publishedLessons;
+ // Only the exact verified detached fixture may contain provisional performance pages.
+ // A normal checkout must still reject all unapproved 12.04/12.05 targets.
+ const review=process.env.ACADEMY_PERFORMANCE_OFFLINE==='YES'?verifyPerformanceReview(root):null;
+ const reviewIds=new Set(review?.topics??[]);
  try{readPersistencePublishedCount(root);}catch(error){issue('baseline',error.message);}
  let auto=0,manual=0;
  const seen=new Set();
@@ -68,9 +76,15 @@ export function inspectExtendedPostgresDrafts(){
       issue(id,'Incomplete guided lesson, quiz, bug hunt or reference');
     if(!meta.officialReferences?.length||!meta.officialReferences.every(url=>url.startsWith('https://www.postgresql.org/docs/')&&article.includes(url)))
       issue(id,'Official PostgreSQL documentation references missing');
-    if(/<LabGate\b|<script\b|dangerouslySetInnerHTML/.test(article)||
-       exists('src/content/lessons/'+id+'.mdx')||exists('src/content/lessons/'+id+'.meta.json'))
-      issue(id,'Draft improperly published or unsafe MDX');
+    const pageExists=exists('src/content/lessons/'+id+'.mdx'),metaExists=exists('src/content/lessons/'+id+'.meta.json');
+    const adopted=pageExists&&metaExists&&(mod.id==='12.04'?hasPerformanceAdoptionProvenance(json('src/content/lessons/'+id+'.meta.json'),read):mod.id==='12.05'?hasOperationsAdoptionProvenance(json('src/content/lessons/'+id+'.meta.json'),read):false);
+    if(/<LabGate\b|<script\b|dangerouslySetInnerHTML/.test(article))
+      issue(id,'Unsafe original draft MDX');
+    if(mod.id!=='12.03'){
+     if(reviewIds.has(id)){
+      if(!pageExists||!metaExists)issue(id,'Incomplete guarded review fixture');
+     }else if((pageExists||metaExists)&&!adopted)issue(id,'Draft improperly published');
+    }
     const kind=lab.qualificationKind;
     if(meta.evidenceMode&&meta.evidenceMode!==kind)issue(id,'Evidence type mismatch');
     if(isSqlContract(kind)){
@@ -86,9 +100,11 @@ export function inspectExtendedPostgresDrafts(){
          read(folder+'/acceptance.md').length<400)
        issue(id,'Missing explicit manual-review evidence boundary');
     }else issue(id,'Unsupported qualification type '+String(kind));
-    items.push({id,slug,kind,sourceStatus:'draft-unverified'});
+    const publication=mod.id==='12.03'?inspectPublishedSql({id,title:row.title,slug},{exists,read}):reviewIds.has(id)?'review-fixture':adopted?'published':'draft';
+    items.push({id,slug,kind,sourceStatus:'draft-unverified',publication});
    }catch(error){issue(id,error.message);}
   }
+  const live=items.filter(x=>x.id.startsWith(mod.id+'.')&&x.publication==='published').length;if(live!==0&&live!==8)issue(mod.id,'Partial module publication');
   if(!exists('examples/'+mod.folder+'/fixture.sql'))issue(mod.id,'Missing disposable SQL fixture');
   const matching=fs.readdirSync(path.join(root,'drafts/postgresql/lessons'))
    .filter(x=>x.startsWith(mod.id+'.')&&x.endsWith('.mdx'));

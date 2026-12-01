@@ -1,0 +1,5 @@
+# Late topic batch 02
+
+Prior 24 individual tests exited successfully and emitted receipts, but the verifier received plain output rather than TAP comments. Force TAP and require its successful summary; keep exact hash checks. Detached build compiled and typechecked but prerender failed on literal { adapter } in 13.01.04 prose. Escape braces only in projected prose; preserve original manuscript hashes, code fences, inline code and trusted single-line teaching props. Add regression test.
+
+Add 24 more distinct partial topic exercises: 16.03 real BullMQ queue, 17.01 real loopback SSE, 21.01 real HTTP telemetry and local metrics. Explicitly distinguish fake email provider, local presence count, synthetic identity, no actual Pino/OTel/Sentry external integrations. Six independent module jobs total; 48 mapped late-phase exercises. No publication or deployment. Latest jobs pending.

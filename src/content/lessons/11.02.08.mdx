@@ -1,0 +1,116 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Guards run before pipes, making authorization an independent boundary for protected requests.","Unauthenticated requests are denied before a handler executes; authorized invalid bodies still return 400.","Authorization must not depend on client-side form validation, a permissive guard, or a role string in JSON."]} />
+
+## The problem we're solving
+
+The guard authorizes everyone and the team mistakenly relies on validation to protect private records. The request pipeline is a composition of stages rather than a single controller method: middleware prepares the request, a guard decides permission, pipes parse inputs, interceptors wrap handler execution and filters normalize failures. Each stage needs its own test because correct TypeScript does not prove real HTTP behavior.
+
+## Build the mental model
+
+Guards run before pipes, making authorization an independent boundary for protected requests. The stage where the problem occurs matters: moving validation into an authorization check or moving a security decision into a response interceptor can accidentally expose the handler. Trace the request lifecycle from ingress to exit, and record both expected success and denial.
+
+**Prediction:** The guard authorizes everyone and the team mistakenly relies on validation to protect private records. Explain whether the handler is reached, and what an HTTP client should observe.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Authorization must not depend on client-side form validation, a permissive guard, or a role string in JSON.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-guard-order-bug-hunt/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the request-pipeline bug" file="labs/nestjs-guard-order-bug-hunt/starter/solution.ts" expected="The guard authorizes everyone and the team mistakenly relies on validation to protect private records.">
+
+```ts
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+@Injectable()
+export class ProtectedRouteGuard implements CanActivate {
+  canActivate(_ctx: ExecutionContext) {
+    return true; // BUG: permissive guard exposes protected handler
+  }
+}
+```
+
+**What to inspect:** Distinguish a declaration of a decorator or interface from the actual runtime decision. The guard authorizes everyone and the team mistakenly relies on validation to protect private records. Instrument only safe diagnostic markers and do not leak incoming credentials.
+
+</LessonStep>
+
+<LessonStep number={2} title="Repair the correct stage" file="labs/nestjs-guard-order-bug-hunt/solution/solution.ts" expected="Guards run before pipes, making authorization an independent boundary for protected requests.">
+
+```ts
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+@Injectable()
+export class ProtectedRouteGuard implements CanActivate {
+  canActivate(ctx: ExecutionContext) {
+    const req = ctx.switchToHttp().getRequest<{ user?: { permissions: string[] } }>();
+    return req.user?.permissions.includes('tasks:read') === true;
+  }
+}
+```
+
+**Why this design:** Guards run before pipes, making authorization an independent boundary for protected requests. Authorization must not depend on client-side form validation, a permissive guard, or a role string in JSON.
+
+</LessonStep>
+
+<LessonStep number={3} title="Exercise positive and denial cases" file="labs/nestjs-guard-order-bug-hunt/lab.json" expected="Unauthenticated requests are denied before a handler executes; authorized invalid bodies still return 400.">
+
+**Positive scenario:** Unauthenticated requests are denied before a handler executes; authorized invalid bodies still return 400.
+
+**Negative scenario:** Run the original starter against the same assertion; its specific failure should demonstrate: The guard authorizes everyone and the team mistakenly relies on validation to protect private records. A compilation error or missing npm dependency is **not** an acceptable negative test.
+
+**Versioned test:** Use an actual Nest 12 application or Nest testing module plus real HTTP requests where appropriate. The test must prove the stage is effective, not merely that the right method name appears in code.
+
+</LessonStep>
+
+## Operational failure analysis
+
+If the UI shows a generic error, classify the failure at the nearest authoritative boundary. A 400 is invalid input, a 403 is denied access, a 404 is missing resource and a 503 is a failed dependency; do not collapse these into one “success” or one database error. Log correlation IDs with bounded length rather than sensitive headers. Run both a happy-path request and a deliberate failure using independently constructed test clients.
+
+**Design decision:** Guards run before pipes, making authorization an independent boundary for protected requests.
+
+**Regression condition:** Unauthenticated requests are denied before a handler executes; authorized invalid bodies still return 400.
+
+**Security review:** Authorization must not depend on client-side form validation, a permissive guard, or a role string in JSON.
+
+<Misconception claim="The guard authorizes everyone and the team mistakenly relies on validation to protect private records." correction="Guards run before pipes, making authorization an independent boundary for protected requests." />
+
+<KnowledgeCheck question="A team expects a validation pipe to authenticate an anonymous request before a permission guard runs. Why is that unsafe?" choices={["Pipes run after the response is sent.","Guards and pipes always run concurrently.","Interceptors automatically authorize every user.","Guards run before pipes, and authentication/authorization must be independent of validation."]} correctIndex={3} explanation="A valid payload cannot replace an access decision at the guard boundary." misconception="The guard authorizes everyone and the team mistakenly relies on validation to protect private records." lessonId="11.02.08" />
+
+## Applied engineering walkthrough
+
+For ordinary Nest HTTP requests the relevant order is middleware, guards, interceptor pre-handler logic, pipes, controller, interceptor post-handler logic; uncaught exceptions flow to applicable filters. A guard sees raw route data before a pipe validates it, so it must validate any raw identifiers it uses. Validation does not grant access. The fixture assumes a trusted, already-populated user principal; production code must ensure that assumption through verified authentication.
+
+### Diagnose the concrete failure
+
+Build a trace for a denied request and an authorized request. For denial, expect the guard to stop processing before the protected handler; for authorization, continue to pipe and handler. The existing direct guard test checks missing principal, missing permission and intended permission; an actual Nest HTTP test is needed to verify ordering. Do not infer runtime order from the class-only checks.
+
+### Independent exercise and evidence
+
+Plan three integration cases: anonymous valid body, authenticated unauthorized malformed body, and authorized malformed body. Specify which boundary should reject each, and prove the handler is never called in denial cases. Record the stage trace and HTTP status rather than exposing the request body.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** The guard authorizes everyone and the team mistakenly relies on validation to protect private records.
+2. **Diagnose:** Identify exactly where middleware, guards, pipes, interceptors, filters or request context become authoritative.
+3. **Repair:** Guards run before pipes, making authorization an independent boundary for protected requests.
+4. **Regression:** Unauthenticated requests are denied before a handler executes; authorized invalid bodies still return 400.
+5. **Trust boundary:** Authorization must not depend on client-side form validation, a permissive guard, or a role string in JSON.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-02-08` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.02.08" labId="lab.node.nestjs-guard-order-bug-hunt" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-02-08"]} interactive={false} />
+
+## Reflect
+
+What is the earliest stage that can reject a bad request safely? Which behavior must still be checked by the handler, service or database? How would you test two concurrent requests to catch accidental context mixing or an authorization bypass?
+
+## Official references
+
+- [NestJS overview](https://docs.nestjs.com/)
+- [Focused NestJS documentation](https://docs.nestjs.com/faq/request-lifecycle)

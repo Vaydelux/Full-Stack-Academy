@@ -1,0 +1,56 @@
+name: Adopt qualified 410-lesson review candidate
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/adopt-qualified-batch-01.yml'
+      - 'scripts/adopt-qualified-batch-01.py'
+permissions:
+  contents: read
+jobs:
+  adopt:
+    if: github.repository == 'Vaydelux/Full-Stack-Academy' && github.ref == 'refs/heads/publication/p1-review-handoff'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      commit: ${{ steps.adopt.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Retrieve exact successful artifact
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 15267289142
+          run-id: 46154440604
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/qualified-batch
+          merge-multiple: true
+      - name: Verify and adopt exact postimages on review branch
+        id: adopt
+        run: python3 scripts/adopt-qualified-batch-01.py "$RUNNER_TEMP/qualified-batch"
+  integrated:
+    needs: adopt
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.adopt.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Recheck integrated content and build
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run verify:content
+          npm run checkpoint:check
+          npm run typecheck
+          npm run build
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"

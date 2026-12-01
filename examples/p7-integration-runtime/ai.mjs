@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {generateText,streamText,simulateReadableStream,tool,stepCountIs} from 'ai';
+import {MockLanguageModelV3} from 'ai/test';
+import {z} from 'zod';
+const usage={inputTokens:{total:7,noCache:7,cacheRead:undefined,cacheWrite:undefined},outputTokens:{total:4,text:4,reasoning:undefined}};
+const finishReason={unified:'stop',raw:undefined};
+const answer={answer:'Local fixture',citations:['doc-1']};
+const schema=z.object({answer:z.string(),citations:z.array(z.literal('doc-1'))}).strict();
+const model=new MockLanguageModelV3({doGenerate:async()=>({content:[{type:'text',text:JSON.stringify(answer)}],finishReason,usage,warnings:[]})});
+const generated=await generateText({model,prompt:'Return fixture JSON',maxRetries:0});
+assert.deepEqual(schema.parse(JSON.parse(generated.text)),answer);
+assert.throws(()=>schema.parse({answer:'bad',citations:['foreign-doc']}));
+const stream=streamText({model:new MockLanguageModelV3({doStream:async()=>({stream:simulateReadableStream({chunks:[{type:'text-start',id:'a'},{type:'text-delta',id:'a',delta:'Local '},{type:'text-delta',id:'a',delta:'fixture'},{type:'text-end',id:'a'},{type:'finish',finishReason,usage}]})})}),prompt:'Stream a fixture',maxRetries:0});
+let text='';for await(const part of stream.textStream)text+=part;
+assert.equal(text,'Local fixture');
+console.log('ACADEMY_INTEGRATION_PASS 25.02.01');
+let calls=0;
+const call={type:'tool-call',toolCallId:'one',toolName:'lookup',input:'{"id":"doc-1"}'};
+const tools={lookup:tool({inputSchema:z.object({id:z.literal('doc-1')}),execute:async({id})=>{calls++;return {id};}})};
+let step=0;
+const allowed=new MockLanguageModelV3({doGenerate:async()=>step++===0?{content:[call],finishReason:{unified:'tool-calls',raw:undefined},usage,warnings:[]}:{content:[{type:'text',text:'done'}],finishReason,usage,warnings:[]}});
+const completed=await generateText({model:allowed,prompt:'Lookup authorized fixture',tools,stopWhen:stepCountIs(2),maxRetries:0});
+assert.equal(completed.text,'done');assert.equal(step,2);
+assert.equal(calls,1);
+const denied=new MockLanguageModelV3({doGenerate:async()=>({content:[{...call,toolCallId:'two',input:'{"id":"foreign"}'}],finishReason:{unified:'tool-calls',raw:undefined},usage,warnings:[]})});
+try{await generateText({model:denied,prompt:'Untrusted request',tools,stopWhen:stepCountIs(1),maxRetries:0});}catch(error){assert.ok(error instanceof Error);}
+assert.equal(calls,1);
+console.log('ACADEMY_INTEGRATION_PASS 25.02.03');

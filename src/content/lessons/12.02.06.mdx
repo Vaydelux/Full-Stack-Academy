@@ -1,0 +1,124 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["A CHECK constraint validates each row's invariant. An expression unique index can enforce case-insensitive uniqueness within one tenant.","The nonnegative quantity CHECK rejects impossible inventory and the unique expression index normalizes the SKU comparison by lowercasing before enforcing tenant-scoped uniqueness.","CHECK treats NULL as unknown; NOT NULL must be explicit. Case-folding behavior may vary with collation and Unicode; define a normalized SKU policy before using this as a production identifier."]} />
+
+## The problem
+
+**Check and unique constraints.** The inventory accepts a negative quantity and treats 'widget' and 'WIDGET' as different SKUs. Both violate the intended domain contract.
+
+A web framework can validate a request, but it cannot make an inconsistent relational design safe after several independent writers, scheduled jobs, or migrations start modifying the same data. In this lesson you will identify the invariant, observe a *real* negative SQL case, repair the schema or query, and write down the boundary that the database does **not** guarantee.
+
+## Build the mental model
+
+A CHECK constraint validates each row's invariant. An expression unique index can enforce case-insensitive uniqueness within one tenant.
+
+The nonnegative quantity CHECK rejects impossible inventory and the unique expression index normalizes the SKU comparison by lowercasing before enforcing tenant-scoped uniqueness.
+
+**Predict before running SQL:** Which row, relationship, constraint, or audit event will be incorrect? Identify a specific permitted case and a specific forbidden case. A SQL command that returns without a syntax error is not proof that it represents the business domain.
+
+## Prerequisites and test setup
+
+Complete **12.02.05**. Read `examples/postgresql-modeling/fixture.sql`, then the three files under `labs/postgresql-12-02-06/`. The fixture creates temporary users, projects, and tasks for two organizations with intentionally overlapping identity values. You must use a disposable, local test database, never production.
+
+**Runtime boundary:** PostgreSQL 17 or later, isolated disposable local database. This exercise is not a production authorization or migration system.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the unsafe relational design" file="labs/postgresql-12-02-06/starter.sql" expected="The inventory accepts a negative quantity and treats 'widget' and 'WIDGET' as different SKUs. Both violate the intended domain contract.">
+
+```sql
+CREATE TEMP TABLE lesson_inventory (
+ id integer PRIMARY KEY,
+ tenant_id text NOT NULL,
+ sku text NOT NULL,
+ quantity integer NOT NULL,
+ UNIQUE (tenant_id, sku)
+);
+```
+
+**Broken invariant:** The inventory accepts a negative quantity and treats 'widget' and 'WIDGET' as different SKUs. Both violate the intended domain contract.
+
+Explain why this schema or query is insufficient **before** changing it. Compare its meaning with the intended data model instead of accepting a green SQL syntax check.
+
+</LessonStep>
+
+<LessonStep number={2} title="Implement the corrected relationship or constraint" file="labs/postgresql-12-02-06/solution.sql" expected="The nonnegative quantity CHECK rejects impossible inventory and the unique expression index normalizes the SKU comparison by lowercasing before enforcing tenant-scoped uniqueness.">
+
+```sql
+CREATE TEMP TABLE lesson_inventory (
+ id integer PRIMARY KEY,
+ tenant_id text NOT NULL,
+ sku text NOT NULL CHECK (length(btrim(sku)) >= 2),
+ quantity integer NOT NULL CHECK (quantity >= 0)
+);
+CREATE UNIQUE INDEX lesson_inventory_tenant_sku_unique
+ ON lesson_inventory (tenant_id, lower(sku));
+```
+
+**Reasoning:** The nonnegative quantity CHECK rejects impossible inventory and the unique expression index normalizes the SKU comparison by lowercasing before enforcing tenant-scoped uniqueness.
+
+In a production system, migration changes must preserve existing data and support concurrent writers. This solution models one invariant using disposable temporary tables so the learner can prove correctness without modifying an existing application schema.
+
+</LessonStep>
+
+<LessonStep number={3} title="Test both valid and forbidden outcomes in PostgreSQL" file="labs/postgresql-12-02-06/acceptance.sql" expected="The corrected SQL passes while the starter fails the named semantic assertion.">
+
+Read `labs/postgresql-12-02-06/acceptance.sql`. It does not merely search source text. It executes SQL assertions in a `DO` block, including the negative case for this topic. The runner creates the fixture, runs the instructor or starter on a fresh connection inside a rollback-only transaction, and verifies that failure comes from this lesson's named assertion rather than a missing relation or syntax error.
+
+**Acceptance contract:** The nonnegative quantity CHECK rejects impossible inventory and the unique expression index normalizes the SKU comparison by lowercasing before enforcing tenant-scoped uniqueness.
+
+**Observed failure to investigate:** The inventory accepts a negative quantity and treats 'widget' and 'WIDGET' as different SKUs. Both violate the intended domain contract.
+
+If the learner starter errors for an unrelated reason, that is a broken learning exercise. Fix the source fixture, not the acceptance expectations.
+
+</LessonStep>
+
+## Architectural trade-offs
+
+A CHECK constraint validates each row's invariant. An expression unique index can enforce case-insensitive uniqueness within one tenant.
+
+CHECK treats NULL as unknown; NOT NULL must be explicit. Case-folding behavior may vary with collation and Unicode; define a normalized SKU policy before using this as a production identifier.
+
+The right choice can change with workload size, tenant access patterns, migration risk and operational constraints. Optimize a schema only after correctness and measured query behavior. A trigger, index, or foreign key is not evidence of complete application authorization.
+
+## Applied SQL walkthrough
+
+A CHECK enforces an expression on one row, while a unique index enforces a relationship across rows. CHECK accepts UNKNOWN, which is why NOT NULL remains necessary. The fixture uses lower(sku) in a tenant-scoped unique expression index and rejects negative quantities. Lowercasing is not a complete Unicode or whitespace normalization policy.
+
+### Predict and diagnose the result
+
+Predict rejection of a negative quantity, NULL quantity, too-short trimmed SKU and duplicate case-variant SKU in the same tenant. The same normalized SKU can exist in another tenant. Use SQLSTATE and constraint names to distinguish validation failures from uniqueness conflicts.
+
+### Independent exercise and evidence
+
+Design an inventory decrement that cannot take the quantity below zero under concurrent requests. Use a conditional UPDATE and inspect the affected row count; retain the CHECK as defense in depth. Record expected final quantity and rejected write. Real concurrent execution belongs to the transactions module.
+
+**Qualification boundary:** Predictions are not executed evidence. Run the named positive and negative acceptance checks on the real disposable database.
+
+## Bug Hunt and regression reasoning
+
+1. **Reproduce:** The inventory accepts a negative quantity and treats 'widget' and 'WIDGET' as different SKUs. Both violate the intended domain contract.
+2. **Diagnose:** Find which fact, key, constraint, or tenant predicate is missing.
+3. **Repair:** The nonnegative quantity CHECK rejects impossible inventory and the unique expression index normalizes the SKU comparison by lowercasing before enforcing tenant-scoped uniqueness.
+4. **Retest:** Run the same acceptance against both the learner's red starter and instructor's green SQL.
+5. **Boundary:** CHECK treats NULL as unknown; NOT NULL must be explicit. Case-folding behavior may vary with collation and Unicode; define a normalized SKU policy before using this as a production identifier.
+
+<Misconception claim={"The inventory accepts a negative quantity and treats 'widget' and 'WIDGET' as different SKUs. Both violate the intended domain contract."} correction={"A CHECK constraint validates each row's invariant. An expression unique index can enforce case-insensitive uniqueness within one tenant."} />
+
+<KnowledgeCheck question={"Which feature enforces a case-insensitive unique SKU per tenant?"} choices={["UNIQUE(sku) alone","A unique expression index on (tenant_id, lower(sku))","An HTML pattern attribute","An unordered SELECT"]} correctIndex={1} explanation={"The nonnegative quantity CHECK rejects impossible inventory and the unique expression index normalizes the SKU comparison by lowercasing before enforcing tenant-scoped uniqueness."} misconception={"CHECK treats NULL as unknown; NOT NULL must be explicit. Case-folding behavior may vary with collation and Unicode; define a normalized SKU policy before using this as a production identifier."} lessonId="12.02.06" />
+
+## Practice and reflection
+
+Write down which entity owns each row and which keys uniquely identify an authorized relationship. Then consider whether concurrent inserts, soft-deleted rows or alternate tenant IDs could defeat your design. Which assertion would prove the forbidden case stays forbidden even when the frontend sends malformed or malicious input?
+
+## Guided local lab
+
+Run `npm run lab:postgresql-12-02-06` from the repository root using the disposable PostgreSQL setup. The website does not execute SQL. 
+
+<LabGate lessonId="12.02.06" labId="lab.node.postgresql-12-02-06" commands={["npm run lab:postgresql-12-02-06"]} interactive={false} />
+
+## Official references
+
+- [PostgreSQL reference — Check and unique constraints](https://www.postgresql.org/docs/current/indexes-expressional.html)
+- [PostgreSQL SQL tutorial](https://www.postgresql.org/docs/current/tutorial-sql.html)

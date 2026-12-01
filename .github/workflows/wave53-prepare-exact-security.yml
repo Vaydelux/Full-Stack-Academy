@@ -1,0 +1,33 @@
+name: Wave 53 prepare exact authenticated security blobs
+on:
+  push:
+    branches: [qualification/wave53-security-retention]
+    paths:
+      - 'scripts/prepare-wave53-security-exact.mjs'
+      - '.github/workflows/wave53-prepare-exact-security.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/prepare-wave53-security-exact.mjs "$RUNNER_TEMP/exact"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave53-detached-exact-security
+          path: ${{ runner.temp }}/exact/detached.json
+          if-no-files-found: error

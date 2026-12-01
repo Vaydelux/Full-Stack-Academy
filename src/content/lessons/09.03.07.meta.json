@@ -1,0 +1,41 @@
+{
+  "id": "09.03.07",
+  "title": "Retries and cancellation",
+  "description": "TanStack Query 5 applied lesson for retries and cancellation, featuring a deliberately broken starter, instructor fix, real HTTP/React cache behavior, and security-aware failure handling.",
+  "trackId": "09",
+  "moduleId": "09.03",
+  "level": "Intermediate",
+  "estimatedMinutes": 63,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "react": "19",
+    "typescript": "5",
+    "tanstackQuery": "5"
+  },
+  "prerequisites": [
+    "09.03.06"
+  ],
+  "objectives": [
+    "Pass AbortSignal into fetch, distinguish HTTP 4xx and 5xx, and bound automatic retry behavior.",
+    "Abort an in-flight request on unmount; ensure no stale result is committed. Mock 422 (zero retries), 503 (bounded retries), and a network failure.",
+    "Do not retry credential failures or validation errors; aggressive retries can amplify a production incident and expose service capacity limits."
+  ],
+  "labId": "lab.react.forms-query-retries-cancellation",
+  "rubric": [
+    "Pass AbortSignal into fetch, distinguish HTTP 4xx and 5xx, and bound automatic retry behavior.",
+    "Abort an in-flight request on unmount; ensure no stale result is committed. Mock 422 (zero retries), 503 (bounded retries), and a network failure.",
+    "I can distinguish cache freshness, HTTP success and server authorization."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/query-retries"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

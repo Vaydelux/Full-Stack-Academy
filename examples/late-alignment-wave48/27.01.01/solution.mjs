@@ -1,0 +1,1 @@
+export const solve=(db,actor,id,title)=>{if(!actor)return 401;if(!actor.active)return 403;return db.prepare('UPDATE tasks SET title=? WHERE id=? AND tenant=?').run(title,id,actor.tenant).changes?200:404;};

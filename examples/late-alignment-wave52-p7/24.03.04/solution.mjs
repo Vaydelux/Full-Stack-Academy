@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,randomUUID,generateKeyPairSync,sign,verify} from 'node:crypto';import {readFile,writeFile,realpath,symlink,rm} from 'node:fs/promises';import {join,dirname} from 'node:path';
+export async function load(root,name){if(!/^[a-z0-9]+\.txt$/.test(name))return null;const p=join(root,name),real=await realpath(p);if(dirname(real)!==await realpath(root))return null;return readFile(real,'utf8')}

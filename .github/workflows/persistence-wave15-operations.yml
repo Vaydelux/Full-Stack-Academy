@@ -1,0 +1,62 @@
+name: Wave 15 physical recovery and strengthened Prisma data
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/persistence-wave15-operations.yml'
+      - 'scripts/pg-pitr-source.mjs'
+      - 'scripts/qualify-pg-pitr.sh'
+      - 'scripts/qualify-pg-replication.sh'
+      - 'examples/p4-runtime/prisma/topic-data/acceptance.test.mjs'
+permissions:
+  contents: read
+jobs:
+  physical:
+    strategy:
+      fail-fast: false
+      matrix:
+        drill: [pitr, replication]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          set -euo pipefail
+          bash -n scripts/qualify-pg-${{ matrix.drill }}.sh
+          bash scripts/qualify-pg-${{ matrix.drill }}.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave15-physical-${{ matrix.drill }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/pg-pitr-receipt.json
+            ${{ runner.temp }}/pg-review-12.05.02-replication.json
+          if-no-files-found: error
+  prisma-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          set -euo pipefail
+          ACADEMY_TOPIC_SUITE=data bash scripts/qualify-prisma-topic-data.sh 2>&1 | tee "$RUNNER_TEMP/prisma-data.log"
+          node scripts/p4-wave14-receipts.mjs data "$RUNNER_TEMP/prisma-data.log" "$RUNNER_TEMP/prisma-data-receipt.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wave15-prisma-data-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/prisma-data.log
+            ${{ runner.temp }}/prisma-data-receipt.json
+          if-no-files-found: warn

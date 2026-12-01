@@ -1,0 +1,1 @@
+export const solve=(files,html)=>files.includes('index.html')&&!/https?:\/\/localhost|127\.0\.0\.1/.test(html)&&[...html.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g)].every(m=>files.includes('assets/'+m[1]))&&/\/assets\//.test(html);

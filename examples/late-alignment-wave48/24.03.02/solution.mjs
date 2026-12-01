@@ -1,0 +1,1 @@
+export const solve=(actor,input,read)=>{if(typeof input?.id!=='string'||!/^[a-z0-9-]{1,32}$/.test(input.id))return {status:400};const row=read(actor.tenant,input.id);return row?{status:200,title:row.title}:{status:404};};

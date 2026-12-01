@@ -1,0 +1,1 @@
+export const solve=(doc,clock)=>{const people=new Map();return {beat:u=>{if(u.member)people.set(u.id,clock()+100);},read:()=>[...people].filter(([,expires])=>expires>clock()).map(([id])=>id),doc:()=>doc};};

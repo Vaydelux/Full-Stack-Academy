@@ -1,0 +1,23 @@
+name: Wave 55 independent review authorization contract
+on:
+  push:
+    branches: [qualification/wave55-review-governance]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signature-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          node --test tests/wave55-review-signatures.test.mjs
+          node -e 'const a=require("./docs/qualification-wave55-review-trust.json");require("node:assert/strict").deepEqual(a.reviewers,[])'
+          git diff --exit-code

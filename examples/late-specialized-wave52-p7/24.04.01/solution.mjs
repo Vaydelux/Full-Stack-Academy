@@ -1,0 +1,1 @@
+export function markup(){return '<meta name="viewport" content="width=device-width"><style>body{margin:8px}button{display:block;min-height:44px;min-width:44px;max-width:100%}</style><label for="name">Task name</label><input id="name"><button>Save</button>'}

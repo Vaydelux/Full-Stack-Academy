@@ -1,0 +1,57 @@
+name: Wave 21 strengthened eight-topic PostgreSQL Operations
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/operations-wave21.yml'
+      - 'scripts/operations-wave21-receipt.mjs'
+      - 'scripts/pg-backup-integrity.mjs'
+      - 'scripts/qualify-pg-pitr.sh'
+      - 'scripts/qualify-pg-replication.sh'
+      - 'scripts/persistence-exact-runtime.mjs'
+permissions:
+  contents: read
+jobs:
+  operations:
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: ['12.05.01','12.05.02','12.05.03','12.05.04','12.05.05','12.05.06','12.05.07','12.05.08']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      TOPIC: ${{ matrix.topic }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node --test tests/pg-backup-integrity.test.mjs tests/persistence-exact-runtime.test.mjs
+      - if: ${{ matrix.topic != '12.05.01' && matrix.topic != '12.05.02' }}
+        run: |
+          bash scripts/install-pg17-runner-client.sh
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - if: ${{ matrix.topic == '12.05.06' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pgbouncer
+          sudo systemctl stop pgbouncer || true
+      - name: Execute actual strengthened acceptance
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/operations-wave21"
+          case "$TOPIC" in
+            12.05.01) bash scripts/qualify-pg-pitr.sh ;;
+            12.05.02) bash scripts/qualify-pg-replication.sh ;;
+            *) bash scripts/qualify-persistence-exact.sh "$TOPIC" ;;
+          esac 2>&1 | tee "$RUNNER_TEMP/operations-wave21/execution.log"
+          node scripts/operations-wave21-receipt.mjs "$TOPIC" "$RUNNER_TEMP/operations-wave21/receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: operations-wave21-${{ matrix.topic }}-${{ github.sha }}
+          path: ${{ runner.temp }}/operations-wave21/
+          if-no-files-found: error
+          retention-days: 30

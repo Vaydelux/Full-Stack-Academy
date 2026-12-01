@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.nestjs-exception-filters",
+  "lessonId": "11.02.05",
+  "title": "NestJS practice: Exception filters",
+  "runtime": "node-24-nestjs-12-typescript-6",
+  "starter": "labs/nestjs-exception-filters/starter/solution.ts",
+  "solution": "labs/nestjs-exception-filters/solution/solution.ts",
+  "tests": "labs/nestjs-exception-filters/solution.test.mjs",
+  "expected": "A NotFoundException retains status 404 with a safe error code; unknown exceptions are 500.",
+  "security": "Never return stack traces, SQL fragments, service keys, or raw internal errors.",
+  "status": "authored",
+  "verify": [
+    "npm run lab:nestjs-11-02-05"
+  ]
+}

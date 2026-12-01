@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "15.01.05",
+      "title": "Incomplete provisioning defaults private",
+      "gap": "Prior test has no sharing state or missing policy.",
+      "remaining": "Full application and transition policy review.",
+      "dir": "examples/late-alignment-wave47/15.01.05"
+    },
+    {
+      "id": "15.02.01",
+      "title": "Tenant-specific role matrix",
+      "gap": "Prior role matrix omits export and same-user tenant membership.",
+      "remaining": "Cache invalidation and verified principal integration.",
+      "dir": "examples/late-alignment-wave47/15.02.01"
+    },
+    {
+      "id": "15.04.01",
+      "title": "Trusted audit actor and safe fields",
+      "gap": "Prior test verifies an anchor, not event identity, denied outcomes or secret exclusion.",
+      "remaining": "SQLite append-only trigger is a local demonstration, not actual database privilege isolation.",
+      "dir": "examples/late-alignment-wave47/15.04.01"
+    },
+    {
+      "id": "16.03.01",
+      "title": "Order commit independent of receipt delivery",
+      "gap": "Prior BullMQ test doubles a value; no order state or pending receipt.",
+      "remaining": "Local SQLite transaction model only; actual broker/provider failure and recovery separate.",
+      "dir": "examples/late-alignment-wave47/16.03.01"
+    },
+    {
+      "id": "16.04.01",
+      "title": "Atomic intent and relay failure recovery",
+      "gap": "Prior PostgreSQL test checks commit/abort but not failed publication and stable relay ID.",
+      "remaining": "SQLite local supplement; live queue relay/crash and PostgreSQL locking remain separate.",
+      "dir": "examples/late-alignment-wave47/16.04.01"
+    },
+    {
+      "id": "17.02.01",
+      "title": "Recipient-scoped unread notification",
+      "gap": "Prior SQL uniqueness test omits unread state and exclusion on reads.",
+      "remaining": "Pagination, retention and real application delivery remain separate.",
+      "dir": "examples/late-alignment-wave47/17.02.01"
+    },
+    {
+      "id": "17.03.01",
+      "title": "Optimistic edit with retained draft and revision",
+      "gap": "Prior boolean rollback drops draft and has no pending/confirmed revision.",
+      "remaining": "Real collaboration, uncertain timeout and conflicts remain separate.",
+      "dir": "examples/late-alignment-wave47/17.03.01"
+    },
+    {
+      "id": "18.02.01",
+      "title": "Suppressed promotions never invoke delivery",
+      "gap": "Prior outbox test does not count provider calls.",
+      "remaining": "Synthetic delivery callback; no email sent or legal compliance claim.",
+      "dir": "examples/late-alignment-wave47/18.02.01"
+    },
+    {
+      "id": "18.04.01",
+      "title": "Fixed provider destination and credential ownership",
+      "gap": "Prior scoped token test does not deny arbitrary destinations before transport.",
+      "remaining": "Fake transport; actual build secret scan, deadlines and network policy remain separate.",
+      "dir": "examples/late-alignment-wave47/18.04.01"
+    },
+    {
+      "id": "20.03.01",
+      "title": "Approval bound to immutable candidate",
+      "gap": "Prior staging-only predicate omits incompatibility and candidate-specific approval.",
+      "remaining": "No actual environment settings or deployment.",
+      "dir": "examples/late-alignment-wave47/20.03.01"
+    },
+    {
+      "id": "21.01.01",
+      "title": "Nested logging context and exception projection",
+      "gap": "Prior test omits nested exception context and emitted exception fields.",
+      "remaining": "Actual Pino instrumentation still requires separate evidence.",
+      "dir": "examples/late-alignment-wave47/21.01.01"
+    },
+    {
+      "id": "21.03.01",
+      "title": "Owner assignment is not recovery",
+      "gap": "Prior test changes impact and recovery together; omits same SEV1 incident before/after assignment.",
+      "remaining": "Incident tabletop model only.",
+      "dir": "examples/late-alignment-wave47/21.03.01"
+    },
+    {
+      "id": "22.03.01",
+      "title": "Public cache purge and private cart isolation",
+      "gap": "Prior proxy only returns public versions, no private cart or cache headers.",
+      "remaining": "Loopback proxy only, not CDN or browser cache provider.",
+      "dir": "examples/late-alignment-wave47/22.03.01"
+    },
+    {
+      "id": "23.02.01",
+      "title": "Inventory module owns reservation invariant",
+      "gap": "Prior exercise checks ownership labels, not valid and excessive reservations through a port.",
+      "remaining": "Local domain interface; actual module dependency graph and DB transaction separate.",
+      "dir": "examples/late-alignment-wave47/23.02.01"
+    },
+    {
+      "id": "23.03.01",
+      "title": "Rejected command never emits success event",
+      "gap": "Prior journal test only processes a valid amount.",
+      "remaining": "Pure command handler; transactional event persistence and broker delivery separate.",
+      "dir": "examples/late-alignment-wave47/23.03.01"
+    },
+    {
+      "id": "23.04.01",
+      "title": "Partitioned last-unit write invariant",
+      "gap": "Prior replica convergence test does not model competing last-unit writes.",
+      "remaining": "Simulation, not a distributed consensus implementation.",
+      "dir": "examples/late-alignment-wave47/23.04.01"
+    },
+    {
+      "id": "24.01.01",
+      "title": "Native capability call count after navigation",
+      "gap": "Prior bridge predicate omits native callback execution and permission denial.",
+      "remaining": "Mock capability boundary; no native build, camera or OS permission evidence.",
+      "dir": "examples/late-alignment-wave47/24.01.01"
+    },
+    {
+      "id": "24.03.01",
+      "title": "Narrow desktop command and argument validation",
+      "gap": "Prior desktop predicate omits unknown commands, argument validation and returned serialization.",
+      "remaining": "Synthetic command dispatcher, not Tauri runtime or capability configuration.",
+      "dir": "examples/late-alignment-wave47/24.03.01"
+    },
+    {
+      "id": "25.01.01",
+      "title": "Indexed lookup versus monthly aggregation",
+      "gap": "Prior exercise only writes separate operational/fact records.",
+      "remaining": "Local SQLite query plan only; concurrent workload measurement and warehouse comparison separate.",
+      "dir": "examples/late-alignment-wave47/25.01.01"
+    },
+    {
+      "id": "25.04.01",
+      "title": "Private original never enters public edge cache",
+      "gap": "Prior test only inspects filesystem mode, no public/private response policy.",
+      "remaining": "Loopback representation model; actual object storage, CDN and signed capability separate.",
+      "dir": "examples/late-alignment-wave47/25.04.01"
+    },
+    {
+      "id": "26.01.01",
+      "title": "Verified assertion cutoff and replay denial",
+      "gap": "Prior verified-flag mapping omits expiry, replay and session count.",
+      "remaining": "Claims already verified by a hypothetical trusted SAML library; no signature/IdP qualification.",
+      "dir": "examples/late-alignment-wave47/26.01.01"
+    },
+    {
+      "id": "26.03.01",
+      "title": "Inventory detects undocumented fields and copies",
+      "gap": "Prior test validates owner field but not real schema or backup omissions.",
+      "remaining": "Synthetic SQLite schema and explicit config, not legal/privacy compliance.",
+      "dir": "examples/late-alignment-wave47/26.03.01"
+    },
+    {
+      "id": "26.04.01",
+      "title": "Tenant-scoped audit query and export revocation",
+      "gap": "Prior read-only audit projection omits tenant filters, cursor and export permission.",
+      "remaining": "Local SQL query model; API/browser and independently reviewed access policy separate.",
+      "dir": "examples/late-alignment-wave47/26.04.01"
+    }
+  ],
+  "publicationApproved": false,
+  "fullAcceptanceApproved": false
+}

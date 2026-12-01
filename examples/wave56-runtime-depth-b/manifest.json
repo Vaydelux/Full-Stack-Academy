@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "15.02.07",
+      "kind": "pg",
+      "title": "Versioned membership revocation invalidates persisted session",
+      "scope": "Actual PostgreSQL transaction and conditional membership event revision; SCIM HTTP compatibility remains."
+    },
+    {
+      "id": "16.04.07",
+      "kind": "pgredis",
+      "title": "PostgreSQL committed outbox survives actual Redis queue outage",
+      "scope": "Actual two disposable services, queue loss/restart and idempotent reconstruction; external worker effect remains."
+    },
+    {
+      "id": "17.02.05",
+      "kind": "pg",
+      "title": "Concurrent fan-out replay retains one row per intended recipient",
+      "scope": "Actual competing PostgreSQL client sessions with unique tenant/event/recipient identity; provider dispatch remains."
+    },
+    {
+      "id": "17.02.07",
+      "kind": "pg",
+      "title": "State transitions and duplicate delivery identity are transactional",
+      "scope": "Actual PostgreSQL uniqueness and allowed monotonic transition; actual provider delivery receipts remain."
+    },
+    {
+      "id": "17.02.08",
+      "kind": "pg",
+      "title": "Notification persistence enforces scoped paging and deduplication",
+      "scope": "Actual PostgreSQL RLS, unique events, scoped read markers and bounded ordered page; quiet-hours and hosted delivery remain."
+    },
+    {
+      "id": "18.03.05",
+      "kind": "pg",
+      "title": "Concurrent index event replay preserves newest tombstone",
+      "scope": "Actual PostgreSQL conditional upsert with independent replay clients; external search projection remains."
+    },
+    {
+      "id": "19.01.02",
+      "kind": "pg",
+      "title": "Stock reservation atomic predicate under competing transactions",
+      "scope": "Actual concurrent PostgreSQL conditional updates; application API integration remains."
+    },
+    {
+      "id": "21.03.04",
+      "kind": "pg",
+      "title": "Real PostgreSQL archive restoration and corruption rejection",
+      "scope": "Actual pg_dump and pg_restore into separate disposable database; offsite recovery and real RPO/RTO remain."
+    },
+    {
+      "id": "22.03.01",
+      "kind": "redis",
+      "title": "Public catalog cache purge cannot leak private cart data",
+      "scope": "Actual Redis cache and local HTTP private response headers; CDN integration remains."
+    },
+    {
+      "id": "22.02.07",
+      "kind": "pg",
+      "title": "Batch authorization filters every requested record through RLS",
+      "scope": "Actual PostgreSQL scoped multi-ID selection; application batching transport remains."
+    },
+    {
+      "id": "24.02.08",
+      "kind": "http",
+      "title": "Offline outbox survives actual process exit and replay",
+      "scope": "Actual separate Node processes with persistent SQLite and local HTTP idempotency endpoint; native OS kill/restart remains."
+    },
+    {
+      "id": "26.01.04",
+      "kind": "pg",
+      "title": "Persisted session revocation denies subsequent authorized requests",
+      "scope": "Actual PostgreSQL session state and HTTP request boundary; external identity token lifecycle remains."
+    },
+    {
+      "id": "26.02.03",
+      "kind": "pg",
+      "title": "Concurrent entitlement operation applies once and detects conflicting replay",
+      "scope": "Actual PostgreSQL unique event and atomic credit update; provider signature remains."
+    },
+    {
+      "id": "26.02.05",
+      "kind": "pg",
+      "title": "Usage metering reconciles duplicate events per tenant",
+      "scope": "Actual PostgreSQL unique event identity and tenant-scoped aggregation; invoicing provider remains."
+    },
+    {
+      "id": "27.03.03",
+      "kind": "pg",
+      "title": "Rolled-back task assignment leaves no notification outbox intent",
+      "scope": "Actual PostgreSQL assignment/outbox transaction and duplicate intent constraint; SMTP provider delivery remains."
+    },
+    {
+      "id": "27.04.07",
+      "kind": "pg",
+      "title": "Restored tenant integrity and database constraints survive archival recovery",
+      "scope": "Actual PostgreSQL archive/restore and composite foreign-key integrity; production recovery environment remains."
+    }
+  ],
+  "publicationApproved": false,
+  "fullRuntimeApproved": false
+}

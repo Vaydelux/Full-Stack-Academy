@@ -1,0 +1,15 @@
+{
+  "id": "lab.react.forms-query-infinite-queries",
+  "lessonId": "09.03.05",
+  "title": "Infinite queries",
+  "runtime": "browser-react-19-query-5-node-24",
+  "status": "authored",
+  "starter": "labs/forms-query-infinite-queries/starter/solution.tsx",
+  "solution": "labs/forms-query-infinite-queries/solution/solution.tsx",
+  "tests": "labs/forms-query-infinite-queries/solution.test.mjs",
+  "verify": [
+    "npm run lab:forms-query-infinite-queries"
+  ],
+  "expected": "Create 25 todo tasks; fetch pages 10+10+5 without duplicates. After adding a new task, the previous cursor should return 409 and the client should restart.",
+  "security": "Bound displayed pages and total task payloads. Infinite query caches can grow without limits; trim or evict older pages when appropriate."
+}

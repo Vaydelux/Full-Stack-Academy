@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createDecipheriv,generateKeyPairSync,sign} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {dbFixture,httpFixture as localHttp} from '../../p6-runtime/topic-local-fixture.mjs';
+import {fixture,op,editor,fault} from '../../p7-runtime/topic-security-fixture.mjs';
+import {openDevice} from '../../p7-runtime/device.mjs';
+import {devFixture,mobile} from '../fixture.mjs';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+test("24.02.03 Version-guarded edit",{timeout:30000},async t=>{const f=fixture(t);solve(f.w,editor,op());assert.throws(()=>solve(f.w,editor,op('stale','other',0)),fault(409));assert.equal(solve(f.w,editor,op('merge','merged',1)).version,2);});

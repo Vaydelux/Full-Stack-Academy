@@ -1,0 +1,1 @@
+export const solve=x=>{const missing=['currentTrustBoundary','dataOwner','requestTrace','ownershipTrigger','networkFailure','consistencyFailure'].filter(k=>!x[k]);return {ready:missing.length===0,missing,approved:false};};

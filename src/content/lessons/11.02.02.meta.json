@@ -1,0 +1,41 @@
+{
+  "id": "11.02.02",
+  "title": "Pipes and Zod validation",
+  "trackId": "11",
+  "moduleId": "11.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "description": "Use PipeTransform to turn unknown request payloads into parsed typed data or an explicit 400. POST an invalid title to receive 400; POST a valid title and see a normalized payload.",
+  "labId": "lab.node.nestjs-pipes-zod-validation",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.02.01"
+  ],
+  "objectives": [
+    "Use PipeTransform to turn unknown request payloads into parsed typed data or an explicit 400.",
+    "POST an invalid title to receive 400; POST a valid title and see a normalized payload.",
+    "A TypeScript DTO annotation does not validate incoming JSON without a runtime pipe."
+  ],
+  "rubric": [
+    "Use PipeTransform to turn unknown request payloads into parsed typed data or an explicit 400.",
+    "POST an invalid title to receive 400; POST a valid title and see a normalized payload.",
+    "A TypeScript DTO annotation does not validate incoming JSON without a runtime pipe."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/pipes"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

@@ -1,0 +1,117 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["An HttpException filter must return a safe status and predictable response body without leaking internals.","A NotFoundException retains status 404 with a safe error code; unknown exceptions are 500.","Never return stack traces, SQL fragments, service keys, or raw internal errors."]} />
+
+## The problem we're solving
+
+The filter sends an HTTP 500 for a known 404 and exposes the raw exception message. The request pipeline is a composition of stages rather than a single controller method: middleware prepares the request, a guard decides permission, pipes parse inputs, interceptors wrap handler execution and filters normalize failures. Each stage needs its own test because correct TypeScript does not prove real HTTP behavior.
+
+## Build the mental model
+
+An HttpException filter must return a safe status and predictable response body without leaking internals. The stage where the problem occurs matters: moving validation into an authorization check or moving a security decision into a response interceptor can accidentally expose the handler. Trace the request lifecycle from ingress to exit, and record both expected success and denial.
+
+**Prediction:** The filter sends an HTTP 500 for a known 404 and exposes the raw exception message. Explain whether the handler is reached, and what an HTTP client should observe.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Never return stack traces, SQL fragments, service keys, or raw internal errors.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-exception-filters/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the request-pipeline bug" file="labs/nestjs-exception-filters/starter/solution.ts" expected="The filter sends an HTTP 500 for a known 404 and exposes the raw exception message.">
+
+```ts
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from '@nestjs/common';
+@Catch(HttpException)
+export class SafeHttpFilter implements ExceptionFilter {
+  catch(error: HttpException, host: ArgumentsHost) {
+    const reply = host.switchToHttp().getResponse<{ status: (n: number) => any; send: (x: unknown) => void }>();
+    reply.status(500).send({ message: error.message }); // BUG: status and body
+  }
+}
+```
+
+**What to inspect:** Distinguish a declaration of a decorator or interface from the actual runtime decision. The filter sends an HTTP 500 for a known 404 and exposes the raw exception message. Instrument only safe diagnostic markers and do not leak incoming credentials.
+
+</LessonStep>
+
+<LessonStep number={2} title="Repair the correct stage" file="labs/nestjs-exception-filters/solution/solution.ts" expected="An HttpException filter must return a safe status and predictable response body without leaking internals.">
+
+```ts
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from '@nestjs/common';
+@Catch(HttpException)
+export class SafeHttpFilter implements ExceptionFilter {
+  catch(error: HttpException, host: ArgumentsHost) {
+    const reply = host.switchToHttp().getResponse<{ status: (n: number) => any; send: (x: unknown) => void }>();
+    reply.status(error.getStatus()).send({ error: 'REQUEST_FAILED', statusCode: error.getStatus() });
+  }
+}
+```
+
+**Why this design:** An HttpException filter must return a safe status and predictable response body without leaking internals. Never return stack traces, SQL fragments, service keys, or raw internal errors.
+
+</LessonStep>
+
+<LessonStep number={3} title="Exercise positive and denial cases" file="labs/nestjs-exception-filters/lab.json" expected="A NotFoundException retains status 404 with a safe error code; unknown exceptions are 500.">
+
+**Positive scenario:** A NotFoundException retains status 404 with a safe error code; unknown exceptions are 500.
+
+**Negative scenario:** Run the original starter against the same assertion; its specific failure should demonstrate: The filter sends an HTTP 500 for a known 404 and exposes the raw exception message. A compilation error or missing npm dependency is **not** an acceptable negative test.
+
+**Versioned test:** Use an actual Nest 12 application or Nest testing module plus real HTTP requests where appropriate. The test must prove the stage is effective, not merely that the right method name appears in code.
+
+</LessonStep>
+
+## Operational failure analysis
+
+If the UI shows a generic error, classify the failure at the nearest authoritative boundary. A 400 is invalid input, a 403 is denied access, a 404 is missing resource and a 503 is a failed dependency; do not collapse these into one “success” or one database error. Log correlation IDs with bounded length rather than sensitive headers. Run both a happy-path request and a deliberate failure using independently constructed test clients.
+
+**Design decision:** An HttpException filter must return a safe status and predictable response body without leaking internals.
+
+**Regression condition:** A NotFoundException retains status 404 with a safe error code; unknown exceptions are 500.
+
+**Security review:** Never return stack traces, SQL fragments, service keys, or raw internal errors.
+
+<Misconception claim="The filter sends an HTTP 500 for a known 404 and exposes the raw exception message." correction="An HttpException filter must return a safe status and predictable response body without leaking internals." />
+
+<KnowledgeCheck question="A known 404 contains an internal database message. What should a public filter return?" choices={["Always send HTTP 500 with the original message.","Preserve 404 and return a bounded, safe error body.","Send HTTP 200 with an error string.","Return the full stack for debugging."]} correctIndex={1} explanation="Preserve the known status and avoid exposing internal exception details." misconception="The filter sends an HTTP 500 for a known 404 and exposes the raw exception message." lessonId="11.02.05" />
+
+## Applied engineering walkthrough
+
+Exception filters translate exceptions into the transport response. A filter restricted to HttpException handles that class, not every possible error. Preserve known HTTP status codes and expose a deliberately safe error envelope. Unexpected failures should remain server errors, with details recorded only in protected logs. Adapter-specific response methods need real adapter acceptance, or use Nest's HTTP adapter abstraction for portability.
+
+### Diagnose the concrete failure
+
+Throw an HttpException with a sensitive internal message and status 403 using the existing filter fixture. Check that the response remains 403 and the body contains REQUEST_FAILED without the original message. Repeat with a known 404 in a real route. An exception filter must not report HTTP 200 for a failed operation.
+
+### Independent exercise and evidence
+
+Design an error contract with a stable code and correlation ID, with no stack or secret content. Decide which fields a UI may display and which belong only in logs. Record status and serialized body for a denied request and a missing resource.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** The filter sends an HTTP 500 for a known 404 and exposes the raw exception message.
+2. **Diagnose:** Identify exactly where middleware, guards, pipes, interceptors, filters or request context become authoritative.
+3. **Repair:** An HttpException filter must return a safe status and predictable response body without leaking internals.
+4. **Regression:** A NotFoundException retains status 404 with a safe error code; unknown exceptions are 500.
+5. **Trust boundary:** Never return stack traces, SQL fragments, service keys, or raw internal errors.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-02-05` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.02.05" labId="lab.node.nestjs-exception-filters" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-02-05"]} interactive={false} />
+
+## Reflect
+
+What is the earliest stage that can reject a bad request safely? Which behavior must still be checked by the handler, service or database? How would you test two concurrent requests to catch accidental context mixing or an authorization bypass?
+
+## Official references
+
+- [NestJS overview](https://docs.nestjs.com/)
+- [Focused NestJS documentation](https://docs.nestjs.com/exception-filters)

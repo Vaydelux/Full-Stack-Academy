@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash} from 'node:crypto';import {readFile,writeFile,rename,rm} from 'node:fs/promises';import {join} from 'node:path';import {execFileSync} from 'node:child_process';
+export function gate(nodes){return nodes.filter(x=>x.public).every(x=>x.kind==='edge'&&x.tls)&&nodes.some(x=>x.kind==='edge'&&x.public)&&nodes.filter(x=>x.kind==='db').every(x=>!x.public&&x.restore)}

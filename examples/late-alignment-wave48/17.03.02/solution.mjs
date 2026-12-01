@@ -1,0 +1,1 @@
+export const solve=(db,version,text)=>{const ok=db.prepare('UPDATE doc SET text=?,version=version+1 WHERE version=?').run(text,version).changes===1;return ok?{ok:true}:{ok:false,draft:text,current:{...db.prepare('SELECT text,version FROM doc').get()}};};

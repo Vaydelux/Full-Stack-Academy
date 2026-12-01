@@ -1,0 +1,135 @@
+name: Wave 20 complete 490-lesson persistence candidate
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/persistence-80-wave20.yml'
+      - 'scripts/persistence-80-*.mjs'
+      - 'tests/persistence-80-candidate.test.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  suite:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        suite: [advanced, history, multi, boundaries, config, role, migrations, isolation, supabase, supabase-architecture, supabase-lifecycle, supabase-browser-auth, supabase-auth, supabase-realtime, supabase-server, supabase-api]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      ACADEMY_PERSISTENCE_80: YES
+      SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: supabase/setup-cli@v3
+        if: ${{ startsWith(matrix.suite, 'supabase') }}
+        with:
+          version: '2.98.2'
+      - name: Execute grouped runtime and each projected topic wrapper
+        run: |
+          set -euo pipefail
+          node --test tests/persistence-80-candidate.test.mjs
+          export ACADEMY_PERSISTENCE_80_SOURCE="$(pwd -P)"
+          work="$RUNNER_TEMP/candidate80-worktree"
+          git worktree add --detach "$work" HEAD
+          trap 'cd "$ACADEMY_PERSISTENCE_80_SOURCE"; git worktree remove --force "$work"' EXIT
+          cd "$work"
+          node scripts/persistence-80-candidate.mjs
+          node scripts/persistence-80-suite.mjs "$SUITE"
+          test -s "$RUNNER_TEMP/candidate80-suite/suite.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate80-suite-${{ matrix.suite }}
+          path: |
+            ${{ runner.temp }}/candidate80.json
+            ${{ runner.temp }}/candidate80-suite/
+          if-no-files-found: error
+          retention-days: 30
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      ACADEMY_PERSISTENCE_80: YES
+      ENGINE: ${{ matrix.engine }}
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Install audited isolated browser
+        run: |
+          set -euo pipefail
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"; cd "$browser"
+          printf '{"name":"academy-candidate80-browser","version":"1.0.0","private":true}\n' > package.json
+          version=$(npm view playwright@1 version --json | node -e 'const fs=require("node:fs");const raw=JSON.parse(fs.readFileSync(0,"utf8"));const a=(Array.isArray(raw)?raw:[raw]).filter(x=>/^1\.\d+\.\d+$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));if(!a.length)throw Error("No browser candidate");process.stdout.write(a.at(-1))')
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
+          npm audit --audit-level=high --json > "$browser/npm-audit.json"
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps "$ENGINE"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Build exact combined candidate and check all routes
+        run: |
+          set -euo pipefail
+          export ACADEMY_PERSISTENCE_80_SOURCE="$(pwd -P)"
+          work="$RUNNER_TEMP/candidate80-worktree"
+          git worktree add --detach "$work" HEAD
+          trap 'cd "$ACADEMY_PERSISTENCE_80_SOURCE"; git worktree remove --force "$work"' EXIT
+          cd "$work"
+          npm ci
+          node scripts/persistence-80-candidate.mjs
+          npm run checkpoint:check
+          npm run build
+          npm run typecheck
+          node scripts/persistence-80-browser.mjs "$ENGINE"
+          test -s "$RUNNER_TEMP/candidate80-browser.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate80-browser-${{ matrix.engine }}
+          path: |
+            ${{ runner.temp }}/candidate80.json
+            ${{ runner.temp }}/candidate80-browser.json
+          if-no-files-found: error
+  consolidate:
+    needs: [suite,browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: candidate80-*
+          path: ${{ runner.temp }}/candidate80-inputs
+      - run: node scripts/persistence-80-consolidate.mjs "$RUNNER_TEMP/candidate80-inputs" "$RUNNER_TEMP/candidate80-summary.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: persistence-80-consolidated-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate80-summary.json
+          if-no-files-found: error
+          retention-days: 30

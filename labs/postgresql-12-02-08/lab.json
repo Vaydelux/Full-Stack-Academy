@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.postgresql-12-02-08",
+  "lessonId": "12.02.08",
+  "title": "PostgreSQL: Bug Hunt missing tenant filter",
+  "runtime": "postgresql-17-local",
+  "status": "authored",
+  "starter": "labs/postgresql-12-02-08/starter.sql",
+  "solution": "labs/postgresql-12-02-08/solution.sql",
+  "tests": "labs/postgresql-12-02-08/solution.test.mjs",
+  "verify": [
+    "npm run lab:postgresql-12-02-08"
+  ],
+  "expected": "Instructor passes and starter fails the specific named PostgreSQL semantic assertion.",
+  "security": "Trusted SQL on a disposable local PostgreSQL 17+ database only; no production credentials."
+}

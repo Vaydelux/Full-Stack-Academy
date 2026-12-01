@@ -1,0 +1,41 @@
+{
+  "id": "11.03.01",
+  "title": "Service responsibilities",
+  "trackId": "11",
+  "moduleId": "11.03",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "description": "Keep transport decorators in controllers and business invariants in injectable services. A unit test invokes TasksService directly and rejects blank names; HTTP invokes the same service.",
+  "labId": "lab.node.nestjs-service-responsibilities",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.02.08"
+  ],
+  "objectives": [
+    "Keep transport decorators in controllers and business invariants in injectable services.",
+    "A unit test invokes TasksService directly and rejects blank names; HTTP invokes the same service.",
+    "Validation in a controller alone cannot protect calls from jobs, events and other modules."
+  ],
+  "rubric": [
+    "Keep transport decorators in controllers and business invariants in injectable services.",
+    "A unit test invokes TasksService directly and rejects blank names; HTTP invokes the same service.",
+    "Validation in a controller alone cannot protect calls from jobs, events and other modules."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/providers"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

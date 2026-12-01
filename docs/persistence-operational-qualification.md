@@ -1,0 +1,3 @@
+# Expanded database operational qualification
+
+Previous 33 exercise receipts and both strict root audits passed. New work: role DDL and permission denial against fresh Prisma cluster; dev/shadow and separate deployment database migration replay for 13.01.06 and partial 13.04.06, including two histories, checksums, idempotence, generated client. Separate PostgreSQL performance and operations jobs export thirteen existing exact bound evidence artifacts and two new supplemental role/capacity checks. No external pooler, PITR, actual Supabase migration ownership or independent review claimed. 36 Prisma/Supabase partial exercise commands, 15 PostgreSQL topic evidence entries targeted, no live publication. Latest jobs pending.

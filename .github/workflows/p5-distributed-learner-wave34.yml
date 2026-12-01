@@ -1,0 +1,35 @@
+name: Wave 34 real distributed learner red-green contracts
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/p5-distributed-learner-wave34.yml'
+      - 'scripts/*distributed-learner-wave34*'
+      - 'examples/p5-distributed-runtime/learner-wave34/**'
+permissions:
+  contents: read
+jobs:
+  learner:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ['16.04']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      MODULE: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: bash scripts/qualify-p5-distributed-learner-wave34.sh "$MODULE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave34-learner-${{ matrix.module }}
+          path: ${{ runner.temp }}/learner.json
+          if-no-files-found: error
+          retention-days: 30

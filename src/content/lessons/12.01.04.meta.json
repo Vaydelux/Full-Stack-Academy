@@ -1,0 +1,40 @@
+{
+  "id": "12.01.04",
+  "title": "GROUP BY and aggregates",
+  "description": "Aggregate functions summarize groups; LEFT JOIN plus COUNT(child.id) preserves a group with zero related rows. COUNT(*) counts outer rows, not existing children.",
+  "trackId": "12",
+  "moduleId": "12.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 55,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.01.03"
+  ],
+  "objectives": [
+    "Aggregate functions summarize groups; LEFT JOIN plus COUNT(child.id) preserves a group with zero related rows. COUNT(*) counts outer rows, not existing children.",
+    "SQL SUM skips NULL values; COALESCE changes an empty sum into zero. Explain why WHERE child.status = ... would turn a LEFT JOIN into an effective INNER JOIN.",
+    "COUNT(*) returns one for the unmatched outer row, so it does not mean one task exists."
+  ],
+  "labId": "lab.node.postgresql-12-01-04",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/tutorial-agg.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

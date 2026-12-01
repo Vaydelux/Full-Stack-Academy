@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "baseline": "fe528c739de11f71ce5b7d0f9cf45e6626b11f56",
+  "sourceCoverage": 399,
+  "acceptanceJobsPassed": 399,
+  "independentSemanticReviewApproved": 0,
+  "referenceRepairProposalsPending": 314,
+  "publicationApproved": false,
+  "creditEnabled": false,
+  "holds": [
+    {
+      "id": "cross-spawn-advisory",
+      "status": "blocked",
+      "advisory": "GHSA-ghv9-86vm-4v8m",
+      "affectedLocks": [
+        "package-lock.json",
+        "examples/p4-runtime/prisma/package-lock.json"
+      ],
+      "affectedVersion": "7.0.6",
+      "isolatedPatchedVersion": "7.1.0",
+      "isolatedReceiptRun": 46592504144
+    },
+    {
+      "id": "external-runtime-and-provider-evidence",
+      "status": "not-run-or-partial",
+      "scope": "Native devices, signing, store release, external identity, mail, real provider integration and production operations require separate evidence."
+    },
+    {
+      "id": "independent-reference-and-semantic-review",
+      "status": "pending",
+      "referenceProposals": 314,
+      "topics": 399
+    },
+    {
+      "id": "primary-registry-promotion",
+      "status": "blocked",
+      "integratedLessons": 490,
+      "totalLessons": 889
+    }
+  ]
+}

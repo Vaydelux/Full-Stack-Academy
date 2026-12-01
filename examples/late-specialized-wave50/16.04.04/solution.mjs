@@ -1,0 +1,1 @@
+export async function fail(c,id,max){const n=await c.hincrby('attempts',id,1);if(n===max)await c.rpush('dead',id)}export async function redrive(c,id,approved){if(!approved)return false;if(await c.lrem('dead',1,id)){await c.hdel('attempts',id);await c.rpush('ready',id);return true}return false}

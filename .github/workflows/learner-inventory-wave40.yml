@@ -1,0 +1,59 @@
+name: Wave 40 complete source-bound learner inventory
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/learner-inventory-wave40.yml'
+      - 'scripts/*learner-inventory-wave40*'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  phase:
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/consolidate-learner-inventory-wave40.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/evidence"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learner-inventory-${{ matrix.phase }}
+          path: ${{ runner.temp }}/evidence/phase.json
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    needs: phase
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: learner-inventory-*
+          path: ${{ runner.temp }}/phases
+      - run: node scripts/assemble-learner-inventory-wave40.mjs "$RUNNER_TEMP/phases" "$RUNNER_TEMP/learner-inventory.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave40-verified-399-learner-inventory
+          path: ${{ runner.temp }}/learner-inventory.json
+          if-no-files-found: error
+          retention-days: 30

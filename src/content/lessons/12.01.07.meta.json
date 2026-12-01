@@ -1,0 +1,40 @@
+{
+  "id": "12.01.07",
+  "title": "CTEs and subqueries",
+  "description": "A common table expression names intermediate relational results and makes a multi-step query easier to review. A CTE does not automatically enforce security or improve performance.",
+  "trackId": "12",
+  "moduleId": "12.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 55,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.01.06"
+  ],
+  "objectives": [
+    "A common table expression names intermediate relational results and makes a multi-step query easier to review. A CTE does not automatically enforce security or improve performance.",
+    "Explain CTE versus inline subquery, why a CTE name is not a persisted table, and why placement of tenant filters matters. Read EXPLAIN before making performance claims about materialization.",
+    "A beautifully factored CTE can still return unauthorized data if its predicates are wrong."
+  ],
+  "labId": "lab.node.postgresql-12-01-07",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/queries-with.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

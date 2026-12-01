@@ -1,0 +1,3 @@
+# Wave 47 refreshed isolated integration candidate
+
+The first integrated candidate c1d6b2fe75b750b72a67fb2925eb24d3b32db8d7 passed all three hosted suites (46557698781), preserving the protected primary 532a02ec2d63882117aad520bac7f89f9336f36b. The second merge parent is the exact parallel head e7cb74793874b02906c3ec18812fa633e5c85f45, including all 30 new qualified local and specialized laboratories plus the 65-archive reconciliation. The refresh adds 35 changed paths with no conflicts. All protected registry, checkpoint, package and lab-runner paths remain identical to the primary. Qualification of this refreshed commit is separate; no draft PR was merged, no registry or credit was activated, no production deployment occurred.

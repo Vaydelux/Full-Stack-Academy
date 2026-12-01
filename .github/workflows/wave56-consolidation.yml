@@ -1,0 +1,74 @@
+name: Wave 56 consolidated review and accessibility handoff
+on:
+  push:
+    branches: [qualification/wave56-release-consolidation]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  consolidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7,accessibility]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave56-consolidation.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/consolidation"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave56-consolidation-${{ matrix.phase }}
+          path: ${{ runner.temp }}/consolidation/*.json
+          if-no-files-found: error
+          retention-days: 30
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          npm audit --audit-level=high
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run verify:content
+          npm run checkpoint:check
+          npm run typecheck
+          npm run lint
+          node --test tests/wave55-review-signatures.test.mjs tests/wave55-route-audit.test.mjs
+          node scripts/verify-supplementary-review-wave52.mjs
+  assemble:
+    needs: [consolidate,regression]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave56-consolidation-*
+          path: ${{ runner.temp }}/inputs
+      - run: node scripts/wave56-consolidation-assemble.mjs "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/handoff"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave56-complete-release-handoff
+          path: ${{ runner.temp }}/handoff/*.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,39 @@
+name: Persistence wave 08 artifact reconciliation
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/persistence-wave-reconciliation.yml'
+      - 'scripts/reconcile-persistence-wave.mjs'
+      - 'tests/reconcile-persistence-wave.test.mjs'
+      - 'docs/persistence-wave-08-artifact-index.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3649d4b7587858423f7e726ef814085916fa0a6a
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Verify source and historical artifact provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --test tests/reconcile-persistence-wave.test.mjs
+          mkdir "$RUNNER_TEMP/persistence-reconciliation"
+          GITHUB_SHA=3649d4b7587858423f7e726ef814085916fa0a6a node scripts/reconcile-persistence-wave.mjs "$RUNNER_TEMP/persistence-reconciliation"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-wave08-packets-3649d4b7587858423f7e726ef814085916fa0a6a
+          path: ${{ runner.temp }}/persistence-reconciliation/packets/
+          if-no-files-found: error
+          retention-days: 30

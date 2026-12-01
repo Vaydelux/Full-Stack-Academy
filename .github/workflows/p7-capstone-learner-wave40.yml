@@ -1,0 +1,42 @@
+name: Wave 40 P7 capstone and final assessment learners
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/p7-capstone-learner-wave40.yml'
+      - 'scripts/p7-capstone-learner-wave40.mjs'
+      - 'examples/p7-capstone-learner-wave40/**'
+permissions:
+  contents: read
+jobs:
+  learner:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ["27.01","27.02","27.03","27.04","27.05"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MODULE: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          set -euo pipefail
+          if [[ "$MODULE" == 27.01 ]]; then
+            export ACADEMY_BROWSER_ROOT="$RUNNER_TEMP/browser"
+            npm install --prefix "$ACADEMY_BROWSER_ROOT" --no-audit --no-fund --save-exact playwright@1.56.1
+            "$ACADEMY_BROWSER_ROOT/node_modules/.bin/playwright" install --with-deps chromium
+          fi
+          node scripts/p7-capstone-learner-wave40.mjs "$MODULE" "$RUNNER_TEMP/learner.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave40-capstone-learner-${{ matrix.module }}
+          path: ${{ runner.temp }}/learner.json
+          if-no-files-found: error
+          retention-days: 30

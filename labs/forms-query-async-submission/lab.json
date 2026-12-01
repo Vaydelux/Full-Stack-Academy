@@ -1,0 +1,16 @@
+{
+  "id": "lab.react.forms-query-async-submission",
+  "lessonId": "09.02.05",
+  "title": "Async submissions",
+  "runtime": "react-19-rhf-7-zod-4-browser-node-24",
+  "status": "authored",
+  "starter": "labs/forms-query-async-submission/starter/solution.tsx",
+  "solution": "labs/forms-query-async-submission/solution/solution.tsx",
+  "tests": "labs/forms-query-async-submission/solution.test.mjs",
+  "verify": [
+    "npm run lab:forms-query-async-submission",
+    "npm run qualify:forms-query:react-browser"
+  ],
+  "expected": "Simulate an accepted 201 with a lost response. Retry must preserve both body and key. Double-click while pending and verify no second fetch starts.",
+  "security": "An in-memory idempotency key protects only one process lifetime. Real billing/financial mutations require durable server-side deduplication."
+}

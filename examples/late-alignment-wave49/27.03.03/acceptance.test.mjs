@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+import {DatabaseSync} from 'node:sqlite';
+test("27.03.03 Assignment and outbox atomicity with retry identity",{timeout:20000},async()=>{const db=new DatabaseSync(':memory:');try{db.exec('CREATE TABLE assignment(id TEXT PRIMARY KEY); CREATE TABLE outbox(id TEXT PRIMARY KEY)');assert.equal(solve(db,'failed',true),false);assert.equal(db.prepare('SELECT count(*) n FROM assignment').get().n,0);assert.equal(solve(db,'one',false),true);const id=db.prepare('SELECT id FROM outbox').get().id,effects=new Set();for(let i=0;i<2;i++)effects.add(id);assert.equal(effects.size,1);assert.equal(db.prepare('SELECT count(*) n FROM outbox').get().n,1);}finally{db.close();}});

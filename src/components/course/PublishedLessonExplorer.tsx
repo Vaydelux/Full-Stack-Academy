@@ -35,11 +35,11 @@ export function PublishedLessonExplorer({ catalog, edition = 'published' }: { ca
     <section aria-labelledby="published-lesson-explorer-heading" className="mt-9">
       <h2 id="published-lesson-explorer-heading" className="text-xl font-bold">{unified ? 'Find any curriculum topic' : reading ? 'Find a reading edition' : 'Find a published lesson'}</h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-300">
-        Search by ID, topic, module or description. {unified ? 'Search published lessons, reading editions and planned topics. Only published lessons are eligible for course completion.' : reading ? 'Reading editions are not certified labs and do not record completion.' : 'Only authored, published lessons appear here; browse reading editions separately.'}
+        Search by ID, topic, module or description. {unified ? 'Find guided lessons and independent-study topics in one place.' : reading ? 'Reading editions support personal study marks and practical exercises.' : 'Only authored, published lessons appear here; browse reading editions separately.'}
       </p>
       {unified && <label htmlFor="lesson-explorer-access" className="mt-4 flex max-w-xs flex-col gap-1.5 text-xs font-semibold">Learning availability
         <select id="lesson-explorer-access" value={access} onChange={e => { const value = e.target.value; if (value === 'all' || value === 'published' || value === 'reading' || value === 'planned') { setAccess(value); setVisible(12); } }} className={controlClass + ' w-full'}>
-          <option value="all">All topics</option><option value="published">Published</option><option value="reading">Reading · lab pending</option><option value="planned">Planned</option>
+          <option value="all">All topics</option><option value="published">Published</option><option value="reading">Independent study</option><option value="planned">Planned</option>
         </select>
       </label>}
       <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,235px)_minmax(0,165px)]">

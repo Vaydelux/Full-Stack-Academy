@@ -1,0 +1,41 @@
+{
+  "id": "11.03.05",
+  "title": "Cross-module boundaries",
+  "trackId": "11",
+  "moduleId": "11.03",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "description": "A provider must be exported by its owning module and imported through that module to be visible elsewhere. Compile a real Nest TestingModule and resolve ReportsService with a mocked TasksService provider.",
+  "labId": "lab.node.nestjs-cross-module-boundaries",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.03.04"
+  ],
+  "objectives": [
+    "A provider must be exported by its owning module and imported through that module to be visible elsewhere.",
+    "Compile a real Nest TestingModule and resolve ReportsService with a mocked TasksService provider.",
+    "Avoid broad global modules that expose private services across unrelated trust boundaries."
+  ],
+  "rubric": [
+    "A provider must be exported by its owning module and imported through that module to be visible elsewhere.",
+    "Compile a real Nest TestingModule and resolve ReportsService with a mocked TasksService provider.",
+    "Avoid broad global modules that expose private services across unrelated trust boundaries."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/modules"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

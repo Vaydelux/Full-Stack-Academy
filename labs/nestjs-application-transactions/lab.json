@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.nestjs-application-transactions",
+  "lessonId": "11.03.06",
+  "title": "NestJS practice: Application transactions",
+  "runtime": "node-24-nestjs-12-typescript-6",
+  "starter": "labs/nestjs-application-transactions/starter/solution.ts",
+  "solution": "labs/nestjs-application-transactions/solution/solution.ts",
+  "tests": "labs/nestjs-application-transactions/solution.test.mjs",
+  "expected": "Force a second-write error and verify the database has neither write after rollback.",
+  "security": "A fake in-memory array cannot certify PostgreSQL transaction isolation or rollback.",
+  "status": "authored",
+  "verify": [
+    "npm run lab:nestjs-11-03-06"
+  ]
+}

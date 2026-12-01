@@ -1,0 +1,2 @@
+import test from 'node:test';import {assert,sql,actor,cid,docker,redis,until,server,sdk,httpGet,DatabaseSync,scratch,baseImage,build,cmd,writeFileSync,readFileSync,chmodSync,join} from './fixture.mjs';
+test("16.02.03 Real AOF-only restart and acknowledged write recovery",async()=>{assert.equal(redis('CONFIG','GET','appendonly').split('\n').at(-1),'yes');assert.equal(redis('SET','aof-key','ack'),'OK');docker('kill',cid);docker('start',cid);await until(()=>{try{return redis('PING')==='PONG'}catch{return false}},200);assert.equal(redis('GET','aof-key'),'ack');});

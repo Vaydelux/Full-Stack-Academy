@@ -1,0 +1,1 @@
+export function apply(Y,doc,db,actor,op){if(actor.role!=='editor'||actor.tenant!==op.tenant)return false;if(db.prepare('INSERT OR IGNORE INTO ops VALUES(?)').run(op.id).changes)Y.applyUpdate(doc,op.update);return true}

@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+export function access(db,actor,id,action){const row=db.prepare('SELECT role FROM members WHERE user=? AND doc=?').get(actor,id);return Boolean(row&&(action==='read'||row.role==='editor'))}

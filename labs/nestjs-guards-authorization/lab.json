@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.nestjs-guards-authorization",
+  "lessonId": "11.02.03",
+  "title": "NestJS practice: Guards and authorization",
+  "runtime": "node-24-nestjs-12-typescript-6",
+  "starter": "labs/nestjs-guards-authorization/starter/solution.ts",
+  "solution": "labs/nestjs-guards-authorization/solution/solution.ts",
+  "tests": "labs/nestjs-guards-authorization/solution.test.mjs",
+  "expected": "GET /private returns 403 with no authorization; authorized test principal can pass.",
+  "security": "A toy Bearer string is only an educational fixture; production must verify signed credentials and scope.",
+  "status": "authored",
+  "verify": [
+    "npm run lab:nestjs-11-02-03"
+  ]
+}

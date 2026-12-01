@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import React from 'react';
+import {render,toPlainText} from '@react-email/render';
+const input='<img src=x onerror=alert(1)> & learner';
+const view=React.createElement('html',null,React.createElement('body',null,React.createElement('p',null,'Hello ',input)));
+const html=await render(view);
+assert.ok(html.includes('&lt;img'));
+assert.ok(html.includes('&amp; learner'));
+assert.ok(!html.includes('<img src=x'));
+const plain=toPlainText(html);
+assert.ok(plain.includes(input));
+console.log('ACADEMY_INTEGRATION_PASS 17.02.04');
+console.log('ACADEMY_INTEGRATION_PASS 18.02.02');

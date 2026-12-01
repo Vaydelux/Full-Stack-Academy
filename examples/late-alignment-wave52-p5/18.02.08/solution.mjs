@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+export function enqueue(db,id,marketing,consent){if(marketing&&!consent)return false;return Boolean(db.prepare('INSERT OR IGNORE INTO mail VALUES(?)').run(id).changes)}export function event(db,id,mac,key){if(mac!==createHmac('sha256',key).update(id).digest('hex'))return false;return Boolean(db.prepare('INSERT OR IGNORE INTO events VALUES(?)').run(id).changes)}

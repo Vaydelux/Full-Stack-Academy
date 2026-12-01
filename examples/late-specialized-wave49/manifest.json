@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "topics": [
+    {
+      "id": "16.02.03",
+      "title": "Redis AOF restart and durable operation reconstruction",
+      "scope": "Dedicated Redis container, synthetic keys, explicit SAVE/AOF observation. Real queue crash and production durability separate.",
+      "dir": "examples/late-specialized-wave49/16.02.03"
+    },
+    {
+      "id": "18.03.02",
+      "title": "PostgreSQL pg_trgm tenant-scoped typo ranking",
+      "scope": "Actual PostgreSQL trigram similarity and bounded synthetic table; no production relevance benchmark.",
+      "dir": "examples/late-specialized-wave49/18.03.02"
+    },
+    {
+      "id": "19.04.03",
+      "title": "Bounded actual PostgreSQL query workload",
+      "scope": "Dedicated PostgreSQL with fixed query and two bounded concurrency levels; sample observations not capacity claims.",
+      "dir": "examples/late-specialized-wave49/19.04.03"
+    },
+    {
+      "id": "22.02.03",
+      "title": "Real PostgreSQL pool admission and queued acquisition",
+      "scope": "Actual pg pool with two size settings, controlled held connections; no production sizing recommendation.",
+      "dir": "examples/late-specialized-wave49/22.02.03"
+    },
+    {
+      "id": "25.03.02",
+      "title": "PostGIS bounded query and GiST execution plan",
+      "scope": "Actual PostGIS geometry grid and diagnostic forced plan; no production performance claim.",
+      "dir": "examples/late-specialized-wave49/25.03.02"
+    },
+    {
+      "id": "20.04.03",
+      "title": "Verified TLS hostname and certificate validity",
+      "scope": "Disposable self-signed local certificate, explicit trust and hostname checking, not public certificate issuance.",
+      "dir": "examples/late-specialized-wave49/20.04.03"
+    }
+  ],
+  "publicationApproved": false,
+  "fullAcceptanceApproved": false
+}

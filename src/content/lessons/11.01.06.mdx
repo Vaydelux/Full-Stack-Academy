@@ -1,0 +1,115 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Nest's Fastify adapter must be provided explicitly when the teaching app promises Fastify behavior.","Start the real application, inspect its adapter type and issue a GET /health request.","Keep the example loopback-only; do not expose its unauthenticated endpoints publicly."]} />
+
+## The problem we're solving
+
+The app uses Nest's default HTTP platform even though tests expect Fastify. A team reviewing a NestJS service must understand *why* this is a failure, not merely memorize decorator names. This lesson isolates the failure in one short source file so the learner can compare the runtime contract before and after the change.
+
+## Build the mental model
+
+Nest's Fastify adapter must be provided explicitly when the teaching app promises Fastify behavior. In NestJS 12, decorators register metadata used by the Nest runtime; the TypeScript class is not automatically a route or managed provider. A running application must still compose its modules, resolve dependencies, and handle failures at the actual HTTP or service boundary.
+
+**Predict:** Before reading the instructor solution, describe the client-visible response or container behavior when the broken starter is used. The app uses Nest's default HTTP platform even though tests expect Fastify.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Keep the example loopback-only; do not expose its unauthenticated endpoints publicly.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-fastify-adapter/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the incorrect framework behavior" file="labs/nestjs-fastify-adapter/starter/solution.ts" expected="The app uses Nest's default HTTP platform even though tests expect Fastify.">
+
+```ts
+import { NestFactory } from '@nestjs/core';
+import { Module } from '@nestjs/common';
+@Module({})
+export class AppModule {}
+export async function createApp() {
+  return NestFactory.create(AppModule); // BUG: default adapter is not Fastify
+}
+```
+
+**Observe:** The app uses Nest's default HTTP platform even though tests expect Fastify. Ask whether the bug comes from TypeScript syntax, dependency injection metadata, request processing, or server state. Test the *observable effect*, not a substring in source code.
+
+</LessonStep>
+
+<LessonStep number={2} title="Implement a focused NestJS repair" file="labs/nestjs-fastify-adapter/solution/solution.ts" expected="Nest's Fastify adapter must be provided explicitly when the teaching app promises Fastify behavior.">
+
+```ts
+import { NestFactory } from '@nestjs/core';
+import { Module } from '@nestjs/common';
+import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
+@Module({})
+export class AppModule {}
+export async function createApp(): Promise<NestFastifyApplication> {
+  return NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter());
+}
+```
+
+**Reasoning:** Nest's Fastify adapter must be provided explicitly when the teaching app promises Fastify behavior. Keep the example loopback-only; do not expose its unauthenticated endpoints publicly. This repair does not imply that external users are authorized; it solves only the bounded lesson contract.
+
+</LessonStep>
+
+<LessonStep number={3} title="Prove both boundaries using the real Nest runtime" file="labs/nestjs-fastify-adapter/lab.json" expected="Start the real application, inspect its adapter type and issue a GET /health request.">
+
+**Instructor acceptance:** Start the real application, inspect its adapter type and issue a GET /health request.
+
+**Negative test:** The learner starter must fail because the app uses Nest's default HTTP platform even though tests expect Fastify. This should be a semantic assertion failure after the application actually starts, not a missing package or misconfigured test runner.
+
+**Safety case:** Keep the example loopback-only; do not expose its unauthenticated endpoints publicly.
+
+</LessonStep>
+
+## Design alternatives and debugging strategy
+
+A quick workaround would hide the immediate symptom, but it would leave the original ownership or lifecycle error intact. Start by tracing the source that creates the Nest application and the providers registered in its module graph; then inspect the exact request path, active context, or emitted response affected by this lesson. Prefer an isolated test that can be run repeatedly without a live external database or credential.
+
+- **When it is appropriate:** Nest's Fastify adapter must be provided explicitly when the teaching app promises Fastify behavior.
+- **When it is not enough:** If multiple requests, tenants, or worker processes are involved, test the same boundary under concurrency and treat incoming data as untrusted.
+- **How to confirm the repair:** Start the real application, inspect its adapter type and issue a GET /health request.
+- **What to document:** The expected failure code, verification command, dependency version, and whether a browser, HTTP, or service-layer test actually executed.
+
+<Misconception claim="The app uses Nest's default HTTP platform even though tests expect Fastify." correction="Nest's Fastify adapter must be provided explicitly when the teaching app promises Fastify behavior." />
+
+<KnowledgeCheck question="NestFactory.create has a NestFastifyApplication generic but no FastifyAdapter argument. What is missing?" choices={["A global database provider.","A new controller decorator.","The runtime Fastify adapter instance.","A different TypeScript return annotation."]} correctIndex={2} explanation="The generic is erased; the adapter argument determines the real runtime platform." misconception="The app uses Nest's default HTTP platform even though tests expect Fastify." lessonId="11.01.06" />
+
+## Applied engineering walkthrough
+
+Nest controllers are portable only while they use framework-level abstractions. Fastify and Express differ in request/reply objects, plugins and middleware integrations. A TypeScript generic changes the declared application type, not the actual HTTP adapter. Supply FastifyAdapter explicitly and check the real adapter. Use adapter-native features only behind a clearly documented boundary.
+
+### Diagnose the concrete failure
+
+Inspect createApp in each variant and compare the runtime adapter type. In an initialized application, use the existing architecture acceptance test and close the application afterward. When extending with a route, verify status, body and headers through the chosen adapter rather than relying on a typed declaration.
+
+### Independent exercise and evidence
+
+Pick one Express-specific middleware or response method and describe how you would replace it using a Nest abstraction or Fastify-compatible plugin. Record adapter type and the behavior a regression test must preserve. Do not claim benchmark improvements without measurement.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** The app uses Nest's default HTTP platform even though tests expect Fastify.
+2. **Diagnose:** Identify the module, provider, request stage, or lifecycle owner responsible for the symptom.
+3. **Repair:** Nest's Fastify adapter must be provided explicitly when the teaching app promises Fastify behavior.
+4. **Regression:** Start the real application, inspect its adapter type and issue a GET /health request.
+5. **Trust boundary:** Keep the example loopback-only; do not expose its unauthenticated endpoints publicly.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-01-06` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.01.06" labId="lab.node.nestjs-fastify-adapter" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-01-06"]} interactive={false} />
+
+## Reflect
+
+Why does the wrong behavior survive a superficial code review? What observable assertion would detect it reliably after a Nest or TypeScript major upgrade? Which aspect still requires a true service integration test rather than a class-only unit test?
+
+## Official references
+
+- [Canonical Nest documentation](https://docs.nestjs.com/)
+- [Focused Nest documentation](https://docs.nestjs.com/techniques/performance)

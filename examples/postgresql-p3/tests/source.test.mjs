@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync,existsSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {checkLabParity,extractSqlFences,inspectExtendedPostgresDrafts} from '../scripts/verify-source.mjs';
@@ -51,4 +51,14 @@ test('P10 extended PostgreSQL lessons retain applied walkthrough and independent
    assert.doesNotMatch(mdx,/<LabGate\b/,id);
   }
  }
+});
+
+test('provisional performance copies never count as published P3 source lessons',()=>{
+ const report=inspectExtendedPostgresDrafts(),rows=report.items.filter(t=>t.id.startsWith('12.04.'));
+ assert.equal(rows.length,8);
+ const adopted=existsSync(new URL('../../../docs/release-evidence/automated-batch-02.json',import.meta.url));
+ assert.ok(rows.every(t=>t.publication===(process.env.ACADEMY_PERFORMANCE_OFFLINE==='YES'?'review-fixture':adopted?'published':'draft')));
+ const operationsAdopted=existsSync(new URL('../../../docs/release-evidence/automated-batch-03.json',import.meta.url));
+ assert.ok(report.items.filter(t=>t.id.startsWith('12.05.')).every(t=>t.publication===(operationsAdopted?'published':'draft')));
+ assert.equal(report.readyToPublish,false);
 });

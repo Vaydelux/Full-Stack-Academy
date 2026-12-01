@@ -1,0 +1,26 @@
+/** Authenticate prior dossier archive, compile every candidate, export preview-only content. */
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createRequire} from 'node:module';
+import {execFileSync} from 'node:child_process';
+import {topicPlan} from './late-topic-exercises.mjs';
+import {buildCandidate,compileCandidate,phaseBounds,hash} from './late-candidate-wave31.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url)),read=p=>readFileSync(join(root,p),'utf8'),require=createRequire(import.meta.url);
+const [phase,out,...extra]=process.argv.slice(2);assert.ok(Object.hasOwn(phaseBounds,phase)&&out&&!extra.length);assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.RUNNER_OS,'Linux');const head=process.env.GITHUB_SHA,prior='f60cae246be810b829c978f33ba6bc0c33e76226',run=46488117459,api='repos/Vaydelux/Full-Stack-Academy/actions';
+const git=(...a)=>execFileSync('git',a,{cwd:root,encoding:'utf8',maxBuffer:32*1024*1024}),gh=p=>execFileSync('gh',['api',p],{timeout:120000,maxBuffer:64*1024*1024}),json=p=>JSON.parse(gh(p));assert.equal(git('rev-parse','HEAD').trim(),head);git('merge-base','--is-ancestor',prior,head);
+const [id,digest]={P5:[15410673076,'918c0b1ad7b948e57b558d5cdd1558d27387f3f28c2273b802e60d9212a6c567'],P6:[15411036616,'9c656947b38b67b4dafe6c7c048db2a1a5b592e2e62c3984111ab4a97bdaef5b'],P7:[15410922766,'e55b541d5dd4d9e8cd221adfd9ea9ae9d4301d84bdd4b43613fc6b9b6524a33f']}[phase],name='wave29-adoption-dossiers-'+phase;
+const s=json(api+'/runs/'+run);assert.equal(s.head_sha,prior);assert.equal(s.conclusion,'success');const jobs=json(api+'/runs/'+run+'/jobs?per_page=100').jobs;assert.equal(jobs.length,3);assert.ok(jobs.every(j=>j.conclusion==='success'&&j.head_sha===prior));assert.ok(jobs.some(j=>j.name==='phase ('+phase+')'));
+const a=json(api+'/artifacts/'+id);assert.equal(a.name,name);assert.equal(a.digest,'sha256:'+digest);assert.equal(a.expired,false);assert.equal(a.workflow_run.head_sha,prior);assert.equal(a.workflow_run.id,run);const zip=gh(api+'/artifacts/'+id+'/zip');assert.equal(hash(zip),digest);const archive=join(process.env.RUNNER_TEMP,'dossiers-'+phase+'.zip');writeFileSync(archive,zip,{flag:'wx'});
+const [min,max,count]=phaseBounds[phase],catalog=JSON.parse(read('data/curriculum.json')),topics=catalog.lessons.filter(t=>Number(t.id.slice(0,2))>=min&&Number(t.id.slice(0,2))<=max&&t.id!=='15.02.04').sort((a,b)=>a.id.localeCompare(b.id));assert.equal(topics.length,count);const modules=[...new Set(topics.map(t=>t.moduleId))];
+const files=['phase.json',...modules.map(m=>m+'/module.json'),...topics.flatMap(t=>[t.moduleId+'/'+t.id+'.json',t.moduleId+'/'+t.id+'.mdx'])].sort();
+assert.deepEqual(execFileSync('unzip',['-Z1',archive],{encoding:'utf8'}).trim().split('\n').sort(),files);
+const extract=p=>execFileSync('unzip',['-p',archive,p],{maxBuffer:4*1024*1024}),summary=JSON.parse(extract('phase.json'));assert.equal(summary.commit,prior);assert.equal(summary.phase,phase);assert.equal(summary.topics,count);assert.equal(summary.publicationApproved,false);assert.equal(summary.applicable,false);assert.deepEqual(summary.modules.map(m=>m.module),modules);
+const loader=createRequire(require.resolve('@mdx-js/loader')),{compile}=await import(pathToFileURL(loader.resolve('@mdx-js/mdx')).href);
+mkdirSync(out);const rows=[];for(const m of summary.modules){assert.deepEqual(JSON.parse(extract(m.module+'/module.json')),m);assert.deepEqual(m.topics.map(t=>t.id),topics.filter(t=>t.moduleId===m.module).map(t=>t.id));}
+for(const topic of topics){
+ const prefix=topic.moduleId+'/'+topic.id,original=extract(prefix+'.mdx'),dossier=extract(prefix+'.json'),item=summary.modules.find(m=>m.module===topic.moduleId).topics.find(t=>t.id===topic.id);assert.equal(hash(original),item.manuscriptSha256);assert.equal(hash(dossier),item.dossierSha256);const plan=topicPlan(topic.id);assert.equal(original.toString('utf8'),read(plan.source));const c=buildCandidate(topic,original.toString('utf8'),JSON.parse(dossier),plan),result=await compileCandidate(c,compile);
+ const dir=join(out,topic.id);mkdirSync(dir);const assets={'lesson.mdx':c.article,'manuscript.mdx':c.source,'workbook.md':c.workbook,'contract.json':JSON.stringify(c.contract,null,2)+'\n'};const entries=[];for(const [p,b] of Object.entries(assets)){writeFileSync(join(dir,p),b,{flag:'wx'});entries.push({path:p,sha256:hash(b)});}rows.push({id:topic.id,title:topic.title,moduleId:topic.moduleId,files:entries,questions:c.contract.questions.length,remaining:c.contract.remaining.length,...result,publicationApproved:false});
+}
+assert.equal(rows.length,count);writeFileSync(join(out,'manifest.json'),JSON.stringify({schemaVersion:1,commit:head,phase,topics:rows,sourceArtifact:{id,digest:'sha256:'+digest,run,commit:prior},compiledTopics:count,publicationApproved:false,creditEnabled:false,applicable:false},null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({phase,topics:count,files:count*4+1,questions:rows.reduce((n,r)=>n+r.questions,0),codeBlocks:rows.reduce((n,r)=>n+r.preservedCodeBlocks,0),publicationApproved:false}));

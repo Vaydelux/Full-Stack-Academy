@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.nestjs-health-endpoints",
+  "lessonId": "11.04.07",
+  "title": "NestJS practice: Health endpoints",
+  "runtime": "node-24-nestjs-12-typescript-6",
+  "starter": "labs/nestjs-health-endpoints/starter/solution.ts",
+  "solution": "labs/nestjs-health-endpoints/solution/solution.ts",
+  "tests": "labs/nestjs-health-endpoints/solution.test.mjs",
+  "expected": "With a failed dependency, /live stays 200 while /ready returns HTTP 503.",
+  "security": "Avoid leaking internal hostnames or diagnostic credentials in public health responses.",
+  "status": "authored",
+  "verify": [
+    "npm run lab:nestjs-11-04-07"
+  ]
+}

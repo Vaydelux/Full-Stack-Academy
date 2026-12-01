@@ -1,0 +1,1 @@
+export const solve=(db,tenant,name,sort)=>{if(!['asc','desc'].includes(sort))throw Error('sort denied');return db.prepare('SELECT name FROM profiles WHERE tenant=? AND name=? ORDER BY name '+sort).all(tenant,name).map(x=>x.name);};

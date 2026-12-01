@@ -1,0 +1,2 @@
+import test from 'node:test';import {assert,execFile,spawn,DatabaseSync,cid,http,docker,sql,actor,denied,redis,redisAs,until,server,send,messages} from './fixture.mjs';
+test("21.02.05 Abort propagates to actual hanging HTTP connection",{timeout:90000},async()=>{let observed=false;await server((q,s)=>{s.on('close',()=>{observed=true});},async u=>{await assert.rejects(()=>fetch(u,{signal:AbortSignal.timeout(200)}),e=>e.name==='TimeoutError');await until(()=>observed);});});

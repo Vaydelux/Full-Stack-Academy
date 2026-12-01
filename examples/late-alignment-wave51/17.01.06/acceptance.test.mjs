@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
+import {writeFile,readFile,readdir,open} from 'node:fs/promises';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+const temp=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy51-'));try{await work(dir)}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {resume}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("17.01.06 Cursor replay after disconnected stream",{timeout:15000},async()=>{const seen=new Set([1,2]);await server((req,res)=>{if(req.headers['last-event-id']==='2'){res.end('[{"id":2},{"id":3}]')}else{res.end('[{"id":99}]')}},async u=>{assert.equal(await resume(u,2,seen),3);assert.deepEqual([...seen],[1,2,3])})});

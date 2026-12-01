@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reconcilePublishedInventory } from './reconcile-published.mjs';
+import { hasPrismaAdoptionProvenance } from '../../../scripts/prisma-adoption-provenance.mjs';
+import { hasRemainingProvenance } from '../../../scripts/remaining-persistence-provenance-wave28.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const modules=[
@@ -26,6 +28,13 @@ export function extractFences(content,language){
 export function matchesExerciseFiles(article,language,starter,solution){
  const snippets=extractFences(article,language);
  return snippets.length===2 && snippets[0]===starter.trim() && snippets[1]===solution.trim();
+}
+/** A retained draft remains unverified; only its exact independently qualified counterpart can be integrated. */
+export function inspectP4Integration(id,published,readFile,hasFile){
+ const body='src/content/lessons/'+id+'.mdx',meta='src/content/lessons/'+id+'.meta.json';
+ if(!published)return !hasFile(body)&&!hasFile(meta);
+ if(!hasFile(body)||!hasFile(meta))return false;
+ try{const m=JSON.parse(readFile(meta));return m.id===id&&(hasPrismaAdoptionProvenance(m,readFile)||hasRemainingProvenance(m,readFile));}catch{return false;}
 }
 export function inspectP4Manuscripts(){
  const issues=[],records=[];
@@ -127,11 +136,8 @@ export function inspectP4Manuscripts(){
      problem(id,'Missing explicit negative/manual runtime evidence gate');
     if(['14.03','14.04'].includes(mod.id)&&lab.requiresTwoAuthenticatedUsers!==true)
      problem(id,'RLS/Storage demo must require two authenticated test users');
-    if(publishedIds.has(id))problem(id,'Unverified P4 draft registered as published');
-    if(/<LabGate\b|<script\b|dangerouslySetInnerHTML/i.test(article)||
-       exists('src/content/lessons/'+id+'.mdx')||
-       exists('src/content/lessons/'+id+'.meta.json'))
-     problem(id,'Unverified or unsafe lesson accidentally published');
+    if(!inspectP4Integration(id,publishedIds.has(id),read,exists))problem(id,'Missing exact automated qualification or unexpected P4 projection');
+    if(/<LabGate\b|<script\b|dangerouslySetInnerHTML/i.test(article))problem(id,'Unsafe retained P4 manuscript');
     records.push({id,title:row.title,slug,language,moduleId:mod.id,status:'draft-unverified'});
    }catch(error){problem(id,error.message);}
   }

@@ -1,0 +1,1 @@
+export async function search(db,tenant,revision,cursor){return (await db.query("SELECT id FROM docs WHERE to_tsvector('simple',body) @@ plainto_tsquery('simple','academy') ORDER BY id LIMIT 1 OFFSET $1",[cursor?.offset??0])).rows.map(x=>x.id)}

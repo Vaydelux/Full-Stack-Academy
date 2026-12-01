@@ -1,0 +1,123 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Find and remove duplicated form state, stale previews, and uncontrolled-to-controlled mismatches.","Type, reset and programmatically update the field; preview and submitted payload must be consistent, with no independent useState shadow.","Treat displayed form previews as user content; React text interpolation escapes text, while innerHTML would introduce an XSS risk."]} />
+
+## The problem we're solving
+
+A title preview reads a separate useState variable, while the submit handler reads React Hook Form's registered field. Typing changes one value and submitting sends another.
+
+**What breaks in the learner starter:** Separate useState preview and RHF input values drift after reset or programmatic update.
+
+## Build the mental model
+
+React Hook Form owns registered values. useWatch observes form state without introducing another writable duplicate source.
+
+**Predict before coding:** Typing must update both preview and submitted payload from the same registered field value. Reset should clear both.
+
+**Scope:** This lesson demonstrates React Hook Form 7 and React 19 in a local educational exercise. The companion loopback Task API is unauthenticated and in-memory. The published lab includes a deliberately faulty starter and a tested instructor solution; neither substitutes for production authorization.
+
+## Prerequisites and preflight
+
+Review the canonical prerequisites and install the isolated React exercise dependencies with `npm ci --prefix examples/forms-query-vertical/react-client`. The published starter and solution are in `labs/forms-query-form-state-bug-hunt/`. Run `npm run lab:forms-query-form-state-bug-hunt` locally. The starter intentionally fails a behavior assertion; repair it and compare with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the red starter" file="labs/forms-query-form-state-bug-hunt/starter/solution.tsx" expected="Separate useState preview and RHF input values drift after reset or programmatic update.">
+
+```tsx
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+export default function PreviewForm(){
+ const [preview,setPreview]=useState('Saved title');
+ const {register,handleSubmit}=useForm<{title:string}>({defaultValues:{title:''}});
+ return <form onSubmit={handleSubmit(console.log)}>
+  <label>Title<input {...register('title')}/></label>
+  <p>Preview: {preview}</p><button onClick={()=>setPreview('Changed')}>Change preview</button>
+  <button type="submit">Save</button>
+ </form>;
+}
+```
+
+**Observe:** A title preview reads a separate useState variable, while the submit handler reads React Hook Form's registered field. Typing changes one value and submitting sends another.
+
+</LessonStep>
+
+<LessonStep number={2} title="Apply the instructor repair" file="labs/forms-query-form-state-bug-hunt/solution/solution.tsx" expected="Typing must update both preview and submitted payload from the same registered field value. Reset should clear both.">
+
+```tsx
+import { useForm, useWatch } from 'react-hook-form';
+export default function PreviewForm(){
+ const {register,handleSubmit,control,reset,setValue}=useForm<{title:string}>({defaultValues:{title:''}});
+ const preview=useWatch({control,name:'title',defaultValue:''});
+ return <form onSubmit={handleSubmit(console.log)}>
+  <label htmlFor="preview-title">Title</label><input id="preview-title" {...register('title',{required:true})}/>
+  <p aria-live="polite">Preview: {preview}</p>
+  <button type="button" onClick={()=>setValue('title','Suggested title',{shouldDirty:true})}>Use suggested title</button>
+  <button type="button" onClick={()=>reset({title:''})}>Reset</button>
+  <button type="submit">Save</button>
+ </form>;
+}
+```
+
+**Why:** React Hook Form owns registered values. useWatch observes form state without introducing another writable duplicate source.
+
+</LessonStep>
+
+<LessonStep number={3} title="Verify behavior at the real boundary" file="labs/forms-query-form-state-bug-hunt/lab.json" expected="Type, reset and programmatically update the field; preview and submitted payload must be consistent, with no independent useState shadow.">
+
+**Acceptance scenario:** Type, reset and programmatically update the field; preview and submitted payload must be consistent, with no independent useState shadow.
+
+**Debug the failure:** reproduce the bad behavior in the starter, make the smallest correction, then repeat the positive case and a genuinely failing negative case. This must be automated using real RHF/React packages and a DOM harness before the lesson is published.
+
+**Trust boundary:** Treat displayed form previews as user content; React text interpolation escapes text, while innerHTML would introduce an XSS risk.
+
+</LessonStep>
+
+<Misconception claim="Separate useState preview and RHF input values drift after reset or programmatic update." correction="React Hook Form owns registered values. useWatch observes form state without introducing another writable duplicate source." />
+
+<KnowledgeCheck question="Typing, applying a suggestion and resetting update different previews. What is the root cause?" choices={["The list needs pagination.","The preview requires server rendering.","Multiple writable copies of the same form value.","The title needs a higher retry count."]} correctIndex={2} explanation="Derive the preview from the registered field via useWatch rather than maintaining a shadow copy." misconception="Separate useState preview and RHF input values drift after reset or programmatic update." lessonId="09.02.08" />
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** Separate useState preview and RHF input values drift after reset or programmatic update.
+2. **Diagnose:** Locate who owns the current value, where it is transformed, and which effect or async boundary can invalidate assumptions.
+3. **Repair:** Find and remove duplicated form state, stale previews, and uncontrolled-to-controlled mismatches.
+4. **Regression:** Type, reset and programmatically update the field; preview and submitted payload must be consistent, with no independent useState shadow.
+5. **Operational boundary:** Treat displayed form previews as user content; React text interpolation escapes text, while innerHTML would introduce an XSS risk.
+
+## Production decision guide: derive previews from the form
+
+A preview is a view of the current title, not an independent source of editable state. When the registered RHF input owns the title, use `useWatch` (or an appropriate `watch` subscription) to render it, and `setValue` to apply a suggestion to that same field. An extra `useState` copy can drift after reset, programmatic updates or rerenders.
+
+| Action | Single source of truth | Typical bug |
+| --- | --- | --- |
+| Type title | Registered field value | Preview uses stale component state |
+| Apply suggestion | One `setValue` update | Submission sends older title |
+| Reset form | RHF default baseline | Shadow preview remains |
+| Submit | `handleSubmit` data | Confirmation differs from sent value |
+
+**Independent exercise:** Type a title, activate the suggested title, submit, then reset. After each action, record expected input and preview values. Explicitly distinguish the current draft from the last submitted result; these values can legitimately have different lifetimes.
+
+**Security boundary:** User-provided preview text belongs in React text interpolation, not HTML injection. Unified state fixes consistency bugs; it does not establish that a server accepted a record. Revalidate submitted values at the HTTP boundary.
+
+## Applied debugging clinic
+
+Build a state trace for input, preview and last submitted value after typing, suggestion, submit and reset. Input and preview should agree; the last submitted result may legitimately differ after a new edit. Do not copy the submitted result back into the current draft unless the workflow explicitly requires it.
+
+**Evidence to record:** the initial state, action, observed result, expected result and smallest repair. Explain whether the defect belongs to the form, rendered widget, or HTTP boundary. Re-run the original failing interaction after the repair.
+
+## Guided local lab
+
+Run the published `labs/forms-query-form-state-bug-hunt/` exercise using `npm run lab:forms-query-form-state-bug-hunt`. The starter must fail its intended behavior test and the instructor solution must pass. Browser validation and server authorization remain separate.
+
+<LabGate lessonId="09.02.08" labId="lab.react.forms-query-form-state-bug-hunt" commands={["npm run lab:forms-query-form-state-bug-hunt","npm run test:labs"]} interactive={false} />
+
+## Reflect
+
+What did the learner believe to be the source of truth before the repair? What user-visible state would diverge under failure, cancellation or a stale server response?
+
+## Official references
+
+- [Primary official reference](https://react-hook-form.com/docs/useform/formstate)
+- [Supporting official reference](https://react-hook-form.com/docs/usewatch)

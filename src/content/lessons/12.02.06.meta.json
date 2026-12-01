@@ -1,0 +1,40 @@
+{
+  "id": "12.02.06",
+  "title": "Check and unique constraints",
+  "description": "A CHECK constraint validates each row's invariant. An expression unique index can enforce case-insensitive uniqueness within one tenant.",
+  "trackId": "12",
+  "moduleId": "12.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.02.05"
+  ],
+  "objectives": [
+    "A CHECK constraint validates each row's invariant. An expression unique index can enforce case-insensitive uniqueness within one tenant.",
+    "The nonnegative quantity CHECK rejects impossible inventory and the unique expression index normalizes the SKU comparison by lowercasing before enforcing tenant-scoped uniqueness.",
+    "CHECK treats NULL as unknown; NOT NULL must be explicit. Case-folding behavior may vary with collation and Unicode; define a normalized SKU policy before using this as a production identifier."
+  ],
+  "labId": "lab.node.postgresql-12-02-06",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/indexes-expressional.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

@@ -1,0 +1,154 @@
+name: Wave 62 unified source and reviewer evidence candidate full regression
+on:
+  push:
+    branches: [qualification/wave62-release-review-candidate]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave62-candidate-integrity.mjs "$RUNNER_TEMP/evidence"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave62-candidate-integrity
+          path: ${{ runner.temp }}/evidence/review-candidate-integrity.json
+          if-no-files-found: error
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [test, lint, typecheck, 'test:curriculum-readiness', 'audit:release:workspaces']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: |
+          set -euo pipefail
+          npm run "${{ matrix.suite }}" 2>&1 | tee "$RUNNER_TEMP/quality.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wave61-quality-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/quality.log
+          if-no-files-found: error
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          node --test tests/wave55-route-audit.test.mjs
+          npm audit --audit-level=high
+          node -e 'const s=require("node:fs").readFileSync("src/app/learn/[lessonId]/page.tsx","utf8");require("node:assert/strict").ok(s.includes("mb-5 text-xs text-slate-500 dark:text-slate-400"))'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run verify:content
+          npm run checkpoint:check
+          npm run build
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          tar --exclude=.next/cache -czf "$RUNNER_TEMP/next-build.tgz" .next
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave55-production-build
+          path: ${{ runner.temp }}/next-build.tgz
+          if-no-files-found: error
+          retention-days: 7
+  routes:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium,firefox]
+        shard: [0,1,2,3,4,5]
+    env:
+      ENGINE: ${{ matrix.engine }}
+      SHARD: ${{ matrix.shard }}
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave55-production-build
+          path: ${{ runner.temp }}/build
+      - run: |
+          set -euo pipefail
+          tar -xzf "$RUNNER_TEMP/build/next-build.tgz"
+          browser="$RUNNER_TEMP/browser"
+          mkdir "$browser"
+          (cd "$browser"; printf '{"private":true}\n' > package.json; npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1 axe-core@4.14.1; npm audit --audit-level=high; npm ci --ignore-scripts --no-audit --no-fund; ./node_modules/.bin/playwright install --with-deps "$ENGINE")
+          export ACADEMY_BROWSER_ROOT="$browser" ACADEMY_BASE_URL=http://127.0.0.1:4319
+          npm run start -- --hostname 127.0.0.1 --port 4319 > "$RUNNER_TEMP/next.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for i in {1..90}; do if curl --fail --silent "$ACADEMY_BASE_URL/learn" >/dev/null; then ready=1; break; fi; sleep 1; done
+          test "$ready" = 1
+          node scripts/wave55-route-audit.mjs "$ENGINE" "$SHARD" "$RUNNER_TEMP/route-audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wave55-route-${{ matrix.engine }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/route-audit.json
+          if-no-files-found: error
+          retention-days: 30
+  aggregate:
+    needs: [routes,quality,evidence]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave55-route-*
+          path: ${{ runner.temp }}/routes
+      - run: node scripts/wave55-route-audit-assemble.mjs "$RUNNER_TEMP/routes" "$RUNNER_TEMP/full-route-audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wave55-full-curriculum-route-audit
+          path: |
+            ${{ runner.temp }}/full-route-audit.json
+            ${{ runner.temp }}/manual-target-groups.json
+          if-no-files-found: error
+          retention-days: 30

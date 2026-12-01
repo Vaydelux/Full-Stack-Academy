@@ -1,0 +1,47 @@
+name: Strict root dependency audit without exceptions
+on:
+  push:
+    branches: [publication/p1-review-handoff]
+    paths:
+      - 'docs/qualification-wave.json'
+      - '.github/workflows/strict-root-audit.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/audit-dependencies.mjs'
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [runtime, all]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Audit exact lock without exceptions
+        env:
+          SCOPE: ${{ matrix.scope }}
+        run: |
+          set -euo pipefail
+          args=(--json --audit-level=high)
+          if [[ "$SCOPE" == runtime ]]; then args+=(--omit=dev); fi
+          set +e
+          npm audit "${args[@]}" > "$RUNNER_TEMP/strict-audit.json"
+          status=$?
+          set -e
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";import {validateRootAudit} from "./scripts/root-audit-report.mjs";const report=validateRootAudit({status:Number(process.argv[1]),stdout:fs.readFileSync(process.argv[2],"utf8")});console.log(JSON.stringify(report.metadata.vulnerabilities));assert.equal(report.metadata.vulnerabilities.high,0);assert.equal(report.metadata.vulnerabilities.critical,0);assert.equal(Number(process.argv[1]),0);' "$status" "$RUNNER_TEMP/strict-audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strict-root-audit-${{ matrix.scope }}-${{ github.sha }}
+          path: ${{ runner.temp }}/strict-audit.json
+          if-no-files-found: error
+          retention-days: 7

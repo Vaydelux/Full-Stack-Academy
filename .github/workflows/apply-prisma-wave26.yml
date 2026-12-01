@@ -1,0 +1,83 @@
+name: Wave 26 integrate verified Prisma batch into draft PR
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/apply-prisma-wave26.yml'
+      - 'scripts/apply-qualified-prisma-wave26.mjs'
+      - 'scripts/persistence-wave24-evidence.mjs'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: academy-prisma-batch-04-integration
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - run: node scripts/apply-qualified-prisma-wave26.mjs download "$RUNNER_TEMP/adoption"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Validate the actual draft integration
+        run: |
+          set -euo pipefail
+          node scripts/apply-qualified-prisma-wave26.mjs stage "$RUNNER_TEMP/adoption"
+          npm ci
+          npm run verify:content
+          npm run checkpoint:check
+          npm run lint
+          npm run typecheck
+          npm run build
+          node scripts/apply-qualified-prisma-wave26.mjs verify "$RUNNER_TEMP/adoption"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-prisma-integration-${{ github.sha }}
+          path: ${{ runner.temp }}/adoption/
+          if-no-files-found: error
+          retention-days: 30
+  integrate:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-prisma-integration-${{ github.sha }}
+          path: ${{ runner.temp }}/adoption
+      - name: Fast-forward only the existing draft branch
+        run: |
+          set -euo pipefail
+          branch=refs/heads/qualification/integration-wave-10
+          test "$(git ls-remote origin "$branch" | cut -f1)" = "$GITHUB_SHA"
+          node scripts/apply-qualified-prisma-wave26.mjs stage "$RUNNER_TEMP/adoption"
+          node scripts/apply-qualified-prisma-wave26.mjs verify "$RUNNER_TEMP/adoption"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'feat: integrate 16 verified Prisma Setup and Data lessons (automated-qualified batch 04)'
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          git push origin "HEAD:$branch"
+          echo "Integrated draft branch commit: $(git rev-parse HEAD)"
+          echo "No merge or deployment performed."

@@ -1,0 +1,1 @@
+export async function report(db){return (await db.query('SELECT o.id,o.source,o.created_at,sum(i.amount)::int total FROM orders o JOIN items i ON i.order_id=o.id JOIN touches t ON t.order_id=o.id GROUP BY o.id,o.source,o.created_at')).rows}

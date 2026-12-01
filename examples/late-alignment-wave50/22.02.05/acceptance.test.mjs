@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {createHash,createHmac,timingSafeEqual,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+import {DatabaseSync,backup} from 'node:sqlite';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {createServer} from 'node:http';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const disk=async work=>{const dir=await mkdtemp(join(tmpdir(),'academy50-'));try{await work(join(dir,'fixture.db'))}finally{await rm(dir,{recursive:true,force:true})}};
+const server=async(handler,work)=>{const s=createServer(handler);await new Promise((ok,no)=>{s.once('error',no);s.listen(0,'127.0.0.1',ok)});try{await work('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {handler}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("22.02.05 Conditional HTTP ETag and representation changes",async()=>{let body='one';await server(handler(()=>body),async url=>{const first=await fetch(url);const tag=first.headers.get('etag');assert.equal(await first.text(),'one');assert.equal((await fetch(url,{headers:{'if-none-match':tag}})).status,304);body='two';const changed=await fetch(url,{headers:{'if-none-match':tag}});assert.equal(changed.status,200);assert.equal(await changed.text(),'two');assert.notEqual(changed.headers.get('etag'),tag)});});

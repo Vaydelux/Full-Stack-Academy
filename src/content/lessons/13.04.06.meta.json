@@ -1,0 +1,41 @@
+{
+  "id": "13.04.06",
+  "title": "Migration ownership rules",
+  "description": "Prisma migrations and Supabase migrations both operate on the same PostgreSQL schema. Uncoordinated dual ownership can create drift, destructive changes and unreplayable environments.",
+  "trackId": "13",
+  "moduleId": "13.04",
+  "level": "Intermediate",
+  "estimatedMinutes": 70,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17",
+    "prisma": "7"
+  },
+  "prerequisites": [
+    "13.04.05"
+  ],
+  "objectives": [
+    "Prisma migrations and Supabase migrations both operate on the same PostgreSQL schema. Uncoordinated dual ownership can create drift, destructive changes and unreplayable environments.",
+    "Document table-by-table ownership: Prisma Migrate for selected application models, Supabase migrations for policy/platform SQL, with one reviewed pipeline applying each change in a controlled order.",
+    "Neither migrate deploy nor supabase db push is safe to call blindly against production. Current CLI versions, migration locks and rollback/forward-fix plans need independent review."
+  ],
+  "labId": "lab.node.persistence-13-04-06",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://supabase.com/docs/guides/local-development/database-migrations"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://supabase.com/docs/guides/api/securing-your-api"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

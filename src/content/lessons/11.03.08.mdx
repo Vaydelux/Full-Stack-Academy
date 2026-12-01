@@ -1,0 +1,133 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["A reusable projects feature should encapsulate service, controller and store token in an explicit Nest module.","Resolve ProjectsController from a real Nest module and replace the store token for tests.","An in-memory demo repository is not production persistence or multi-tenant authorization."]} />
+
+## The problem we're solving
+
+ProjectsController directly constructs its service, making the module hard to override. Building a domain feature demands more than a decorated controller. Real services have invariants, dependencies, persistence contracts and externally visible behavior. When any one layer owns work it cannot safely verify, the resulting application becomes difficult to test and may expose private state.
+
+## Build the mental model
+
+A reusable projects feature should encapsulate service, controller and store token in an explicit Nest module. Design the feature by drawing arrows from controller → application service → repository/port → persistence. Dependencies should point toward stable contracts; inbound HTTP is an adapter, not the business model. A real Nest module composes these pieces, while transaction boundaries belong near the persistence operation that must be atomic.
+
+**Prediction:** ProjectsController directly constructs its service, making the module hard to override. Name the exact state that differs after this failure, and who can observe it.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. An in-memory demo repository is not production persistence or multi-tenant authorization.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-reusable-project-module/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the domain-layer defect" file="labs/nestjs-reusable-project-module/starter/solution.ts" expected="ProjectsController directly constructs its service, making the module hard to override.">
+
+```ts
+import { Controller, Get, Module } from '@nestjs/common';
+export class ProjectsService { list() { return [{ id: 'p1' }]; } }
+@Controller('projects')
+export class ProjectsController {
+  private service = new ProjectsService(); // BUG: bypasses DI
+  @Get() list() { return this.service.list(); }
+}
+@Module({ controllers: [ProjectsController] })
+export class ProjectsModule {}
+```
+
+**Observation:** ProjectsController directly constructs its service, making the module hard to override. Notice where this source chooses the owning layer and what runtime assertion must fail.
+
+</LessonStep>
+
+<LessonStep number={2} title="Repair the domain boundary" file="labs/nestjs-reusable-project-module/solution/solution.ts" expected="A reusable projects feature should encapsulate service, controller and store token in an explicit Nest module.">
+
+```ts
+import { Controller, Get, Injectable, Module } from '@nestjs/common';
+export const PROJECT_STORE = Symbol('PROJECT_STORE');
+export interface ProjectStore { list(): { id: string }[]; }
+@Injectable()
+export class ProjectsService {
+  constructor(@InjectProjectStore() private readonly store: ProjectStore) {}
+  list() { return this.store.list(); }
+}
+// Explicit token decorator keeps the module's dependency boundary clear.
+import { Inject } from '@nestjs/common';
+function InjectProjectStore(): ParameterDecorator { return Inject(PROJECT_STORE); }
+@Controller('projects')
+export class ProjectsController {
+  constructor(private readonly service: ProjectsService) {}
+  @Get() list() { return this.service.list(); }
+}
+@Module({
+  providers: [ProjectsService, { provide: PROJECT_STORE, useValue: { list: () => [{ id: 'p1' }] } }],
+  controllers: [ProjectsController],
+  exports: [ProjectsService]
+})
+export class ProjectsModule {}
+```
+
+**Reasoning:** A reusable projects feature should encapsulate service, controller and store token in an explicit Nest module. An in-memory demo repository is not production persistence or multi-tenant authorization.
+
+</LessonStep>
+
+<LessonStep number={3} title="Qualify the real service contract" file="labs/nestjs-reusable-project-module/lab.json" expected="Resolve ProjectsController from a real Nest module and replace the store token for tests.">
+
+**Expected result:** Resolve ProjectsController from a real Nest module and replace the store token for tests.
+
+**Negative case:** Run the broken starter through the same dependency container, HTTP harness, or transaction test. Confirm a specific failed assertion caused by the bug, not a package-import failure.
+
+**Security and concurrency check:** An in-memory demo repository is not production persistence or multi-tenant authorization.
+
+</LessonStep>
+
+## Architecture trade-offs
+
+Directly constructing a service or returning a database entity can be tempting because it reduces boilerplate. It also hides dependency seams and blurs the trust boundary. The practical alternative is not to abstract everything; keep one small interface for a dependency that legitimately varies and enforce invariants in exactly one authoritative place. Favor explicit module imports/exports over globally available providers.
+
+- **Correctness invariant:** A reusable projects feature should encapsulate service, controller and store token in an explicit Nest module.
+- **Reproducible failure:** ProjectsController directly constructs its service, making the module hard to override.
+- **Acceptance evidence:** Resolve ProjectsController from a real Nest module and replace the store token for tests.
+- **Risk that remains:** An in-memory demo repository is not production persistence or multi-tenant authorization.
+
+In a multi-request system, repeat the test with two independent users and at least one failure after an intermediate operation. A UI test cannot prove a transaction rollback; only the real persistence adapter can.
+
+<Misconception claim="ProjectsController directly constructs its service, making the module hard to override." correction="A reusable projects feature should encapsulate service, controller and store token in an explicit Nest module." />
+
+<KnowledgeCheck question="How can a ProjectsModule be reused with a different storage implementation in a test?" choices={["Edit the controller source for every test.","Export every internal object globally.","Construct ProjectsService manually inside each route.","Override PROJECT_STORE while preserving the service and controller."]} correctIndex={3} explanation="The token and module boundary allow the adapter to change without rewriting consumers." misconception="ProjectsController directly constructs its service, making the module hard to override." lessonId="11.03.08" />
+
+## Applied engineering walkthrough
+
+The reusable feature module owns its controller, service and store provider registration. A runtime token lets the service depend on a port without knowing the storage implementation. Exporting the service permits other modules to consume a narrow interface while the controller remains a transport adapter. The in-memory store is intentionally static and not a real multi-tenant repository.
+
+### Diagnose the concrete failure
+
+Override PROJECT_STORE in a Nest testing module with a store that returns a distinctive project identifier. Resolve the service and confirm the override is used; then exercise GET /projects through a real app. The test must distinguish a provider override from a default hardcoded result. Close the test container and HTTP application.
+
+### Independent exercise and evidence
+
+Extend the design on paper with a project lookup method that accepts a verified workspace context. Specify the store contract, exported service and HTTP not-found behavior. Record the overridden result and one denied cross-workspace scenario planned for a real database integration test.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** ProjectsController directly constructs its service, making the module hard to override.
+2. **Diagnose:** Determine whether the bug belongs to a controller, injectable provider, repository, module export or transaction.
+3. **Repair:** A reusable projects feature should encapsulate service, controller and store token in an explicit Nest module.
+4. **Regression:** Resolve ProjectsController from a real Nest module and replace the store token for tests.
+5. **Trust boundary:** An in-memory demo repository is not production persistence or multi-tenant authorization.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-03-08` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.03.08" labId="lab.node.nestjs-reusable-project-module" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-03-08"]} interactive={false} />
+
+## Reflect
+
+What is the narrowest seam that should be replaceable in a test? What would fail if two requests overlap? Which case demands a real PostgreSQL connection instead of a local unit test, and how would you prove an error cannot leave a partial write?
+
+## Official references
+
+- [NestJS documentation](https://docs.nestjs.com/)
+- [Focused official reference](https://docs.nestjs.com/modules)

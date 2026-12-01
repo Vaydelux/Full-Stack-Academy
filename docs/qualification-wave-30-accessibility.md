@@ -1,0 +1,3 @@
+# Wave 30 reading contrast repair
+
+All twelve Wave 29 artifacts were inspected. Across 399 distinct reading routes and 798 viewport scans, the single violating rule was breadcrumb color contrast: foreground #62748e against #090a0f, observed 4.15:1 instead of required 4.5:1, with three affected nodes per scan (2,394 node findings). Initial Tab focus and horizontal reflow passed every scan. The shared reading and integrated breadcrumb class now uses slate-400 in dark mode, retaining the existing light-mode color. Rerun every shard and retain incomplete axe observations (prior: 736 aria-prohibited-attr and 280 color-contrast incomplete rule observations). Incomplete automated checks and manual screen-reader review are not waived. No release or deployment.

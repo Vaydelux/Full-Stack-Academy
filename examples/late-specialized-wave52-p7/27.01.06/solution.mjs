@@ -1,0 +1,1 @@
+export function app(db){return(q,s)=>{const t=q.headers.authorization==='Bearer a'?'a':null;if(!t){s.writeHead(401);return s.end('Denied')}const items=db.prepare('SELECT title FROM tasks WHERE tenant=?').all(t);s.setHeader('content-type','text/html');s.end('<h1>Workspace</h1>'+items.map(x=>'<p>'+x.title+'</p>').join(''))}}

@@ -1,0 +1,2 @@
+import test from 'node:test';import {assert,execFile,spawn,DatabaseSync,cid,http,docker,sql,actor,denied,redis,redisAs,until,server,send,messages} from './fixture.mjs';
+test("18.02.03 Provider adapter observes real SMTP success and connection failure",{timeout:90000},async()=>{assert.equal(await send('adapter-accepted','fixture'),'smtp-accepted');assert.equal((await messages()).total,1);docker('stop',cid);await assert.rejects(()=>send('unavailable','fixture'));});

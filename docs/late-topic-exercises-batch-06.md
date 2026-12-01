@@ -1,0 +1,3 @@
+# Late topic batch 06
+
+Verified 168 prior topics and P1/P2 regression at 4fb4e2f. Add 79 partial exercises: seven authorization topics (exclude historical 15.02.04), eight each for Docker, CI, Linux, frontend performance, scaling, architecture, modularity, distributed systems and enterprise administration. Docker runs actual digest-addressed local image build and container checks; Chromium runs real local browser probes, not full Core Web Vitals qualification. Other exercises distinguish real local transport/storage from models. Registry and verifier use catalog topic IDs for the historical exception. Full matrix retained to avoid unsafe evidence reuse. 247 mapped topics, 31 module jobs, pending qualification. No merge or deploy.

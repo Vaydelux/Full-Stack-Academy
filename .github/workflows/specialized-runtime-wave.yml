@@ -1,0 +1,53 @@
+name: Specialized runtime wave 09
+on:
+  push:
+    branches: [qualification/specialized-wave-09, publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/specialized-runtime-wave.yml'
+      - 'scripts/qualify-specialized-runtime.sh'
+      - 'scripts/specialized-runtime-receipts.mjs'
+      - 'tests/specialized-runtime-receipts.test.mjs'
+      - 'examples/p7-specialized-runtime/**'
+      - 'drafts/p7-platforms/lessons/25.**'
+      - 'drafts/integrations/lessons/18.03.**'
+permissions:
+  contents: read
+jobs:
+  specialized:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [search, analytics, vector, geo, clickhouse, hls, thumbnail]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Check fixture and receipt contracts
+        run: |
+          bash -n scripts/qualify-specialized-runtime.sh
+          bash -n examples/p7-specialized-runtime/media.sh
+          node --test tests/specialized-runtime-receipts.test.mjs
+      - name: Ensure media tools on disposable runner
+        if: ${{ matrix.suite == 'hls' || matrix.suite == 'thumbnail' }}
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Run bounded actual runtime fixture
+        run: bash scripts/qualify-specialized-runtime.sh "$SUITE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: specialized-${{ matrix.suite }}-${{ github.sha }}
+          path: ${{ runner.temp }}/specialized-${{ matrix.suite }}/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,40 @@
+{
+  "id": "12.05.02",
+  "title": "Replication and replicas",
+  "description": "Streaming replicas may lag or disappear. Production read routing needs explicit consistency requirements, role monitoring, and a failover strategy.",
+  "trackId": "12",
+  "moduleId": "12.05",
+  "level": "Intermediate",
+  "estimatedMinutes": 65,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17"
+  },
+  "prerequisites": [
+    "12.05.01"
+  ],
+  "objectives": [
+    "Streaming replicas may lag or disappear. Production read routing needs explicit consistency requirements, role monitoring, and a failover strategy.",
+    "On two disposable configured PostgreSQL servers, record primary and standby roles, sender/receiver status, WAL positions, observed replay lag and recovery behavior after an intentional safe failure.",
+    "An empty pg_stat_replication result on a standalone test server is not evidence of healthy replication. This module cannot auto-create a second PostgreSQL instance or prove failover safety."
+  ],
+  "labId": "lab.node.persistence-12-05-02",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://www.postgresql.org/docs/current/backup.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

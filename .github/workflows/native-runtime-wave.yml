@@ -1,0 +1,83 @@
+name: Native runtime wave 11
+on:
+  push:
+    branches: [qualification/integration-wave-10, qualification/specialized-wave-09, publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/native-runtime-wave.yml'
+      - 'examples/p7-native-runtime/**'
+      - 'scripts/qualify-native-runtime.sh'
+      - 'scripts/native-runtime-receipt.mjs'
+      - 'tests/native-runtime-receipt.test.mjs'
+      - 'drafts/p7-platforms/lessons/24.**'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: android
+            runner: ubuntu-24.04
+          - mode: ios
+            runner: macos-15
+          - mode: tauri-linux
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 55
+    env:
+      MODE: ${{ matrix.mode }}
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          bash -n scripts/qualify-native-runtime.sh
+          node --test tests/native-runtime-receipt.test.mjs
+      - uses: actions/setup-java@v4
+        if: ${{ matrix.mode == 'android' }}
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Configure Android command-line tools
+        if: ${{ matrix.mode == 'android' }}
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: 'platform-tools'
+      - name: Install Android SDK targets
+        if: ${{ matrix.mode == 'android' }}
+        run: |
+          set -euo pipefail
+          command -v sdkmanager
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          test -d "$ANDROID_HOME/platforms/android-36"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+      - name: Select Xcode 26
+        if: ${{ matrix.mode == 'ios' }}
+        run: |
+          set -euo pipefail
+          candidate=$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | sort | tail -n 1)
+          test -n "$candidate"
+          sudo xcode-select --switch "$candidate/Contents/Developer"
+          xcodebuild -version
+      - name: Install Tauri system dependencies
+        if: ${{ matrix.mode == 'tauri-linux' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev build-essential libssl-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xvfb xauth
+          rustup update stable --no-self-update
+          rustup default stable
+      - name: Build and qualify isolated native fixture
+        run: bash scripts/qualify-native-runtime.sh "$MODE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ matrix.mode }}-${{ github.sha }}
+          path: ${{ runner.temp }}/native-${{ matrix.mode }}/
+          if-no-files-found: warn
+          retention-days: 14

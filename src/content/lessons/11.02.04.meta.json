@@ -1,0 +1,41 @@
+{
+  "id": "11.02.04",
+  "title": "Interceptors and tracing",
+  "trackId": "11",
+  "moduleId": "11.02",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "description": "An interceptor should preserve the route result while adding a bounded response envelope or trace metadata. A handler returning a task remains visible in the intercepted result and contains a request trace ID.",
+  "labId": "lab.node.nestjs-interceptors-tracing",
+  "stack": {
+    "node": "24",
+    "nestjs": "12",
+    "typescriptNestjs": "6"
+  },
+  "prerequisites": [
+    "11.02.03"
+  ],
+  "objectives": [
+    "An interceptor should preserve the route result while adding a bounded response envelope or trace metadata.",
+    "A handler returning a task remains visible in the intercepted result and contains a request trace ID.",
+    "Do not echo access tokens, cookies, or private headers as tracing metadata."
+  ],
+  "rubric": [
+    "An interceptor should preserve the route result while adding a bounded response envelope or trace metadata.",
+    "A handler returning a task remains visible in the intercepted result and contains a request trace ID.",
+    "Do not echo access tokens, cookies, or private headers as tracing metadata."
+  ],
+  "sources": [
+    {
+      "label": "Primary official reference",
+      "url": "https://docs.nestjs.com/"
+    },
+    {
+      "label": "Supporting official reference",
+      "url": "https://docs.nestjs.com/interceptors"
+    }
+  ],
+  "reviewedAt": null,
+  "status": "authored",
+  "automatedQualifiedAt": "2026-11-28"
+}

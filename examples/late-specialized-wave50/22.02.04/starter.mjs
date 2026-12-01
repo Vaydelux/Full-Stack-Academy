@@ -1,0 +1,1 @@
+export async function list(query,tenant){const ps=(await query('SELECT id FROM projects WHERE tenant=$1 ORDER BY id',[tenant])).rows;return Promise.all(ps.map(async p=>({...p,n:(await query('SELECT count(*)::int n FROM tasks WHERE project=$1',[p.id])).rows[0].n})))}

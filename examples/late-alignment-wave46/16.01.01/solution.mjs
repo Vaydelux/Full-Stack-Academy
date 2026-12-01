@@ -1,0 +1,1 @@
+export const solve=(load)=>{const cache=new Map(),key=(t,i)=>JSON.stringify([t,i]);return {read:(tenant,id)=>{const k=key(tenant,id);if(!cache.has(k))cache.set(k,load(tenant,id));return cache.get(k);},invalidate:(tenant,id)=>cache.delete(key(tenant,id))};};

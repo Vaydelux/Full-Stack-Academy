@@ -10,12 +10,13 @@ import type { AccessTopic } from '../../../scripts/curriculum-access.mjs';
 export function DocShell({ children, active, section = 'learn', activeCategory, catalog = [] }: { children: ReactNode; active?: string; section?: 'learn' | 'reference'; activeCategory?: string; catalog?: readonly AccessTopic<CurriculumLesson>[] }) {
   const current = active ? lessonMap.get(active) : undefined;
   const currentTopics = current ? catalog.filter(item => item.moduleId === current.moduleId) : [];
-  const navLink = 'block min-w-0 break-words rounded-lg px-2.5 py-2 text-sm hover:bg-slate-100 focus-visible:outline-2 dark:hover:bg-white/5';
-  const activeClass = ' bg-cyan-500/10 font-semibold text-cyan-700 dark:text-cyan-300';
+  const navLink = 'block min-w-0 break-words rounded-lg px-2.5 py-2 text-sm focus-visible:outline-2';
+  const inactiveClass = ' text-slate-900 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800';
+  const activeClass = ' bg-cyan-50 font-semibold text-cyan-900 hover:bg-cyan-100 dark:bg-slate-800 dark:text-cyan-200 dark:hover:bg-slate-700';
   const navigation = section === 'reference' ? (
     <nav aria-label="Reference categories" className="space-y-1">
-      <Link href="/reference" aria-current={activeCategory==='all'?'page':undefined} className={navLink+(activeCategory==='all'?activeClass:'')}>All references</Link>
-      {referenceCategories.map(category => <Link key={category} href={'/reference?category='+encodeURIComponent(category)} aria-current={category===activeCategory?'true':undefined} className={navLink+(category===activeCategory?activeClass:'')}>{category}</Link>)}
+      <Link href="/reference" aria-current={activeCategory==='all'?'page':undefined} className={navLink+(activeCategory==='all'?activeClass:inactiveClass)}>All references</Link>
+      {referenceCategories.map(category => <Link key={category} href={'/reference?category='+encodeURIComponent(category)} aria-current={category===activeCategory?'true':undefined} className={navLink+(category===activeCategory?activeClass:inactiveClass)}>{category}</Link>)}
     </nav>
   ) : (
     <nav aria-label="Curriculum sections" className="space-y-3">
@@ -23,16 +24,16 @@ export function DocShell({ children, active, section = 'learn', activeCategory, 
         <Link href={'/learn/track/'+current.trackId} className="block px-2 text-xs font-semibold text-cyan-700 underline dark:text-cyan-300">{current.track}</Link>
         <h3 className="px-2 pt-2 text-sm font-bold">{current.module}</h3>
         <ul className="mt-2 space-y-1">
-          {currentTopics.map(item => <li key={item.id}><Link href={'/learn/'+item.id} aria-current={item.id===active?'page':undefined} className={navLink+(item.id===active?activeClass:'')}>
+          {currentTopics.map(item => <li key={item.id}><Link href={'/learn/'+item.id} aria-current={item.id===active?'page':undefined} className={navLink+(item.id===active?activeClass:inactiveClass)}>
             <span className="block text-xs text-slate-600 dark:text-slate-400">{item.id} · {item.access==='published'?'Published':item.access==='reading'?'Reading':'Planned'}</span>
             {item.title}
           </Link></li>)}
         </ul>
       </div>}
-      <Link href="/learn" className={navLink}>All curriculum topics</Link>
+      <Link href="/learn" className={navLink+inactiveClass}>All curriculum topics</Link>
       {TRACK_GROUPS.map(group => <details key={group.id} open={current ? group.trackIds.includes(current.trackId) : undefined} className="border-b border-slate-200 pb-2 dark:border-white/10">
-        <summary className="cursor-pointer rounded px-2 py-2 text-sm font-semibold">{group.name}</summary>
-        <ul className="mt-1 space-y-1">{group.trackIds.map(id=>{const track=trackMap.get(id);return track?<li key={id}><Link href={'/learn/track/'+id} className={navLink+(id===current?.trackId?activeClass:'')}>{track.title}</Link></li>:null;})}</ul>
+        <summary className="cursor-pointer rounded px-2 py-2 text-sm font-semibold text-slate-900 dark:text-slate-100">{group.name}</summary>
+        <ul className="mt-1 space-y-1">{group.trackIds.map(id=>{const track=trackMap.get(id);return track?<li key={id}><Link href={'/learn/track/'+id} className={navLink+(id===current?.trackId?activeClass:inactiveClass)}>{track.title}</Link></li>:null;})}</ul>
       </details>)}
     </nav>
   );
@@ -84,7 +85,7 @@ export function CodeBlock({ code, file }: { code: string; file?: string }) {
   return (
     <figure className="my-4 min-w-0 max-w-full overflow-hidden rounded-xl border border-slate-700 bg-[#0B0D14] text-slate-100">
       <figcaption className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2 font-mono text-xs text-slate-300"><span className="min-w-0 break-all">{file ?? 'Code example'}</span><CopyCodeButton code={code} /></figcaption>
-      <pre tabIndex={0} aria-label={file ? `Code: ${file}` : "Code example"} className="overflow-x-auto p-4 text-xs leading-6 sm:text-sm"><code>{code}</code></pre>
+      <div role="group" tabIndex={0} aria-label={file ? `Code: ${file}` : "Code example"} data-code-scroll className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-cyan-300"><pre className="p-4 text-xs leading-6 sm:text-sm"><code>{code}</code></pre></div>
     </figure>
   );
 }

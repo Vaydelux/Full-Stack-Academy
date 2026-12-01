@@ -1,0 +1,7 @@
+# Batch 02 integrated regression and advanced Prisma continuation
+
+Verified previous data run 46278561093 passed eight topics. P3 run 46278561305 failed on already integrated SQL targets and obsolete 338 baseline. The current P3 runner validates live files against retained source via inspectPublishedSql, binds receipts to the source fingerprint and index, and retains the old projection guard for draft modules. Current detached rehearsal checks non-applicable overlays; the P1 workflow now runs the full integrated offline/browser gate with separately provisioned Nest, SQL and distributed test databases. The legacy 338 rehearsal remains available only for the legacy baseline.
+
+Advanced additions: 13.03.05 real Prisma CLI schema diff and role grant denial; 13.03.06 exact red/green diagnostic wrapper with request correlation and real concurrent failed queries; 13.03.03 and .08 separate clean PostgreSQL migration history and catalog negative controls. No full topic qualification claimed. All 8 advanced topics now have at least partial runtime tests implemented, not all executed. No production access, no promotion. Count 410.
+
+Remaining: actual generated multi-schema client/dedicated audit role; separate development/shadow and repair migration workflow; monitoring exporter, pool wait and static typing evidence; all remaining persistence acceptance and independent review.

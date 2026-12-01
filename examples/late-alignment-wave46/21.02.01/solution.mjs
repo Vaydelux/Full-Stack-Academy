@@ -1,0 +1,1 @@
+import {errorBudget} from '../../p6-operations/labs.mjs';export const solve=(total,failed,target)=>total===0?{status:'insufficient',pass:false,remaining:null}:{status:'observed',...errorBudget(total,failed,target)};

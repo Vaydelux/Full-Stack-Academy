@@ -1,0 +1,1 @@
+import {verify} from 'node:crypto';export const solve=(key,p,now,read)=>{if(!verify(null,p.bytes,key,p.signature))return null;const c=JSON.parse(p.bytes.toString());return c.issuer==='fixture'&&c.audience==='academy'&&c.exp>now?read():null;};

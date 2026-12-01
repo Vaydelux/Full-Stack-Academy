@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {extractFences,matchesExerciseFiles,inspectP4Manuscripts} from '../scripts/verify-source.mjs';
+import {extractFences,matchesExerciseFiles,inspectP4Manuscripts,inspectP4Integration} from '../scripts/verify-source.mjs';
 const fence=String.fromCharCode(96).repeat(3);
 const article=(lang,a,b)=>fence+lang+'\n'+a+'\n'+fence+'\n'+fence+lang+'\n'+b+'\n'+fence;
 
@@ -49,4 +49,10 @@ test('P10 all eight Prisma and Supabase modules retain applied persistence walkt
   assert.equal((mdx.match(/\x60\x60\x60(\w+)\n[\s\S]*?\n\x60\x60\x60/g)||[]).length,2,id);
   assert.doesNotMatch(mdx,/<LabGate\b/,id);
  }
+});
+
+test('P4 source guard fails closed on missing or forged counterpart and unregistered files',()=>{
+ const id='13.01.01',meta='src/content/lessons/'+id+'.meta.json',body='src/content/lessons/'+id+'.mdx';
+ const files=new Map([[body,'fake article'],[meta,JSON.stringify({id,reviewedAt:null,automatedQualifiedAt:'2026-11-30'})]]),read=p=>{if(!files.has(p))throw Error('missing');return files.get(p);},exists=p=>files.has(p);
+ assert.equal(inspectP4Integration(id,true,read,exists),false);assert.equal(inspectP4Integration(id,false,read,exists),false);files.clear();assert.equal(inspectP4Integration(id,false,read,exists),true);assert.equal(inspectP4Integration(id,true,read,exists),false);
 });

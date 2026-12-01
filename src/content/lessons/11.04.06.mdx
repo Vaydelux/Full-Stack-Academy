@@ -1,0 +1,156 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["A cache interceptor must isolate verified tenant views and apply a finite TTL.","With two verified tenants, cached records never cross the tenant boundary and expire after TTL.","Only cache safe GET views; use bounded retention and never cache credentials or personalized failures."]} />
+
+## The problem we're solving
+
+A single path-only cache entry can return tenant A's response to tenant B. At this level, correctness must survive a process restart, a concurrent request, an unavailable dependency, or an unauthorized caller. An advanced Nest decorator is only useful when the test proves that its registration, runtime scope and error behavior match the intended design.
+
+## Build the mental model
+
+A cache interceptor must isolate verified tenant views and apply a finite TTL. Always identify the owner of state and the point where a failure becomes visible: at the DI container, on the socket, in the request interceptor, at shutdown or in a production health probe. A secure design is not merely a code style; it is the combination of runtime boundaries and a reproducible denial case.
+
+**Predict:** A single path-only cache entry can return tenant A's response to tenant B. Explain what fails under a second client, a shutdown event or a missing dependency.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Only cache safe GET views; use bounded retention and never cache credentials or personalized failures.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-caching-interceptors/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Demonstrate the broken advanced boundary" file="labs/nestjs-caching-interceptors/starter/solution.ts" expected="A single path-only cache entry can return tenant A's response to tenant B.">
+
+```ts
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
+import { of } from 'rxjs';
+@Injectable()
+export class TasksCacheInterceptor implements NestInterceptor {
+  private readonly cache = new Map<string, unknown>();
+  intercept(ctx: ExecutionContext, next: CallHandler) {
+    const req = ctx.switchToHttp().getRequest<{ url: string }>();
+    const cached = this.cache.get(req.url);
+    return cached === undefined ? next.handle() : of(cached); // BUG: path-only key
+  }
+}
+```
+
+**Failure to observe:** A single path-only cache entry can return tenant A's response to tenant B. Explain whether a second tenant, a failed connection, or a shutdown sequence exposes the problem.
+
+</LessonStep>
+
+<LessonStep number={2} title="Apply the versioned NestJS repair" file="labs/nestjs-caching-interceptors/solution/solution.ts" expected="A cache interceptor must isolate verified tenant views and apply a finite TTL.">
+
+```ts
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
+import { of } from 'rxjs';
+import { tap } from 'rxjs/operators';
+type Cached = { tenantId: string; until: number; value: unknown };
+@Injectable()
+export class TasksCacheInterceptor implements NestInterceptor {
+  private readonly cache = new Map<string, Cached>();
+  intercept(ctx: ExecutionContext, next: CallHandler) {
+    const req = ctx.switchToHttp().getRequest<{
+      url: string; method: string; user?: { tenantId?: string; userId?: string };
+    }>();
+    const tenantId = req.user?.tenantId;
+    if (typeof tenantId !== 'string' || !tenantId.trim()) return next.handle();
+    if (req.method !== 'GET') {
+      // Mutations invalidate only after a successful next emission, never on errors.
+      return next.handle().pipe(tap(() => {
+        for (const [key, entry] of this.cache) {
+          if (entry.tenantId === tenantId) this.cache.delete(key);
+        }
+      }));
+    }
+    const userId = req.user?.userId;
+    if (typeof userId !== 'string' || !userId.trim() ||
+        typeof req.url !== 'string' || !req.url.startsWith('/')) return next.handle();
+    // Include both identities: users within a tenant may have different permissions.
+    const key = JSON.stringify([tenantId, userId, req.url]);
+    const entry = this.cache.get(key);
+    if (entry) {
+      if (entry.until > Date.now()) return of(entry.value);
+      this.cache.delete(key);
+    }
+    return next.handle().pipe(tap(value => {
+      // Bounded cache: evict the oldest entry before admitting a new one.
+      if (!this.cache.has(key) && this.cache.size >= 100) {
+        const oldestKey = this.cache.keys().next().value;
+        if (oldestKey !== undefined) this.cache.delete(oldestKey);
+      }
+      this.cache.set(key, { tenantId, value, until: Date.now() + 1000 });
+    }));
+  }
+}
+```
+
+**Why it works:** A cache interceptor must isolate verified tenant views and apply a finite TTL. Only cache safe GET views; use bounded retention and never cache credentials or personalized failures.
+
+</LessonStep>
+
+<LessonStep number={3} title="Qualify real integrations and denial paths" file="labs/nestjs-caching-interceptors/lab.json" expected="With two verified tenants, cached records never cross the tenant boundary and expire after TTL.">
+
+**Positive contract:** With two verified tenants, cached records never cross the tenant boundary and expire after TTL.
+
+**Negative contract:** The source starter must fail an assertion because a single path-only cache entry can return tenant A's response to tenant B. The green solution must pass under an actual Nest testing module or socket/HTTP adapter where applicable.
+
+**Trust boundary:** Only cache safe GET views; use bounded retention and never cache credentials or personalized failures.
+
+</LessonStep>
+
+**Updated verification boundary:** Tenant isolation alone is not sufficient when users in one tenant have different permissions. The example now keys cached GET responses by both verified tenant and user IDs, bypasses caching without those identities, bounds the cache to 100 entries, expires responses after one second and invalidates that tenant's entries after successful mutations. In-memory caching remains a teaching example, not a distributed permissions-aware cache.
+
+## Operational and security review
+
+A green response from one synchronous unit test is not proof of production reliability. Review two independent request contexts, a malformed payload, an intentional dependency failure and a resource-release scenario. Do not expose a demo health endpoint or test gateway to the public internet. For anything that could send or store private data, use independently authenticated test principals and negative access checks.
+
+- **Design invariant:** A cache interceptor must isolate verified tenant views and apply a finite TTL.
+- **Observable regression:** A single path-only cache entry can return tenant A's response to tenant B.
+- **Acceptance:** With two verified tenants, cached records never cross the tenant boundary and expire after TTL.
+- **Remaining risk:** Only cache safe GET views; use bounded retention and never cache credentials or personalized failures.
+
+The lesson's instructor snippet demonstrates the mechanism but is not a deployable complete production server. Real deployment needs credential management, TLS, limits, structured logging, shutdown and isolation that are deliberately outside this individual exercise.
+
+<Misconception claim="A single path-only cache entry can return tenant A's response to tenant B." correction="A cache interceptor must isolate verified tenant views and apply a finite TTL." />
+
+<KnowledgeCheck question="Two users in one tenant have different resource permissions. What is wrong with a cache keyed only by URL and tenant?" choices={["It will necessarily use too much disk space.","It may serve one user's authorized view to another user.","It cannot store JSON.","It always expires before the next request."]} correctIndex={1} explanation="Cache identity must preserve the authorized view, not just the tenant and path." misconception="A single path-only cache entry can return tenant A's response to tenant B." lessonId="11.04.06" />
+
+## Applied engineering walkthrough
+
+A cache is derived state, not an authorization source. The example keys entries by verified tenant, verified user and URL, bounds entries and expires them after one second. It invalidates tenant entries on successful mutation emission. This local cache is not coherent across processes, cannot guarantee immediate permission revocation, and may repopulate stale data when an in-flight read finishes after invalidation. Do not cache sensitive responses without a policy.
+
+### Diagnose the concrete failure
+
+Compare two users within one tenant and two distinct tenants requesting the same URL. Confirm their cached values stay separate and that requests missing identity bypass caching. Test expiration and mutation failure. For a deeper concurrency case, hold an old GET until after a successful write and check whether it can repopulate stale data.
+
+### Independent exercise and evidence
+
+Design a versioned cache key or generation counter that prevents late reads from restoring invalidated entries. Describe how permission changes affect cache identity and invalidation. Record cache hits, misses, handler calls and expiry using deterministic test time where possible.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** A single path-only cache entry can return tenant A's response to tenant B.
+2. **Diagnose:** Find the responsible Nest container, socket, interceptor, test override or shutdown stage.
+3. **Repair:** A cache interceptor must isolate verified tenant views and apply a finite TTL.
+4. **Regression:** With two verified tenants, cached records never cross the tenant boundary and expire after TTL.
+5. **Safety constraint:** Only cache safe GET views; use bounded retention and never cache credentials or personalized failures.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-04-06` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.04.06" labId="lab.node.nestjs-caching-interceptors" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-04-06"]} interactive={false} />
+
+## Reflect
+
+Would this repair remain valid if there were two tenants, a stopped database or an interrupted deployment? Which test must run in a real Fastify adapter or WebSocket connection rather than by directly calling a class method? What is the smallest trustworthy negative case?
+
+## Official references
+
+- [NestJS documentation](https://docs.nestjs.com/)
+- [Focused official reference](https://docs.nestjs.com/techniques/caching)

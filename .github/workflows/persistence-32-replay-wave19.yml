@@ -1,0 +1,93 @@
+name: Wave 19 browser-only replay and 32-topic reconciliation
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/persistence-32-replay-wave19.yml'
+      - 'scripts/persistence-24-browser.mjs'
+      - 'scripts/persistence-32-reconcile.mjs'
+      - 'docs/persistence-32-wave19-artifacts.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      ACADEMY_PERSISTENCE_24: YES
+      ACADEMY_PERSISTENCE_32: YES
+      ENGINE: ${{ matrix.engine }}
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Install audited isolated browser
+        run: |
+          set -euo pipefail
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"; cd "$browser"
+          printf '{"name":"academy-candidate24-browser","version":"1.0.0","private":true}\n' > package.json
+          version=$(npm view playwright@1 version --json | node -e 'const fs=require("node:fs");const raw=JSON.parse(fs.readFileSync(0,"utf8"));const a=(Array.isArray(raw)?raw:[raw]).filter(x=>/^1\.\d+\.\d+$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));if(!a.length)throw Error("No browser candidate");process.stdout.write(a.at(-1))')
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
+          npm audit --audit-level=high --json > "$browser/npm-audit.json"
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps "$ENGINE"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Build exact combined candidate and check all routes
+        run: |
+          set -euo pipefail
+          export ACADEMY_PERSISTENCE_24_SOURCE="$(pwd -P)"
+          work="$RUNNER_TEMP/candidate24-worktree"
+          git worktree add --detach "$work" HEAD
+          trap 'cd "$ACADEMY_PERSISTENCE_24_SOURCE"; git worktree remove --force "$work"' EXIT
+          cd "$work"
+          npm ci
+          node scripts/persistence-24-candidate.mjs
+          npm run checkpoint:check
+          npm run build
+          npm run typecheck
+          node scripts/persistence-24-browser.mjs "$ENGINE"
+          test -s "$RUNNER_TEMP/candidate24-browser.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate24-browser-${{ matrix.engine }}
+          path: |
+            ${{ runner.temp }}/candidate24.json
+            ${{ runner.temp }}/candidate24-browser.json
+          if-no-files-found: error
+  reconcile:
+    needs: browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: candidate24-browser-*
+          path: ${{ runner.temp }}/fresh-browsers
+      - run: node scripts/persistence-32-reconcile.mjs "$RUNNER_TEMP/fresh-browsers" "$RUNNER_TEMP/reconciled-32"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: persistence-32-reconciled-${{ github.sha }}
+          path: ${{ runner.temp }}/reconciled-32/summary.json
+          if-no-files-found: error

@@ -1,0 +1,32 @@
+name: Wave 16 eighty topic evidence handoff
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - 'scripts/persistence-wave16-handoff.mjs'
+      - 'docs/persistence-wave15-artifacts.json'
+      - '.github/workflows/persistence-wave16-handoff.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  handoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/persistence-wave16-handoff.mjs "$RUNNER_TEMP/wave16-handoff"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: persistence-wave16-handoff-${{ github.sha }}
+          path: ${{ runner.temp }}/wave16-handoff/handoff.json
+          if-no-files-found: error
+          retention-days: 30

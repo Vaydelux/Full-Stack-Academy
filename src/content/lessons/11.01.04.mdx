@@ -1,0 +1,114 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Request-specific data must never be retained in a global singleton provider.","Create two independent request scopes and confirm the derived IDs are isolated.","Use Scope.REQUEST only when required; request-scoped providers increase allocation cost."]} />
+
+## The problem we're solving
+
+The service stores a previous request ID; concurrent users can observe another request's context. A team reviewing a NestJS service must understand *why* this is a failure, not merely memorize decorator names. This lesson isolates the failure in one short source file so the learner can compare the runtime contract before and after the change.
+
+## Build the mental model
+
+Request-specific data must never be retained in a global singleton provider. In NestJS 12, decorators register metadata used by the Nest runtime; the TypeScript class is not automatically a route or managed provider. A running application must still compose its modules, resolve dependencies, and handle failures at the actual HTTP or service boundary.
+
+**Predict:** Before reading the instructor solution, describe the client-visible response or container behavior when the broken starter is used. The service stores a previous request ID; concurrent users can observe another request's context.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Use Scope.REQUEST only when required; request-scoped providers increase allocation cost.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-dependency-injection-scopes/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the incorrect framework behavior" file="labs/nestjs-dependency-injection-scopes/starter/solution.ts" expected="The service stores a previous request ID; concurrent users can observe another request's context.">
+
+```ts
+import { Injectable } from '@nestjs/common';
+@Injectable() // BUG: singleton used for request-private context
+export class RequestIdentity {
+  private lastId = '';
+  set(id: string) { this.lastId = id; }
+  current() { return this.lastId; }
+}
+```
+
+**Observe:** The service stores a previous request ID; concurrent users can observe another request's context. Ask whether the bug comes from TypeScript syntax, dependency injection metadata, request processing, or server state. Test the *observable effect*, not a substring in source code.
+
+</LessonStep>
+
+<LessonStep number={2} title="Implement a focused NestJS repair" file="labs/nestjs-dependency-injection-scopes/solution/solution.ts" expected="Request-specific data must never be retained in a global singleton provider.">
+
+```ts
+import { Inject, Injectable, Scope } from '@nestjs/common';
+import { REQUEST } from '@nestjs/core';
+@Injectable({ scope: Scope.REQUEST })
+export class RequestIdentity {
+  constructor(@Inject(REQUEST) private readonly request: { headers: Record<string, string | undefined> }) {}
+  current() { return this.request.headers['x-request-id'] ?? 'missing'; }
+}
+```
+
+**Reasoning:** Request-specific data must never be retained in a global singleton provider. Use Scope.REQUEST only when required; request-scoped providers increase allocation cost. This repair does not imply that external users are authorized; it solves only the bounded lesson contract.
+
+</LessonStep>
+
+<LessonStep number={3} title="Prove both boundaries using the real Nest runtime" file="labs/nestjs-dependency-injection-scopes/lab.json" expected="Create two independent request scopes and confirm the derived IDs are isolated.">
+
+**Instructor acceptance:** Create two independent request scopes and confirm the derived IDs are isolated.
+
+**Negative test:** The learner starter must fail because the service stores a previous request ID; concurrent users can observe another request's context. This should be a semantic assertion failure after the application actually starts, not a missing package or misconfigured test runner.
+
+**Safety case:** Use Scope.REQUEST only when required; request-scoped providers increase allocation cost.
+
+</LessonStep>
+
+## Design alternatives and debugging strategy
+
+A quick workaround would hide the immediate symptom, but it would leave the original ownership or lifecycle error intact. Start by tracing the source that creates the Nest application and the providers registered in its module graph; then inspect the exact request path, active context, or emitted response affected by this lesson. Prefer an isolated test that can be run repeatedly without a live external database or credential.
+
+- **When it is appropriate:** Request-specific data must never be retained in a global singleton provider.
+- **When it is not enough:** If multiple requests, tenants, or worker processes are involved, test the same boundary under concurrency and treat incoming data as untrusted.
+- **How to confirm the repair:** Create two independent request scopes and confirm the derived IDs are isolated.
+- **What to document:** The expected failure code, verification command, dependency version, and whether a browser, HTTP, or service-layer test actually executed.
+
+<Misconception claim="The service stores a previous request ID; concurrent users can observe another request's context." correction="Request-specific data must never be retained in a global singleton provider." />
+
+<KnowledgeCheck question="Two overlapping requests see the same last-written ID stored on a singleton. Which change addresses the leak?" choices={["Increase the singleton cache lifetime.","Store the ID in a static field.","Disable concurrent requests.","Bind the request-specific value to a request context instead of shared mutable state."]} correctIndex={3} explanation="Per-request context prevents unrelated requests from overwriting each other's data." misconception="The service stores a previous request ID; concurrent users can observe another request's context." lessonId="11.01.04" />
+
+## Applied engineering walkthrough
+
+Singleton providers are shared by default; transient providers are created per consumer, while request-scoped providers are resolved for a request context. Request scope can propagate to dependent providers and increase allocation cost. Store shared stateless logic in singleton services, and keep identity/context request-bound. A correlation header identifies a trace only; it is not proof of a user's identity.
+
+### Diagnose the concrete failure
+
+Follow the REQUEST injection token in the solution. Exercise two separate request contexts with IDs A and B; intentionally interleave their work. Both must retain their own ID even after the other begins. The class-only result cannot establish how Nest creates contexts: use the existing container tests and later real overlapping HTTP calls.
+
+### Independent exercise and evidence
+
+Choose a scope for a stateless repository, an authenticated request principal and a per-consumer formatting helper. Justify each choice, including the effect of injecting a request-scoped dependency into another provider. Record which context produced each result.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** The service stores a previous request ID; concurrent users can observe another request's context.
+2. **Diagnose:** Identify the module, provider, request stage, or lifecycle owner responsible for the symptom.
+3. **Repair:** Request-specific data must never be retained in a global singleton provider.
+4. **Regression:** Create two independent request scopes and confirm the derived IDs are isolated.
+5. **Trust boundary:** Use Scope.REQUEST only when required; request-scoped providers increase allocation cost.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-01-04` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.01.04" labId="lab.node.nestjs-dependency-injection-scopes" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-01-04"]} interactive={false} />
+
+## Reflect
+
+Why does the wrong behavior survive a superficial code review? What observable assertion would detect it reliably after a Nest or TypeScript major upgrade? Which aspect still requires a true service integration test rather than a class-only unit test?
+
+## Official references
+
+- [Canonical Nest documentation](https://docs.nestjs.com/)
+- [Focused Nest documentation](https://docs.nestjs.com/fundamentals/injection-scopes)

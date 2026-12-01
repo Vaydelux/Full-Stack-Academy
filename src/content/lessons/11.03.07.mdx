@@ -1,0 +1,120 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Events should be emitted after a committed operation, with durable delivery for critical side effects.","On a failed save, no success event is emitted; on confirmation, one event is raised.","For durable notifications use an outbox or queue; process-local emitters can lose events."]} />
+
+## The problem we're solving
+
+A task-created event is emitted before persistence succeeds, triggering false notifications. Building a domain feature demands more than a decorated controller. Real services have invariants, dependencies, persistence contracts and externally visible behavior. When any one layer owns work it cannot safely verify, the resulting application becomes difficult to test and may expose private state.
+
+## Build the mental model
+
+Events should be emitted after a committed operation, with durable delivery for critical side effects. Design the feature by drawing arrows from controller → application service → repository/port → persistence. Dependencies should point toward stable contracts; inbound HTTP is an adapter, not the business model. A real Nest module composes these pieces, while transaction boundaries belong near the persistence operation that must be atomic.
+
+**Prediction:** A task-created event is emitted before persistence succeeds, triggering false notifications. Name the exact state that differs after this failure, and who can observe it.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. For durable notifications use an outbox or queue; process-local emitters can lose events.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-domain-events/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the domain-layer defect" file="labs/nestjs-domain-events/starter/solution.ts" expected="A task-created event is emitted before persistence succeeds, triggering false notifications.">
+
+```ts
+import { EventEmitter } from 'node:events';
+export interface Writer { save(title: string): Promise<void>; }
+export class TaskCommands {
+  constructor(private readonly writer: Writer, private readonly events: EventEmitter) {}
+  async create(title: string) {
+    this.events.emit('task.created', { title }); // BUG: event before success
+    await this.writer.save(title);
+  }
+}
+```
+
+**Observation:** A task-created event is emitted before persistence succeeds, triggering false notifications. Notice where this source chooses the owning layer and what runtime assertion must fail.
+
+</LessonStep>
+
+<LessonStep number={2} title="Repair the domain boundary" file="labs/nestjs-domain-events/solution/solution.ts" expected="Events should be emitted after a committed operation, with durable delivery for critical side effects.">
+
+```ts
+import { EventEmitter } from 'node:events';
+export interface Writer { save(title: string): Promise<void>; }
+export class TaskCommands {
+  constructor(private readonly writer: Writer, private readonly events: EventEmitter) {}
+  async create(title: string) {
+    await this.writer.save(title);
+    this.events.emit('task.created', { title });
+  }
+}
+```
+
+**Reasoning:** Events should be emitted after a committed operation, with durable delivery for critical side effects. For durable notifications use an outbox or queue; process-local emitters can lose events.
+
+</LessonStep>
+
+<LessonStep number={3} title="Qualify the real service contract" file="labs/nestjs-domain-events/lab.json" expected="On a failed save, no success event is emitted; on confirmation, one event is raised.">
+
+**Expected result:** On a failed save, no success event is emitted; on confirmation, one event is raised.
+
+**Negative case:** Run the broken starter through the same dependency container, HTTP harness, or transaction test. Confirm a specific failed assertion caused by the bug, not a package-import failure.
+
+**Security and concurrency check:** For durable notifications use an outbox or queue; process-local emitters can lose events.
+
+</LessonStep>
+
+## Architecture trade-offs
+
+Directly constructing a service or returning a database entity can be tempting because it reduces boilerplate. It also hides dependency seams and blurs the trust boundary. The practical alternative is not to abstract everything; keep one small interface for a dependency that legitimately varies and enforce invariants in exactly one authoritative place. Favor explicit module imports/exports over globally available providers.
+
+- **Correctness invariant:** Events should be emitted after a committed operation, with durable delivery for critical side effects.
+- **Reproducible failure:** A task-created event is emitted before persistence succeeds, triggering false notifications.
+- **Acceptance evidence:** On a failed save, no success event is emitted; on confirmation, one event is raised.
+- **Risk that remains:** For durable notifications use an outbox or queue; process-local emitters can lose events.
+
+In a multi-request system, repeat the test with two independent users and at least one failure after an intermediate operation. A UI test cannot prove a transaction rollback; only the real persistence adapter can.
+
+<Misconception claim="A task-created event is emitted before persistence succeeds, triggering false notifications." correction="Events should be emitted after a committed operation, with durable delivery for critical side effects." />
+
+<KnowledgeCheck question="A notification event is sent before task persistence completes, and persistence then fails. Which design prevents the false notification?" choices={["Emit earlier to reduce latency.","Ignore the persistence error.","Emit after confirmed persistence; use an outbox for durable delivery.","Treat the event as proof of a successful write."]} correctIndex={2} explanation="An event must reflect a successful domain change; durable delivery needs additional guarantees." misconception="A task-created event is emitted before persistence succeeds, triggering false notifications." lessonId="11.03.07" />
+
+## Applied engineering walkthrough
+
+A domain event represents something that happened, not a promise that it might happen. The solution awaits save before emitting task.created. The in-process EventEmitter is synchronous and non-durable; a listener can throw after persistence, or the process can terminate before the event is delivered. A successful save call does not prove a larger surrounding transaction has committed. Critical side effects need a transactional outbox and idempotent consumers.
+
+### Diagnose the concrete failure
+
+Use a writer that records success or rejects, and an emitter that records event delivery. The success order must be write then event; the failure path must not emit. Add a listener that throws after the write, and explain why an error response does not necessarily prove that the write failed. Do not silently retry creation with a new identity.
+
+### Independent exercise and evidence
+
+Sketch an outbox table storing an event ID and payload in the same transaction as the task. Describe a worker that publishes committed rows and a consumer that tolerates duplicate delivery. Record the failure window between write and emit in the simple fixture and the outbox mitigation.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** A task-created event is emitted before persistence succeeds, triggering false notifications.
+2. **Diagnose:** Determine whether the bug belongs to a controller, injectable provider, repository, module export or transaction.
+3. **Repair:** Events should be emitted after a committed operation, with durable delivery for critical side effects.
+4. **Regression:** On a failed save, no success event is emitted; on confirmation, one event is raised.
+5. **Trust boundary:** For durable notifications use an outbox or queue; process-local emitters can lose events.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-03-07` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.03.07" labId="lab.node.nestjs-domain-events" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-03-07"]} interactive={false} />
+
+## Reflect
+
+What is the narrowest seam that should be replaceable in a test? What would fail if two requests overlap? Which case demands a real PostgreSQL connection instead of a local unit test, and how would you prove an error cannot leave a partial write?
+
+## Official references
+
+- [NestJS documentation](https://docs.nestjs.com/)
+- [Focused official reference](https://docs.nestjs.com/techniques/events)

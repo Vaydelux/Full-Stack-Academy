@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.nestjs-pipes-zod-validation",
+  "lessonId": "11.02.02",
+  "title": "NestJS practice: Pipes and Zod validation",
+  "runtime": "node-24-nestjs-12-typescript-6",
+  "starter": "labs/nestjs-pipes-zod-validation/starter/solution.ts",
+  "solution": "labs/nestjs-pipes-zod-validation/solution/solution.ts",
+  "tests": "labs/nestjs-pipes-zod-validation/solution.test.mjs",
+  "expected": "POST an invalid title to receive 400; POST a valid title and see a normalized payload.",
+  "security": "A TypeScript DTO annotation does not validate incoming JSON without a runtime pipe.",
+  "status": "authored",
+  "verify": [
+    "npm run lab:nestjs-11-02-02"
+  ]
+}

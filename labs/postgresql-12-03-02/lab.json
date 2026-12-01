@@ -1,0 +1,15 @@
+{
+  "id": "lab.node.postgresql-12-03-02",
+  "lessonId": "12.03.02",
+  "title": "PostgreSQL: Locking and deadlocks",
+  "runtime": "postgresql-17-local",
+  "status": "authored",
+  "starter": "labs/postgresql-12-03-02/starter.sql",
+  "solution": "labs/postgresql-12-03-02/solution.sql",
+  "tests": "labs/postgresql-12-03-02/solution.test.mjs",
+  "verify": [
+    "npm run lab:postgresql-12-03-02"
+  ],
+  "expected": "Instructor passes, starter fails the named semantic assertion, and the independent transaction/concurrency exercise passes.",
+  "security": "Trusted SQL on a disposable local PostgreSQL 17+ database only; no production credentials."
+}

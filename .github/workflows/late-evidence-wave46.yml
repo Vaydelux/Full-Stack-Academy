@@ -1,0 +1,92 @@
+name: Wave 46 historical evidence reconciliation and detached integration
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-evidence-wave46.yml'
+      - 'scripts/verify-late-evidence-wave46.mjs'
+      - 'docs/qualification-wave46-artifacts.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5, P6, P7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          mkdir "$RUNNER_TEMP/evidence"
+          node scripts/verify-late-evidence-wave46.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/evidence"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave46-reconciled-${{ matrix.phase }}
+          path: ${{ runner.temp }}/evidence/evidence.json
+          if-no-files-found: error
+          retention-days: 30
+  detached-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Rehearse integration with protected primary baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          primary=532a02ec2d63882117aad520bac7f89f9336f36b
+          common=d1c0ad626a7ac3f7d13d7f03b5ecb17d48bfdd90
+          candidate="$RUNNER_TEMP/rehearsal"
+          test "$(git merge-base "$primary" "$GITHUB_SHA")" = "$common"
+          git worktree add --detach "$candidate" "$primary"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          cd "$candidate"
+          git config user.email qualification@example.invalid
+          git config user.name "Detached qualification"
+          if git merge --no-commit --no-ff "$GITHUB_SHA" > "$RUNNER_TEMP/merge.log" 2>&1; then
+            echo "Unexpected absence of known conflict"; exit 1
+          fi
+          test "$(git diff --name-only --diff-filter=U)" = scripts/run-local-labs.mjs
+          git checkout --ours -- scripts/run-local-labs.mjs
+          git add scripts/run-local-labs.mjs
+          test -z "$(git diff --name-only --diff-filter=U)"
+          git diff --cached --exit-code "$primary" -- scripts/run-local-labs.mjs data/curriculum.json src/content/lesson-registry.tsx src/lib/academy/published.ts docs/checkpoint.json package.json package-lock.json
+          node --check scripts/run-local-labs.mjs
+          git diff --cached --stat "$primary" > "$RUNNER_TEMP/integration-stat.txt"
+          npm ci
+          npm run verify:content
+          npm run checkpoint:check
+          npm run typecheck
+          npm run audit:mdx:expressions
+          printf '%s\n' "Detached merge rehearsal only. Primary lab runner retained. No merge commit, registry promotion or deployment." > "$RUNNER_TEMP/integration-result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wave46-detached-integration
+          path: |
+            ${{ runner.temp }}/merge.log
+            ${{ runner.temp }}/integration-stat.txt
+            ${{ runner.temp }}/integration-result.txt
+          if-no-files-found: error
+          retention-days: 30

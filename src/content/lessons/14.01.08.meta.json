@@ -1,0 +1,40 @@
+{
+  "id": "14.01.08",
+  "title": "Lab local development",
+  "description": "Local Supabase development runs a disposable service stack for migrations, Auth, Storage and API testing. It should not be silently linked to the production project during exercises.",
+  "trackId": "14",
+  "moduleId": "14.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 90,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "node": "24",
+    "postgresql": "17"
+  },
+  "prerequisites": [
+    "14.01.07"
+  ],
+  "objectives": [
+    "Local Supabase development runs a disposable service stack for migrations, Auth, Storage and API testing. It should not be silently linked to the production project during exercises.",
+    "Initialize the local stack, inspect CLI help and status, apply tracked migrations through a local reset, and verify role/RLS behavior with seeded test accounts.",
+    "supabase db reset is destructive to the local database. Never aim training operations at an existing production or shared testing project."
+  ],
+  "labId": "lab.node.persistence-14-01-08",
+  "rubric": [
+    "Explain the topic-specific invariant and relevant trust boundary.",
+    "Reproduce the negative exercise in isolated local infrastructure.",
+    "Record observed results and compare them with the acceptance contract."
+  ],
+  "sources": [
+    {
+      "label": "Official reference 1",
+      "url": "https://supabase.com/docs/guides/local-development"
+    },
+    {
+      "label": "Official reference 2",
+      "url": "https://supabase.com/docs/guides/local-development/database-migrations"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-30"
+}

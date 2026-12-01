@@ -1,0 +1,1 @@
+export function app(db){return async(q,s)=>{if(q.method==='POST')await db.query("INSERT INTO tasks VALUES('a','x','created')");if(q.method==='PATCH')await db.query("UPDATE tasks SET title='updated'");s.end(JSON.stringify((await db.query('SELECT id,title FROM tasks')).rows))}}

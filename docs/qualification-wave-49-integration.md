@@ -1,0 +1,3 @@
+# Wave 49 integration
+
+Primary 532a02ec2d63882117aad520bac7f89f9336f36b; preceding integration candidate ee9fb65b3af67cf59a8b6c92ed3478fde8432881; new parallel parent 8423deb780a97797a19768743cdb478a9948b90e. Applied 171 changed paths without conflict; all protected registry, checkpoint, package and primary lab runner files unchanged. Wave 48 browser failures were traced to an accessible selector name; lint failures were traced to a non-React callback named use. Both repaired, with fresh acceptance for the modified exercise. The new catalog has 143 distinct successful supplemental receipts, subject to browser and evidence reconciliation. No existing PR merged, no publication or course credit, no production deployment.

@@ -1,0 +1,2 @@
+export function solve(db,account,id,value,interrupt){db.exec('BEGIN IMMEDIATE');try{db.prepare('INSERT INTO entities VALUES(?,?,?)').run(account,id,value);interrupt();db.prepare('INSERT INTO queue VALUES(?,?,?)').run(account,id,value);db.exec('COMMIT');}catch(e){db.exec('ROLLBACK');throw e;}}
+export const list=(db,account)=>db.prepare('SELECT id,value FROM queue WHERE account=? ORDER BY id').all(account);

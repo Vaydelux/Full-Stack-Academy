@@ -1,0 +1,1 @@
+export const solve=(db,base,text)=>db.prepare('UPDATE note SET text=?,rev=rev+1 WHERE rev=?').run(text,base).changes?{status:200}:{status:409,current:{...db.prepare('SELECT text,rev FROM note').get()},draft:text};

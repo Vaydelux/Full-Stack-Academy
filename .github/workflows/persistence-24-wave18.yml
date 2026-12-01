@@ -1,0 +1,132 @@
+name: Wave 19 prerequisite-closed persistence candidate
+# Historical 410-lesson projection: do not trigger on 418+ source updates.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        topic: ['13.01.01','13.01.02','13.01.03','13.01.04','13.01.05','13.01.06','13.01.07','13.01.08','12.04.01','12.04.02','12.04.03','12.04.04','12.04.05','12.04.06','12.04.07','12.04.08','12.05.01','12.05.02','12.05.03','12.05.04','12.05.05','12.05.06','12.05.07','12.05.08','13.02.01','13.02.02','13.02.03','13.02.04','13.02.05','13.02.06','13.02.07','13.02.08']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ACADEMY_PERSISTENCE_24: YES
+      ACADEMY_PERSISTENCE_32: YES
+      TOPIC: ${{ matrix.topic }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - if: ${{ startsWith(matrix.topic, '12.') && matrix.topic != '12.05.01' && matrix.topic != '12.05.02' }}
+        run: |
+          bash scripts/install-pg17-runner-client.sh
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - if: ${{ matrix.topic == '12.05.06' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pgbouncer
+          sudo systemctl stop pgbouncer || true
+      - name: Execute projected lab wrapper
+        run: |
+          set -euo pipefail
+          node --test tests/persistence-24-candidate.test.mjs tests/nested-test-environment.test.mjs
+          export ACADEMY_PERSISTENCE_24_SOURCE="$(pwd -P)"
+          work="$RUNNER_TEMP/candidate24-worktree"
+          git worktree add --detach "$work" HEAD
+          trap 'cd "$ACADEMY_PERSISTENCE_24_SOURCE"; git worktree remove --force "$work"' EXIT
+          cd "$work"
+          node scripts/persistence-24-candidate.mjs
+          npm run "lab:persistence-$(echo "$TOPIC" | tr . -)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate24-runtime-${{ matrix.topic }}
+          path: |
+            ${{ runner.temp }}/candidate24.json
+            ${{ runner.temp }}/candidate24-runtime.json
+          if-no-files-found: error
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      ACADEMY_PERSISTENCE_24: YES
+      ACADEMY_PERSISTENCE_32: YES
+      ENGINE: ${{ matrix.engine }}
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Install audited isolated browser
+        run: |
+          set -euo pipefail
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"; cd "$browser"
+          printf '{"name":"academy-candidate24-browser","version":"1.0.0","private":true}\n' > package.json
+          version=$(npm view playwright@1 version --json | node -e 'const fs=require("node:fs");const raw=JSON.parse(fs.readFileSync(0,"utf8"));const a=(Array.isArray(raw)?raw:[raw]).filter(x=>/^1\.\d+\.\d+$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));if(!a.length)throw Error("No browser candidate");process.stdout.write(a.at(-1))')
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
+          npm audit --audit-level=high --json > "$browser/npm-audit.json"
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps "$ENGINE"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Build exact combined candidate and check all routes
+        run: |
+          set -euo pipefail
+          export ACADEMY_PERSISTENCE_24_SOURCE="$(pwd -P)"
+          work="$RUNNER_TEMP/candidate24-worktree"
+          git worktree add --detach "$work" HEAD
+          trap 'cd "$ACADEMY_PERSISTENCE_24_SOURCE"; git worktree remove --force "$work"' EXIT
+          cd "$work"
+          npm ci
+          node scripts/persistence-24-candidate.mjs
+          npm run checkpoint:check
+          npm run build
+          npm run typecheck
+          node scripts/persistence-24-browser.mjs "$ENGINE"
+          test -s "$RUNNER_TEMP/candidate24-browser.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate24-browser-${{ matrix.engine }}
+          path: |
+            ${{ runner.temp }}/candidate24.json
+            ${{ runner.temp }}/candidate24-browser.json
+          if-no-files-found: error
+  consolidate:
+    needs: [runtime,browser]
+    env:
+      ACADEMY_PERSISTENCE_32: YES
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: candidate24-*
+          path: ${{ runner.temp }}/candidate24-receipts
+      - run: node scripts/persistence-24-consolidate.mjs "$RUNNER_TEMP/candidate24-receipts" "$RUNNER_TEMP/candidate24-summary.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate24-summary-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate24-summary.json
+          if-no-files-found: error

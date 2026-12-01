@@ -1,0 +1,1 @@
+export const solve=(db,principal,input,outcome)=>db.prepare('INSERT INTO audit(actor,action,target,outcome) VALUES(?,?,?,?)').run(input.actor??principal,input.action,input.target,JSON.stringify(input));

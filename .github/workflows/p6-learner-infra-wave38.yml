@@ -1,0 +1,56 @@
+name: Wave 38 remaining P6 infrastructure learner contracts
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/p6-learner-infra-wave38.yml'
+      - 'scripts/p6-learner-infra-wave38.mjs'
+      - 'examples/p6-learner-infra-wave38/**'
+permissions:
+  contents: read
+jobs:
+  learner:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ["19.02","19.03","20.01","22.01"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      MODULE: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          set -euo pipefail
+          case "$MODULE" in
+            19.02)
+              export ACADEMY_TESTING_ROOT="$RUNNER_TEMP/testing"
+              npm install --prefix "$ACADEMY_TESTING_ROOT" --no-audit --no-fund --save-exact react@19.1.1 react-dom@19.1.1 @testing-library/react@16.3.0 @testing-library/user-event@14.6.1 jsdom@26.1.0 ;;
+            19.03)
+              npm ci --prefix examples/nestjs-vertical
+              bash scripts/qualify-p6-learner-infra-wave38.sh "$MODULE"
+              exit 0 ;;
+            20.01)
+              docker pull node:24-bookworm-slim
+              digest=$(docker image inspect node:24-bookworm-slim --format '{{index .RepoDigests 0}}' | cut -d@ -f2)
+              [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+              export ACADEMY_NODE_IMAGE="node:24-bookworm-slim@$digest" ACADEMY_DOCKER_ISOLATED=YES ;;
+            22.01)
+              export ACADEMY_BROWSER_ROOT="$RUNNER_TEMP/browser"
+              npm install --prefix "$ACADEMY_BROWSER_ROOT" --no-audit --no-fund --save-exact playwright@1.56.1
+              "$ACADEMY_BROWSER_ROOT/node_modules/.bin/playwright" install --with-deps chromium ;;
+            *) exit 1 ;;
+          esac
+          node scripts/p6-learner-infra-wave38.mjs "$MODULE" "$RUNNER_TEMP/learner.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave38-learner-${{ matrix.module }}
+          path: ${{ runner.temp }}/learner.json
+          if-no-files-found: error
+          retention-days: 30

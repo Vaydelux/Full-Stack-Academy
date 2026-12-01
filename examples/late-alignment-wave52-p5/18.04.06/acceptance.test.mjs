@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+import {mkdtemp} from 'node:fs/promises';import {tmpdir} from 'node:os';import {createServer} from 'node:http';
+const temp=async fn=>{const dir=await mkdtemp(join(tmpdir(),'academy52-'));try{await fn(dir)}finally{await rm(dir,{recursive:true,force:true})}};const server=async(h,fn)=>{const s=createServer(h);await new Promise(ok=>s.listen(0,'127.0.0.1',ok));try{await fn('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(ok=>s.close(ok))}};
+const {normalize}=await import(process.env.ACADEMY_LEARNER_MODE==='starter'?'./starter.mjs':'./solution.mjs');
+test("18.04.06 Versioned event normalization and quarantine",async()=>{assert.deepEqual(normalize({version:1,id:'x'}),normalize({version:2,data:{id:'x'}}));assert.equal(normalize({version:3,id:'x'}),null);assert.equal(normalize({version:2,data:{id:5}}),null)});

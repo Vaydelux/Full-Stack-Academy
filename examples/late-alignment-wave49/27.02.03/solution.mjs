@@ -1,0 +1,1 @@
+export const solve=(db,tenant,member,task)=>{db.exec('BEGIN');try{db.prepare('INSERT INTO tasks VALUES(?,?,?)').run(task,tenant,member);db.prepare('INSERT INTO audit VALUES(?)').run(task);db.exec('COMMIT');return true;}catch{db.exec('ROLLBACK');return false;}};

@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+export async function scan(db,id,scanner){let state='blocked';try{if(await scanner()==='clean')state='clean'}catch{}db.prepare("UPDATE assets SET state=? WHERE id=? AND state='quarantine'").run(state,id)}

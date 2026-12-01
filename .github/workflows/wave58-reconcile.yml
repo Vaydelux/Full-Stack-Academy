@@ -1,0 +1,71 @@
+name: Wave 58 full 64 runtime and four Android receipt reconciliation
+on:
+  push:
+    branches: [qualification/wave58-full-runtime-reconciliation]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave58-reconcile.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/reconcile"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave58-runtime-evidence-${{ matrix.phase }}
+          path: ${{ runner.temp }}/reconcile/runtime-evidence-phase.json
+          if-no-files-found: error
+  accessibility:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave58-reconcile.mjs accessibility "$RUNNER_TEMP/reconcile"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave58-accessibility-evidence
+          path: ${{ runner.temp }}/reconcile/accessibility-evidence.json
+          if-no-files-found: error
+  assemble:
+    needs: [reconcile, accessibility]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave58-*-evidence*
+          path: ${{ runner.temp }}/inputs
+      - run: node scripts/wave58-reconcile-assemble.mjs "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/handoff"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave58-reconciled-release-handoff
+          path: ${{ runner.temp }}/handoff/*.json
+          if-no-files-found: error

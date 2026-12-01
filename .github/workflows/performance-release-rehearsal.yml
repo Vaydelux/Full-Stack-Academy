@@ -1,0 +1,95 @@
+name: Wave 14 performance release-shape rehearsal
+# Historical 410-lesson projection: do not trigger on 418+ source updates.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, offline]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BROWSER: ${{ matrix.browser }}
+      NEXT_TELEMETRY_DISABLED: '1'
+      ACADEMY_PERFORMANCE_REVIEW: YES
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Verify eight successful historical jobs and fetch exact evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/performance-evidence"
+          mkdir "$evidence"
+          gh api 'repos/Vaydelux/Full-Stack-Academy/actions/runs/46444310834/jobs?per_page=100' > "$evidence/jobs.json"
+          node -e 'const a=require("node:assert/strict"),x=require(process.argv[1]);for(let i=1;i<=8;i++){const j=x.jobs.find(j=>j.name==="exact (12.04.0"+i+")");a.ok(j);a.equal(j.conclusion,"success");a.equal(j.head_sha,"0f39149ca1fa5064f635b1f7b2ef797a95a4c54f")}' "$evidence/jobs.json"
+          for i in {1..8}; do
+            id="12.04.0$i"
+            mkdir "$evidence/$id"
+            gh run download 46444310834 --repo Vaydelux/Full-Stack-Academy --name "persistence-exact-$id-0f39149ca1fa5064f635b1f7b2ef797a95a4c54f" --dir "$evidence/$id"
+          done
+      - name: Install audited browser runner
+        run: |
+          set -euo pipefail
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"
+          cd "$browser"
+          printf '{"name":"academy-performance-browser","version":"1.0.0","private":true}\n' > package.json
+          version=$(npm view playwright@1 version --json | node -e 'const raw=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log((Array.isArray(raw)?raw:[raw]).filter(x=>/^1\.\d+\.\d+$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).at(-1))')
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
+          npm audit --audit-level=high --json > "$browser/npm-audit.json"
+          npm ci --ignore-scripts --no-audit --no-fund
+          engine="$BROWSER"
+          if [[ "$engine" == offline ]]; then engine=chromium; fi
+          ./node_modules/.bin/playwright install --with-deps "$engine"
+          if [[ "$engine" == chromium ]]; then
+            exe=$(node -e 'console.log(require("playwright").chromium.executablePath())')
+            echo "ACADEMY_CHROME_BIN=$exe" >> "$GITHUB_ENV"
+            echo 'ACADEMY_NATIVE_BROWSER_DRIVER=playwright' >> "$GITHUB_ENV"
+          fi
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Build and inspect the 418-lesson detached candidate
+        run: |
+          set -euo pipefail
+          if [[ "$BROWSER" == offline ]]; then
+            bash scripts/install-pg17-runner-client.sh
+            export PATH="/usr/lib/postgresql/17/bin:$PATH"
+            export ACADEMY_PERFORMANCE_OFFLINE=YES
+            bash scripts/qualify-p3-isolated.sh --performance-offline
+            exit 0
+          fi
+          work="$RUNNER_TEMP/performance-worktree"
+          git worktree add --detach "$work" HEAD
+          trap 'git worktree remove --force "$work"' EXIT
+          (
+            cd "$work"
+            npm ci
+            node scripts/rehearse-performance-release.mjs "$RUNNER_TEMP/performance-evidence"
+            node scripts/performance-release-browser.mjs "$BROWSER"
+          )
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-release-rehearsal-${{ matrix.browser }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/performance-release-*.json
+            ${{ runner.temp }}/performance-offline-fixture.json
+            ${{ runner.temp }}/performance-offline-diagnostics.json
+            ${{ runner.temp }}/academy-browser/package-lock.json
+            ${{ runner.temp }}/academy-browser/npm-audit.json
+          if-no-files-found: warn
+          retention-days: 30

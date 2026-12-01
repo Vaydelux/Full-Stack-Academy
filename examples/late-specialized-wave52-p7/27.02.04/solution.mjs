@@ -1,0 +1,1 @@
+export function list(db,tenant){return db.task.findMany({where:{tenantId:tenant},select:{id:true,title:true},orderBy:{id:'asc'}})}export function update(db,tenant,id,title){return db.task.updateMany({where:{tenantId:tenant,id},data:{title}})}

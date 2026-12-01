@@ -22,7 +22,7 @@ function Pre(props: ComponentProps<'pre'>) {
   const code = isValidElement<{ children?: unknown }>(child) && typeof child.props.children === 'string' ? child.props.children : null;
   return <figure className="my-4 min-w-0 max-w-full overflow-hidden rounded-xl border border-white/10 bg-[#0B0D14] text-slate-100">
     {code !== null && <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2 text-xs text-slate-300"><span>Code example</span><CopyCodeButton code={code} /></figcaption>}
-    <pre {...props} tabIndex={0} aria-label="Code example" className="max-w-full overflow-x-auto p-4 text-xs leading-6 sm:text-sm" />
+    <div role="group" tabIndex={0} aria-label="Code example" data-code-scroll className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-cyan-300"><pre {...props} tabIndex={undefined} aria-label={undefined} className="p-4 text-xs leading-6 sm:text-sm" /></div>
   </figure>;
 }
 function Table(props: ComponentProps<'table'>) {

@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,randomUUID,generateKeyPairSync,sign,verify} from 'node:crypto';import {readFile,writeFile,realpath,symlink,rm} from 'node:fs/promises';import {join,dirname} from 'node:path';
+export function gate(db,scan,tenant,id){if(!scan.available||scan.blocking)return false;return !db.prepare('SELECT id FROM tasks WHERE tenant=? AND id=?').get(tenant,id)}

@@ -1,0 +1,51 @@
+name: Integration runtime wave 10
+on:
+  push:
+    branches: [qualification/integration-wave-10, qualification/specialized-wave-09, publication/p1-review-handoff]
+    paths:
+      - '.github/workflows/integration-runtime-wave.yml'
+      - 'examples/p7-integration-runtime/**'
+      - 'scripts/qualify-integration-runtime.sh'
+      - 'scripts/integration-runtime-receipts.mjs'
+      - 'scripts/root-audit-report.mjs'
+      - 'examples/nestjs-vertical/scripts/lock-integrity.mjs'
+      - 'tests/integration-runtime-receipts.test.mjs'
+      - 'drafts/realtime/lessons/17.**'
+      - 'drafts/integrations/lessons/18.**'
+      - 'drafts/p7-platforms/lessons/25.**'
+permissions:
+  contents: read
+jobs:
+  integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [meili, typesense, mail, storage, livekit, yjs, email, ai]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SUITE: ${{ matrix.suite }}
+      NEXT_TELEMETRY_DISABLED: '1'
+      AI_SDK_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          bash -n scripts/qualify-integration-runtime.sh
+          node --test tests/integration-runtime-receipts.test.mjs
+          for source in examples/p7-integration-runtime/*.mjs; do node --check "$source"; done
+          python3 -c "import ast; from pathlib import Path; ast.parse(Path('examples/p7-integration-runtime/mail.py').read_text())"
+      - name: Execute disposable runtime suite
+        run: bash scripts/qualify-integration-runtime.sh "$SUITE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-${{ matrix.suite }}-${{ github.sha }}
+          path: ${{ runner.temp }}/integration-${{ matrix.suite }}/
+          if-no-files-found: warn
+          retention-days: 14

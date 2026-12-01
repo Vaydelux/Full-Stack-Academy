@@ -1,3 +1,4 @@
+import {hasPublicationProvenance} from './automated-release-provenance.mjs';
 /** Read-only 09.03 Query candidate parity and promotion-boundary audit.
  * Source contracts only. No Node24, browser or accessibility approval implied.
  */
@@ -95,7 +96,7 @@ export function inspectQueryPublicationCandidates(){
     const liveMeta=json('src/content/lessons/'+id+'.meta.json');
     const liveLab=json('labs/'+lab+'/lab.json');
     if(liveMeta.id!==id||liveMeta.labId!==pub.labId||
-       liveLab.id!==pub.labId||liveLab.lessonId!==id||!liveMeta.reviewedAt)
+       liveLab.id!==pub.labId||liveLab.lessonId!==id||!hasPublicationProvenance(liveMeta,read))
      fail(id,'Published Query asset drift');
    }
    records.push({id,title:entry.title,labSlug:slug,sourceCandidate:true,published,

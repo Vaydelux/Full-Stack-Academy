@@ -1,0 +1,1 @@
+export const solve=(db,config,inventory)=>{const observed=[...db.prepare('PRAGMA table_info(accounts)').all().map(x=>'accounts.'+x.name),...config.copies];return observed.filter(id=>!inventory.some(x=>x.id===id&&x.purpose&&x.owner)).sort();};

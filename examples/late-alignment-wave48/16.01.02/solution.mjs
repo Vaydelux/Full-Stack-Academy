@@ -1,0 +1,1 @@
+export const solve=(clock,ttl,load)=>{if(!Number.isSafeInteger(ttl)||ttl<1||ttl>10000)throw Error('invalid TTL');let v,expiry=-1;return ()=>{if(clock()>=expiry){v=load();expiry=clock()+ttl;}return v;};};

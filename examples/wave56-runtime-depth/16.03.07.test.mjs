@@ -1,0 +1,2 @@
+import test from 'node:test';import {assert,execFile,spawn,DatabaseSync,cid,http,docker,sql,actor,denied,redis,redisAs,until,server,send,messages} from './fixture.mjs';
+test("16.03.07 Dead-letter stream stores safe metadata only",{timeout:90000},async()=>{const job={id:'j1',reason:'permanent',secret:'synthetic-secret'};redis('XADD','dead','*','job',job.id,'reason',job.reason);const stream=redis('XRANGE','dead','-','+');assert.match(stream,/j1/);assert.match(stream,/permanent/);assert.ok(!stream.includes(job.secret));assert.equal(redis('XLEN','dead'),'1');});

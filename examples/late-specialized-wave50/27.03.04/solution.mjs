@@ -1,0 +1,1 @@
+export async function update(c,tenant,value){await c.set('db:'+tenant,value);await c.del('cache:'+tenant)}export async function read(c,tenant){const key='cache:'+tenant;const cached=await c.get(key);if(cached!==null)return cached;const value=await c.get('db:'+tenant);await c.set(key,value);return value}

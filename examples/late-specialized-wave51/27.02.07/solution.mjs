@@ -1,0 +1,1 @@
+export async function modify(db,actor,method){if(!actor)return {status:401};if(method==='PATCH')await db.query("UPDATE tasks SET title='changed' WHERE tenant=$1",[actor]);const row=(await db.query('SELECT id,title FROM tasks WHERE tenant=$1',[actor])).rows[0];return row?{status:200,body:row}:{status:404}}

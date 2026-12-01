@@ -1,0 +1,81 @@
+name: Wave 21 automated Operations adoption patch
+on:
+  push:
+    branches: [qualification/integration-wave-10]
+    paths:
+      - '.github/workflows/operations-adoption-wave21.yml'
+      - 'scripts/operations-adoption-*.mjs'
+      - 'scripts/prepare-operations-adoption.mjs'
+      - 'tests/operations-adoption-project.test.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  adopt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      ACADEMY_OPERATIONS_ADOPTION: YES
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - run: node --test tests/operations-adoption-project.test.mjs tests/pg-backup-integrity.test.mjs tests/performance-adoption-provenance.test.mjs
+      - name: Verify successful runtime and download eight exact artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/operations-adoption-input"
+          mkdir "$dir"
+          gh api repos/Vaydelux/Full-Stack-Academy/actions/runs/46472995195 > "$dir/run.json"
+          gh api 'repos/Vaydelux/Full-Stack-Academy/actions/runs/46472995195/jobs?per_page=100' > "$dir/jobs.json"
+          gh api 'repos/Vaydelux/Full-Stack-Academy/actions/runs/46472995195/artifacts?per_page=100' > "$dir/artifacts.json"
+          node --input-type=module - "$dir" <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          const dir=process.argv[2],read=p=>JSON.parse(readFileSync(join(dir,p),'utf8')),run=read('run.json'),jobs=read('jobs.json').jobs,artifacts=read('artifacts.json').artifacts,index=JSON.parse(readFileSync('docs/operations-wave21-artifacts.json','utf8'));
+          assert.equal(run.head_sha,index.sourceCommit);assert.equal(run.status,'completed');assert.equal(run.conclusion,'success');assert.equal(jobs.length,8);assert.equal(jobs.map(j=>j.completed_at).sort().at(-1).slice(0,10),index.qualificationDate);
+          for(const row of index.artifacts){const job=jobs.find(j=>j.name==='operations ('+row.id+')'),a=artifacts.find(a=>a.id===row.artifactId);assert.equal(job?.conclusion,'success');assert.equal(job.head_sha,index.sourceCommit);assert.ok(a&&a.expired===false);assert.equal(a.name,row.name);assert.equal(a.digest,row.archiveDigest);assert.equal(a.workflow_run.head_sha,index.sourceCommit);assert.equal(a.workflow_run.id,index.run);}
+          JS
+          for i in {1..8}; do
+            id="12.05.0$i"
+            gh run download 46472995195 --repo Vaydelux/Full-Stack-Academy --name "operations-wave21-$id-d317bf438bfee21dc2935f37e3f4678a72e2ca63" --dir "$dir/$id"
+          done
+      - name: Install browser and isolated PostgreSQL prerequisites
+        run: |
+          set -euo pipefail
+          bash scripts/install-pg17-runner-client.sh
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          browser="$RUNNER_TEMP/academy-browser"
+          mkdir "$browser"; cd "$browser"
+          printf '{"name":"academy-adoption-browser","version":"1.0.0","private":true}\n' > package.json
+          version=$(npm view playwright@1 version --json | node -e 'const raw=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log((Array.isArray(raw)?raw:[raw]).filter(x=>/^1\.\d+\.\d+$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).at(-1))')
+          npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund "playwright@$version"
+          npm audit --audit-level=high --json > "$browser/npm-audit.json"
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium firefox
+          echo "ACADEMY_CHROME_BIN=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+          echo 'ACADEMY_NATIVE_BROWSER_DRIVER=playwright' >> "$GITHUB_ENV"
+          echo "ACADEMY_BROWSER_ROOT=$browser" >> "$GITHUB_ENV"
+      - name: Install actual pooler fixture prerequisite
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pgbouncer
+          sudo systemctl stop pgbouncer || true
+      - name: Prepare and strictly qualify final 426-lesson adoption patch
+        run: bash scripts/qualify-p3-isolated.sh --operations-adoption
+      - uses: actions/upload-artifact@v4
+        with:
+          name: operations-adoption-426-${{ github.sha }}
+          path: ${{ runner.temp }}/operations-adoption-output/
+          if-no-files-found: error
+          retention-days: 30

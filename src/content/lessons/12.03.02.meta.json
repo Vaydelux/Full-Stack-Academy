@@ -1,0 +1,40 @@
+{
+  "id": "12.03.02",
+  "title": "Locking and deadlocks",
+  "description": "Workers should claim work atomically. FOR UPDATE SKIP LOCKED is useful for queue-like tasks because locked rows can be skipped by other consumers.",
+  "trackId": "12",
+  "moduleId": "12.03",
+  "level": "Intermediate",
+  "estimatedMinutes": 60,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.03.01"
+  ],
+  "objectives": [
+    "Workers should claim work atomically. FOR UPDATE SKIP LOCKED is useful for queue-like tasks because locked rows can be skipped by other consumers.",
+    "Reproduce and explain the negative SQL assertion before changing the solution.",
+    "This one-connection assertion only checks the claimed state, not actual competing workers or deadlock victim selection. Reproduce lock conflicts and retries in two independent sessions; keep transactions short and acquire locks in a consistent order."
+  ],
+  "labId": "lab.node.postgresql-12-03-02",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/explicit-locking.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

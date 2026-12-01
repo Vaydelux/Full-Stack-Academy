@@ -1,0 +1,40 @@
+{
+  "id": "12.01.01",
+  "title": "Tables rows columns and types",
+  "description": "Rows represent individual facts; columns have enforced PostgreSQL types and nullable constraints. A SELECT list must expose only fields the consumer is authorized to read.",
+  "trackId": "12",
+  "moduleId": "12.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 55,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "10.04.08"
+  ],
+  "objectives": [
+    "Rows represent individual facts; columns have enforced PostgreSQL types and nullable constraints. A SELECT list must expose only fields the consumer is authorized to read.",
+    "Store a status as boolean instead of inventing text values; enforce tenant filtering in a data access boundary, not only in a UI. Inspect the result view's columns with information_schema to confirm the exact public projection.",
+    "A query can succeed while exposing data from another tenant or leaking email. Testing only SELECT success is insufficient."
+  ],
+  "labId": "lab.node.postgresql-12-01-01",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/ddl-basics.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}

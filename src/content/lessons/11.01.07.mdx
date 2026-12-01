@@ -1,0 +1,117 @@
+import { LearningGoals, LessonStep, Misconception, LabGate } from '@/components/course/LessonBlocks';
+import { KnowledgeCheck } from '@/components/course/KnowledgeCheck';
+
+<LearningGoals items={["Managed resources must be released when Nest shuts down.","Call app.close and ensure the provider has released its interval.","Avoid uncaught shutdown exceptions; make cleanup idempotent."]} />
+
+## The problem we're solving
+
+A provider opens a polling timer but never stops it, keeping the process alive. A team reviewing a NestJS service must understand *why* this is a failure, not merely memorize decorator names. This lesson isolates the failure in one short source file so the learner can compare the runtime contract before and after the change.
+
+## Build the mental model
+
+Managed resources must be released when Nest shuts down. In NestJS 12, decorators register metadata used by the Nest runtime; the TypeScript class is not automatically a route or managed provider. A running application must still compose its modules, resolve dependencies, and handle failures at the actual HTTP or service boundary.
+
+**Predict:** Before reading the instructor solution, describe the client-visible response or container behavior when the broken starter is used. A provider opens a polling timer but never stops it, keeping the process alive.
+
+**Version and safety boundary:** Node 24, NestJS 12 and the isolated TypeScript 6 compiler. Avoid uncaught shutdown exceptions; make cleanup idempotent.
+
+## Prerequisites and preflight
+
+Complete the prerequisite lesson and install the isolated Nest workspace using `npm ci --prefix examples/nestjs-vertical`. Use the starter and instructor files under `labs/nestjs-lifecycle-hooks/`. Compare the intended behavioral failure with the instructor implementation.
+
+## Guided implementation
+
+<LessonStep number={1} title="Reproduce the incorrect framework behavior" file="labs/nestjs-lifecycle-hooks/starter/solution.ts" expected="A provider opens a polling timer but never stops it, keeping the process alive.">
+
+```ts
+import { Injectable, OnModuleInit } from '@nestjs/common';
+@Injectable()
+export class Poller implements OnModuleInit {
+  private timer?: ReturnType<typeof setInterval>;
+  onModuleInit() { this.timer = setInterval(() => {}, 1000); }
+  // BUG: timer is never released.
+}
+```
+
+**Observe:** A provider opens a polling timer but never stops it, keeping the process alive. Ask whether the bug comes from TypeScript syntax, dependency injection metadata, request processing, or server state. Test the *observable effect*, not a substring in source code.
+
+</LessonStep>
+
+<LessonStep number={2} title="Implement a focused NestJS repair" file="labs/nestjs-lifecycle-hooks/solution/solution.ts" expected="Managed resources must be released when Nest shuts down.">
+
+```ts
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+@Injectable()
+export class Poller implements OnModuleInit, OnModuleDestroy {
+  private timer?: ReturnType<typeof setInterval>;
+  onModuleInit() { this.timer = setInterval(() => {}, 1000); }
+  onModuleDestroy() {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = undefined;
+  }
+}
+```
+
+**Reasoning:** Managed resources must be released when Nest shuts down. Avoid uncaught shutdown exceptions; make cleanup idempotent. This repair does not imply that external users are authorized; it solves only the bounded lesson contract.
+
+</LessonStep>
+
+<LessonStep number={3} title="Prove both boundaries using the real Nest runtime" file="labs/nestjs-lifecycle-hooks/lab.json" expected="Call app.close and ensure the provider has released its interval.">
+
+**Instructor acceptance:** Call app.close and ensure the provider has released its interval.
+
+**Negative test:** The learner starter must fail because a provider opens a polling timer but never stops it, keeping the process alive. This should be a semantic assertion failure after the application actually starts, not a missing package or misconfigured test runner.
+
+**Safety case:** Avoid uncaught shutdown exceptions; make cleanup idempotent.
+
+</LessonStep>
+
+## Design alternatives and debugging strategy
+
+A quick workaround would hide the immediate symptom, but it would leave the original ownership or lifecycle error intact. Start by tracing the source that creates the Nest application and the providers registered in its module graph; then inspect the exact request path, active context, or emitted response affected by this lesson. Prefer an isolated test that can be run repeatedly without a live external database or credential.
+
+- **When it is appropriate:** Managed resources must be released when Nest shuts down.
+- **When it is not enough:** If multiple requests, tenants, or worker processes are involved, test the same boundary under concurrency and treat incoming data as untrusted.
+- **How to confirm the repair:** Call app.close and ensure the provider has released its interval.
+- **What to document:** The expected failure code, verification command, dependency version, and whether a browser, HTTP, or service-layer test actually executed.
+
+<Misconception claim="A provider opens a polling timer but never stops it, keeping the process alive." correction="Managed resources must be released when Nest shuts down." />
+
+<KnowledgeCheck question="An application closes its HTTP listener but a polling interval keeps Node running. Which repair addresses resource ownership?" choices={["Use a longer interval.","Clear the interval in the provider's destruction hook.","Ignore the timer and force process.exit.","Move the timer into a controller method."]} correctIndex={1} explanation="The provider that acquires the interval must release it during shutdown." misconception="A provider opens a polling timer but never stops it, keeping the process alive." lessonId="11.01.07" />
+
+## Applied engineering walkthrough
+
+Lifecycle hooks provide ownership points for resources such as timers, sockets and pools. Initialize only when dependencies are ready; release resources on shutdown. A repeating timer can keep the Node event loop alive even after HTTP stops. An explicit app.close triggers lifecycle cleanup; operating-system signal handling requires the appropriate shutdown-hook configuration. Avoid relying on process.exit as cleanup.
+
+### Diagnose the concrete failure
+
+Follow Poller's timer creation and destruction. The existing fixture's cleanup can be inspected by checking the timer reference after the destroy hook. For real integration, initialize a Nest app containing the provider, close it, and verify that no further work occurs and the process exits naturally. A timer-based check must have a bounded deadline to avoid a hanging test.
+
+### Independent exercise and evidence
+
+Design an analogous provider for a connection pool. Identify startup failure handling and an idempotent close operation. Record which code owns the resource, when it is acquired and the observation that proves release.
+
+**Verification boundary:** Run the local lab tests with actual installed dependencies. Source inspection alone cannot prove the runtime behavior.
+
+## Bug Hunt: reproduce, diagnose and repair
+
+1. **Reproduce:** A provider opens a polling timer but never stops it, keeping the process alive.
+2. **Diagnose:** Identify the module, provider, request stage, or lifecycle owner responsible for the symptom.
+3. **Repair:** Managed resources must be released when Nest shuts down.
+4. **Regression:** Call app.close and ensure the provider has released its interval.
+5. **Trust boundary:** Avoid uncaught shutdown exceptions; make cleanup idempotent.
+
+## Guided local lab
+
+Run `npm run lab:nestjs-11-01-07` from the repository root. The test compares the retained starter and instructor behavior. The website does not run server commands.
+
+<LabGate lessonId="11.01.07" labId="lab.node.nestjs-lifecycle-hooks" commands={["npm ci --prefix examples/nestjs-vertical","npm run lab:nestjs-11-01-07"]} interactive={false} />
+
+## Reflect
+
+Why does the wrong behavior survive a superficial code review? What observable assertion would detect it reliably after a Nest or TypeScript major upgrade? Which aspect still requires a true service integration test rather than a class-only unit test?
+
+## Official references
+
+- [Canonical Nest documentation](https://docs.nestjs.com/)
+- [Focused Nest documentation](https://docs.nestjs.com/fundamentals/lifecycle-events)

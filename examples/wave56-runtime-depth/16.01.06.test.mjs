@@ -1,0 +1,2 @@
+import test from 'node:test';import {assert,execFile,spawn,DatabaseSync,cid,http,docker,sql,actor,denied,redis,redisAs,until,server,send,messages} from './fixture.mjs';
+test("16.01.06 Cache key namespace separates synthetic tenants",{timeout:90000},async()=>{redis('SET','tenant:a:item:1','own');redis('SET','tenant:b:item:1','foreign');redis('ACL','SETUSER','cache_a','on','>fixturepass','~tenant:a:*','+get');assert.equal(redisAs('cache_a','fixturepass','GET','tenant:a:item:1'),'own');assert.match(redisAs('cache_a','fixturepass','GET','tenant:b:item:1'),/NOPERM/);});

@@ -1,0 +1,40 @@
+{
+  "id": "12.01.02",
+  "title": "SELECT WHERE ORDER BY",
+  "description": "WHERE reduces the candidate rows; ORDER BY establishes deterministic order, especially important for paging and test assertions.",
+  "trackId": "12",
+  "moduleId": "12.01",
+  "level": "Intermediate",
+  "estimatedMinutes": 55,
+  "status": "authored",
+  "reviewedAt": null,
+  "stack": {
+    "postgresql": "17",
+    "node": "24"
+  },
+  "prerequisites": [
+    "12.01.01"
+  ],
+  "objectives": [
+    "WHERE reduces the candidate rows; ORDER BY establishes deterministic order, especially important for paging and test assertions.",
+    "Explain why an ORDER BY inside a view is not a reliable contract for clients querying that view. Apply ORDER BY in the final consuming SELECT, and add a unique tie-breaker to pagination.",
+    "Without a tenant and status predicate, even correctly sorted rows can disclose unrelated tasks."
+  ],
+  "labId": "lab.node.postgresql-12-01-02",
+  "rubric": [
+    "Explain the relational invariant and its trust boundary.",
+    "Reproduce the intended failure on the same disposable fixture.",
+    "Run the corrected SQL and record the actual acceptance result."
+  ],
+  "sources": [
+    {
+      "label": "Official PostgreSQL reference 1",
+      "url": "https://www.postgresql.org/docs/current/queries-order.html"
+    },
+    {
+      "label": "Official PostgreSQL reference 2",
+      "url": "https://www.postgresql.org/docs/current/tutorial.html"
+    }
+  ],
+  "automatedQualifiedAt": "2026-11-28"
+}
