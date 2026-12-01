@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';import {readFile,writeFile,readdir,rm} from 'node:fs/promises';import {join} from 'node:path';
+export function record(db,t,q,ms){db.prepare('INSERT INTO metrics VALUES(?,?)').run(t,ms)}export function report(db,t){return {...db.prepare('SELECT count(*) n,avg(ms) avg FROM metrics WHERE tenant=?').get(t)}}
