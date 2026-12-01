@@ -1,0 +1,36 @@
+name: Wave 55 assessment completion and targeted reference recovery
+on:
+  push:
+    branches: [qualification/wave55-deficit-recovery]
+    paths:
+      - '.github/workflows/wave55-deficit-proposals.yml'
+      - 'scripts/wave55-deficit-proposals.mjs'
+      - 'data/qualification-wave55-deficit-proposals.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [assessment,references]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave55-deficit-proposals.mjs "${{ matrix.mode }}" "$RUNNER_TEMP/recovery"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave55-deficit-${{ matrix.mode }}
+          path: ${{ runner.temp }}/recovery/*-recovery.json
+          if-no-files-found: error
+          retention-days: 30
