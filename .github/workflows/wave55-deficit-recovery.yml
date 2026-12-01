@@ -1,0 +1,31 @@
+name: Wave 55 exact assessment and reference deficit extraction
+on:
+  push:
+    branches: [qualification/wave55-deficit-recovery]
+    paths:
+      - '.github/workflows/wave55-deficit-recovery.yml'
+      - 'scripts/wave55-deficit-recovery.mjs'
+      - 'docs/qualification-wave55-deficit-inputs.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave55-deficit-recovery.mjs "$RUNNER_TEMP/deficits"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave55-exact-deficits
+          path: ${{ runner.temp }}/deficits/deficits.json
+          if-no-files-found: error
+          retention-days: 30
