@@ -156,7 +156,9 @@ jobs:
           mkdir -p "$ACADEMY_SPEC_ROOT"
           printf '{"private":true}\n' > "$ACADEMY_SPEC_ROOT/package.json"
       - if: matrix.topic == '20.04.02'
-        run: docker pull caddy:2.10-alpine
+        run: |
+          docker pull caddy:2.10-alpine
+          docker pull node:24-alpine
       - if: matrix.kind == 'clickhouse'
         run: docker pull clickhouse/clickhouse-server:25.8
       - run: node scripts/late-specialized-red-green-wave51.mjs "${{ matrix.topic }}" "$RUNNER_TEMP/acceptance.json"
