@@ -1,0 +1,86 @@
+name: Wave 44 cumulative actual lesson structure projections
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-promotion-wave44.yml'
+      - 'scripts/*promotion*wave44.mjs'
+      - 'scripts/projected-lesson-schema-wave44.mjs'
+      - 'scripts/run-projected-reference-wave44.mjs'
+      - 'scripts/fetch-reference-supplements-wave44.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7]
+        engine: [chromium,firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      PHASE: ${{ matrix.phase }}
+      ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - run: npm ci
+      - run: |
+          node scripts/fetch-late-guided-inventory-wave41.mjs "$RUNNER_TEMP/inventory.json"
+          node scripts/fetch-reference-supplements-wave44.mjs "$RUNNER_TEMP/references.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Detached actual milestone projection and browser qualification
+        run: |
+          set -euo pipefail
+          source="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" 532a02ec2d63882117aad520bac7f89f9336f36b
+          pid=''
+          cleanup(){ if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi; git worktree remove --force "$candidate"; }
+          trap cleanup EXIT
+          cd "$candidate"
+          npm ci
+          npm run verify:content
+          npm run checkpoint:check
+          cd "$source"
+          node scripts/materialize-promotion-wave44.mjs "$candidate" "$PHASE" "$RUNNER_TEMP/inventory.json" "$RUNNER_TEMP/references.json" "$RUNNER_TEMP/projection"
+          cd "$candidate"
+          if npm run verify:content > "$RUNNER_TEMP/provenance.log" 2>&1; then
+            echo 'Unapproved projection incorrectly accepted'; exit 1
+          fi
+          grep -F 'Review provenance must distinguish automated qualification from human review: 15.01.01' "$RUNNER_TEMP/provenance.log"
+          npm run typecheck
+          npm run audit:mdx:expressions
+          if [[ "$ENGINE" == chromium ]]; then npm run lint; fi
+          browser="$RUNNER_TEMP/browser"
+          mkdir "$browser"
+          (cd "$browser"; printf '{"name":"academy-wave44-browser","version":"1.0.0","private":true}\n' > package.json; npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1; npm audit --audit-level=high; npm ci --ignore-scripts --no-audit --no-fund; ./node_modules/.bin/playwright install --with-deps "$ENGINE")
+          export ACADEMY_BROWSER_ROOT="$browser"
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 4319 > "$RUNNER_TEMP/next.log" 2>&1 &
+          pid=$!
+          for i in {1..90}; do if curl --fail --silent http://127.0.0.1:4319/learn >/dev/null; then break; fi; sleep 1; done
+          export ACADEMY_BASE_URL=http://127.0.0.1:4319
+          node "$source/scripts/verify-promotion-preview-wave44.mjs" "$ENGINE" "$RUNNER_TEMP/projection/projection.json" "$RUNNER_TEMP/browser.json"
+          cd "$source"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave44-projection-${{ matrix.phase }}-${{ matrix.engine }}
+          path: |
+            ${{ runner.temp }}/projection/
+            ${{ runner.temp }}/browser.json
+            ${{ runner.temp }}/provenance.log
+          if-no-files-found: error
+          retention-days: 30
