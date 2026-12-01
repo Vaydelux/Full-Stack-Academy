@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createDecipheriv,generateKeyPairSync,sign} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {dbFixture,httpFixture as localHttp} from '../../p6-runtime/topic-local-fixture.mjs';
+import {fixture,op,editor,fault} from '../../p7-runtime/topic-security-fixture.mjs';
+import {openDevice} from '../../p7-runtime/device.mjs';
+import {devFixture,mobile} from '../fixture.mjs';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+test("24.03.05 Signed update manifest",{timeout:30000},async t=>{const {privateKey,publicKey}=generateKeyPairSync('ed25519'),b=Buffer.from('version=2.0.0'),sig=sign(null,b,privateKey);assert.equal(solve(publicKey,b,sig),true);assert.equal(solve(publicKey,Buffer.from('version=3.0.0'),sig),false);});

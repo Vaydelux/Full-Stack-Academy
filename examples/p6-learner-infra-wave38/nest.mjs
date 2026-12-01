@@ -1,0 +1,8 @@
+import {createRequire} from 'node:module';
+const req=createRequire(new URL('../nestjs-vertical/package.json',import.meta.url));req('reflect-metadata');
+export const {Inject,Controller,Get,Headers,Param,UnauthorizedException,NotFoundException}=req('@nestjs/common'),{Test}=req('@nestjs/testing');
+export const STORE=Symbol('store'),memory={find:async(tenant,id)=>tenant==='alpha'&&id==='one'?{id,title:'own',secret:'hidden'}:null};
+export class Tasks{constructor(store,solve){this.store=store;this.solve=solve;}get(actor,id){return this.solve(this.store,actor,id);}}
+export async function moduleFor(store,solve){class Api{constructor(tasks){this.tasks=tasks;}get(actor,id){return this.tasks.get(actor,id);}}Controller('tasks')(Api);Inject(Tasks)(Api,undefined,0);Get(':id')(Api.prototype,'get',Object.getOwnPropertyDescriptor(Api.prototype,'get'));Headers('x-fixture-tenant')(Api.prototype,'get',0);Param('id')(Api.prototype,'get',1);return Test.createTestingModule({controllers:[Api],providers:[{provide:STORE,useValue:store},{provide:Tasks,useFactory:s=>new Tasks(s,solve),inject:[STORE]}]}).compile();}
+export async function appFor(t,store,solve){const m=await moduleFor(store,solve),app=m.createNestApplication({logger:false});await app.listen(0,'127.0.0.1');t.after(()=>app.close());const base=await app.getUrl();return (id,actor)=>fetch(base+'/tasks/'+id,{headers:actor?{'x-fixture-tenant':actor}:{},signal:AbortSignal.timeout(5000)});}
+export async function rows(p,s){await p.query('CREATE TABLE '+s+".task_rows(tenant text,id text,title text,secret text); INSERT INTO "+s+".task_rows VALUES('alpha','one','own','hidden'),('beta','one','foreign','hidden')");}

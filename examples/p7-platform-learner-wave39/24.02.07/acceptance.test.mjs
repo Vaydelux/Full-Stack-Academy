@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createDecipheriv,generateKeyPairSync,sign} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {dbFixture,httpFixture as localHttp} from '../../p6-runtime/topic-local-fixture.mjs';
+import {fixture,op,editor,fault} from '../../p7-runtime/topic-security-fixture.mjs';
+import {openDevice} from '../../p7-runtime/device.mjs';
+import {devFixture,mobile} from '../fixture.mjs';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+test("24.02.07 Durable invalid-ack rejection",{timeout:30000},async t=>{const p=devFixture(t);let d=openDevice(p,'alpha-editor');try{d.enqueue(op());assert.equal((await solve(d,async()=>{throw Error('offline');})).blocked,'transport');}finally{d.close();}d=openDevice(p,'alpha-editor');try{assert.equal((await solve(d,async()=>({status:200,body:{id:'wrong'}}))).blocked,'invalid-ack');assert.equal(d.list()[0].status,'pending');}finally{d.close();}});

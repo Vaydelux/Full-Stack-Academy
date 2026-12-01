@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createDecipheriv,generateKeyPairSync,sign} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {dbFixture,httpFixture as localHttp} from '../../p6-runtime/topic-local-fixture.mjs';
+import {fixture,op,editor,fault} from '../../p7-runtime/topic-security-fixture.mjs';
+import {openDevice} from '../../p7-runtime/device.mjs';
+import {devFixture,mobile} from '../fixture.mjs';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+test("24.03.06 Local persisted edit",{timeout:30000},async t=>{const {db}=dbFixture(t);db.exec("CREATE TABLE note(id TEXT,body TEXT,updated INT); INSERT INTO note VALUES('n1','old',100)");assert.equal(solve(db,'n1','edited',200),1);assert.equal(solve(db,'n1','stale',150),0);assert.equal(db.prepare('SELECT body FROM note').get().body,'edited');});

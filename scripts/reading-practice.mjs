@@ -1,4 +1,4 @@
-import {learnerReading} from './learner-reading-wave35.mjs';
+import {learnerReading} from './learner-reading-wave40.mjs';
 /** Fixed local command allowlist. Never derive shell commands from manuscript text. */
 export function readingPractice(id,group){
  if(typeof id!=='string'||!/^\d{2}\.\d{2}\.\d{2}$/.test(id))return null;

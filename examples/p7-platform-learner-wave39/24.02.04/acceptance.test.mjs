@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createDecipheriv,generateKeyPairSync,sign} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {dbFixture,httpFixture as localHttp} from '../../p6-runtime/topic-local-fixture.mjs';
+import {fixture,op,editor,fault} from '../../p7-runtime/topic-security-fixture.mjs';
+import {openDevice} from '../../p7-runtime/device.mjs';
+import {devFixture,mobile} from '../fixture.mjs';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+test("24.02.04 Tenant keyset sync",{timeout:30000},async t=>{const {db}=dbFixture(t);db.exec("CREATE TABLE changes(seq INT,tenant TEXT); INSERT INTO changes VALUES(1,'alpha'),(2,'beta'),(3,'alpha'),(4,'alpha')");const first=solve(db,'alpha',0);assert.deepEqual(first,[1,3]);db.exec("INSERT INTO changes VALUES(5,'alpha')");assert.deepEqual(solve(db,'alpha',first.at(-1)),[4,5]);});

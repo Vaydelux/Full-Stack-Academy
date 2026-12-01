@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createDecipheriv,generateKeyPairSync,sign} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {dbFixture,httpFixture as localHttp} from '../../p6-runtime/topic-local-fixture.mjs';
+import {fixture,op,editor,fault} from '../../p7-runtime/topic-security-fixture.mjs';
+import {openDevice} from '../../p7-runtime/device.mjs';
+import {devFixture,mobile} from '../fixture.mjs';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+test("24.02.08 Lost-ack replay",{timeout:30000},async t=>{const f=fixture(t),p=devFixture(t);let d=openDevice(p,'alpha-editor');try{d.enqueue(op());assert.equal((await solve(d,async x=>{f.w.apply(editor,'alpha',x);throw Error('lost');})).blocked,'transport');}finally{d.close();}d=openDevice(p,'alpha-editor');try{assert.deepEqual(await solve(d,async x=>({status:200,body:f.w.apply(editor,'alpha',x)})),{acknowledged:1,blocked:null});assert.equal(d.list()[0].status,'ack');assert.equal(f.w.get(editor,'alpha','doc').version,1);}finally{d.close();}});
