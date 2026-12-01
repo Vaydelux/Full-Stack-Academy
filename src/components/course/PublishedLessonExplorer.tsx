@@ -39,7 +39,7 @@ export function PublishedLessonExplorer({ catalog, edition = 'published' }: { ca
       </p>
       {unified && <label htmlFor="lesson-explorer-access" className="mt-4 flex max-w-xs flex-col gap-1.5 text-xs font-semibold">Learning availability
         <select id="lesson-explorer-access" value={access} onChange={e => { const value = e.target.value; if (value === 'all' || value === 'published' || value === 'reading' || value === 'planned') { setAccess(value); setVisible(12); } }} className={controlClass + ' w-full'}>
-          <option value="all">All topics</option><option value="published">Published</option><option value="reading">Independent study</option><option value="planned">Planned</option>
+          <option value="all">All topics</option><option value="published">Guided lessons</option><option value="reading">Independent study</option><option value="planned">Planned</option>
         </select>
       </label>}
       <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,235px)_minmax(0,165px)]">
@@ -83,10 +83,10 @@ export function PublishedLessonExplorer({ catalog, edition = 'published' }: { ca
                 className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-cyan-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 dark:border-white/10 dark:bg-white/[0.035]">
                 <p className="font-mono text-[11px] text-cyan-700 dark:text-cyan-300">{lesson.id} · {lesson.level} · ~{lesson.minutes} min</p>
                 <h3 className="mt-2 break-words font-bold">{lesson.title}</h3>
-                {unified && <p className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">{lesson.access === 'published' ? 'Published' : lesson.access === 'reading' ? 'Reading · lab pending' : 'Planned · not available'}</p>}
+                {unified && <p className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300">{lesson.access === 'published' ? 'Guided lesson' : lesson.access === 'reading' ? 'Independent study' : 'Planned · not available'}</p>}
                 <p className="mt-2 line-clamp-2 text-xs leading-6 text-slate-600 dark:text-slate-400">{lesson.description || lesson.moduleTitle}</p>
                 <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-semibold text-cyan-700 group-hover:underline dark:text-cyan-300">
-                  {unified ? lesson.access === 'published' ? 'Open lesson' : lesson.access === 'reading' ? 'Read article' : 'View topic and references' : reading ? 'Read article · lab pending' : 'Open lesson'} <ArrowRight size={14} aria-hidden="true" />
+                  {unified ? lesson.access === 'published' ? 'Open lesson' : lesson.access === 'reading' ? 'Start independent study' : 'View topic and references' : reading ? 'Read article · lab pending' : 'Open lesson'} <ArrowRight size={14} aria-hidden="true" />
                 </span>
               </Link>
             </li>

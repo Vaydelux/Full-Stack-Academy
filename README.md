@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000/learn. Browse all 889 authored topics, across 28 tracks and 111 modules. Use guided lessons and local labs, or read the independent-study editions, try their supplementary exercises and mark topics studied. The dashboard separates guided completion from independent study; neither is a professional certification. Independent-study marks are stored on the current browser/device and are not included in the existing course-progress backup.
+Open http://localhost:3000/learn. Browse all 889 authored topics, across 28 tracks and 111 modules. Use guided lessons and local labs, or read the independent-study editions, try their supplementary exercises and mark topics studied. The dashboard separates guided completion from independent study; neither is a professional certification. Independent-study marks are stored on the current browser/device. Use the separate study backup in the dashboard to export them or merge marks from another device; guided progress and notes use the existing course-progress backup.
 
 | Route | Purpose |
 | --- | --- |

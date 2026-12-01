@@ -35,6 +35,11 @@ export default function CourseIndex() {
       <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
         {summary.tracks} tracks, {summary.modules} modules and {summary.plannedLessons} mapped topics. Choose a guided lesson or study an authored reading edition. Both contain learning material; reading editions support independent practice and personal study tracking.
       </p>
+      <nav aria-label="Start learning" className="mt-5 flex flex-wrap gap-3">
+        <Link href="/learn/00.01.01" className="inline-flex min-h-11 items-center rounded-lg bg-cyan-700 px-4 py-2 text-sm font-bold text-white hover:bg-cyan-800">Start the first lesson</Link>
+        <Link href="/learn/dashboard" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-white/20">Resume learning</Link>
+        <Link href="/learn/reading/supplements" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-white/20">Practice exercises</Link>
+      </nav>
       <PublishedLessonExplorer catalog={curriculumCatalog} edition="unified" />
       <div className="mt-6 rounded-xl border border-cyan-600/25 bg-cyan-50 p-4 dark:bg-cyan-300/[0.06]">
         <p className="text-sm font-semibold">Returning to learn?</p>
