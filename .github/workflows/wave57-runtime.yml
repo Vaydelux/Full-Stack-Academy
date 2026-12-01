@@ -1,7 +1,7 @@
-name: Wave 57 parallel runtime expansion and accessibility triage
+name: Wave 57 expanded runtime-only qualification
 on:
   push:
-    branches: [qualification/wave57-runtime-expansion]
+    branches: [qualification/wave57-runtime-matrix-b]
 permissions:
   contents: read
   actions: read
@@ -28,25 +28,6 @@ jobs:
           name: wave57-priority-inventory
           path: ${{ runner.temp }}/w57-inventory/inventory.json
           if-no-files-found: error
-  accessibility:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.11.1'
-      - run: node scripts/wave57-accessibility.mjs "$RUNNER_TEMP/w57-accessibility"
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: wave57-accessibility-triage
-          path: ${{ runner.temp }}/w57-accessibility/triage.json
-          if-no-files-found: error
   runtime:
     needs: inventory
     runs-on: ubuntu-24.04
@@ -70,10 +51,18 @@ jobs:
           set -euo pipefail
           test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
           case "$KIND" in
-            pg)
+            pg|pg-sdk|postgis)
               export POSTGRES_PASSWORD=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
               echo "::add-mask::$POSTGRES_PASSWORD"
-              cid=$(docker run -d --network none -e POSTGRES_PASSWORD postgres:17)
+              if [[ "$KIND" == postgis ]]; then
+                cid=$(docker run -d --network none -e POSTGRES_PASSWORD postgis/postgis:17-3.5)
+              elif [[ "$KIND" == pg-sdk ]]; then
+                cid=$(docker run -d -p 127.0.0.1::5432 -e POSTGRES_PASSWORD postgres:17)
+                port=$(docker port "$cid" 5432/tcp | sed 's/127.0.0.1://')
+                printf 'ACADEMY_PG_URL=postgresql://postgres:%s@127.0.0.1:%s/postgres\n' "$POSTGRES_PASSWORD" "$port" >> "$GITHUB_ENV"
+              else
+                cid=$(docker run -d --network none -e POSTGRES_PASSWORD postgres:17)
+              fi
               printf '%s\n' "$cid" > "$RUNNER_TEMP/w57-container"
               printf 'ACADEMY_DEPTH_CONTAINER=%s\n' "$cid" >> "$GITHUB_ENV"
               ready=0
@@ -81,7 +70,37 @@ jobs:
               test "$ready" = 1
               docker exec "$cid" psql -X -v ON_ERROR_STOP=1 -U postgres -c 'CREATE ROLE tenant_a NOSUPERUSER NOBYPASSRLS; CREATE ROLE tenant_b NOSUPERUSER NOBYPASSRLS; CREATE ROLE viewer NOSUPERUSER NOBYPASSRLS;'
               ;;
+            redis|redis-sdk)
+              if [[ "$KIND" == redis-sdk ]]; then
+                cid=$(docker run -d -p 127.0.0.1::6379 redis:7.4 --save '' --appendonly no)
+                port=$(docker port "$cid" 6379/tcp | sed 's/127.0.0.1://')
+                printf 'ACADEMY_REDIS_URL=redis://127.0.0.1:%s\n' "$port" >> "$GITHUB_ENV"
+              elif [[ "${{ matrix.id }}" == 16.02.03 ]]; then
+                cid=$(docker run -d --network none redis:7.4 --save '' --appendonly yes --appendfsync always)
+              else
+                cid=$(docker run -d --network none redis:7.4 --save '' --appendonly no)
+              fi
+              printf '%s\n' "$cid" > "$RUNNER_TEMP/w57-container"
+              printf 'ACADEMY_DEPTH_CONTAINER=%s\n' "$cid" >> "$GITHUB_ENV"
+              ready=0
+              for i in {1..60}; do if [[ "$(docker exec "$cid" redis-cli PING 2>/dev/null || true)" == PONG ]]; then ready=1; break; fi; sleep 1; done
+              test "$ready" = 1
+              ;;
+            search)
+              m=$(docker run -d -p 127.0.0.1::7700 -e MEILI_MASTER_KEY=academy57-local-fixture-key getmeili/meilisearch:v1.15)
+              printf '%s\n' "$m" > "$RUNNER_TEMP/w57-container"
+              t=$(docker run -d -p 127.0.0.1::8108 typesense/typesense:28.0 --data-dir=/tmp/data --api-key=academy57-local-fixture-key)
+              printf '%s\n' "$t" > "$RUNNER_TEMP/w57-search"
+              mp=$(docker port "$m" 7700/tcp | sed 's/127.0.0.1://')
+              tp=$(docker port "$t" 8108/tcp | sed 's/127.0.0.1://')
+              ready=0
+              for i in {1..60}; do if curl -fsS "http://127.0.0.1:$mp/health" >/dev/null && curl -fsS "http://127.0.0.1:$tp/health" >/dev/null; then ready=1; break; fi; sleep 1; done
+              test "$ready" = 1
+              printf 'ACADEMY_MEILI_URL=http://127.0.0.1:%s\nACADEMY_TYPESENSE_URL=http://127.0.0.1:%s\n' "$mp" "$tp" >> "$GITHUB_ENV"
+              ;;
+            http) ;;
             docker)
+              if [[ "${{ matrix.id }}" == 20.01.08 ]]; then docker pull redis:7.4; fi
               docker pull node:24-bookworm-slim
               image=$(docker image inspect --format '{{index .RepoDigests 0}}' node:24-bookworm-slim)
               test -n "$image"
@@ -95,6 +114,11 @@ jobs:
               ;;
             *) exit 2 ;;
           esac
+      - name: Install repository-locked runtime SDKs
+        if: matrix.kind == 'pg-sdk' || matrix.kind == 'redis-sdk'
+        run: |
+          npm ci --prefix examples/p5-distributed-runtime --ignore-scripts --no-audit --no-fund
+          npm audit --prefix examples/p5-distributed-runtime --audit-level=high
       - run: node scripts/wave57-runtime.mjs "${{ matrix.id }}" "$RUNNER_TEMP/runtime-depth.json"
       - uses: actions/upload-artifact@v4
         with:
@@ -104,6 +128,11 @@ jobs:
           retention-days: 30
       - if: always()
         run: |
+          if [[ -f "$RUNNER_TEMP/w57-search" ]]; then
+            t=$(cat "$RUNNER_TEMP/w57-search")
+            [[ "$t" =~ ^[a-f0-9]{64}$ ]]
+            docker rm -f "$t"
+          fi
           if [[ -f "$RUNNER_TEMP/w57-container" ]]; then
             cid=$(cat "$RUNNER_TEMP/w57-container")
             [[ "$cid" =~ ^[a-f0-9]{64}$ ]]

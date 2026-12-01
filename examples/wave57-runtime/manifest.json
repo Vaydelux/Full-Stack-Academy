@@ -174,6 +174,156 @@
       "kind": "pg",
       "title": "Actual staging import rejects invalid batch atomically",
       "scope": "Actual isolated pg runtime: Actual staging import rejects invalid batch atomically. External, production and independent review gaps remain."
+    },
+    {
+      "id": "16.02.01",
+      "kind": "redis",
+      "title": "Real Redis reconnect and persisted state after service restart",
+      "scope": "Actual isolated redis runtime: Real Redis reconnect and persisted state after service restart. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "16.02.02",
+      "kind": "redis",
+      "title": "Real Redis noeviction and eviction pressure with measured counters",
+      "scope": "Actual isolated redis runtime: Real Redis noeviction and eviction pressure with measured counters. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "16.02.03",
+      "kind": "redis",
+      "title": "Real AOF-only restart and acknowledged write recovery",
+      "scope": "Actual isolated redis runtime: Real AOF-only restart and acknowledged write recovery. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "16.04.06",
+      "kind": "redis-sdk",
+      "title": "Actual BullMQ concurrent workers and bounded backlog drain",
+      "scope": "Actual isolated redis-sdk runtime: Actual BullMQ concurrent workers and bounded backlog drain. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "18.03.06",
+      "kind": "search",
+      "title": "Actual Meilisearch and Typesense contract comparison on disposable services",
+      "scope": "Actual isolated search runtime: Actual Meilisearch and Typesense contract comparison on disposable services. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "19.04.02",
+      "kind": "http",
+      "title": "Measured loopback latency distribution from 60 actual requests",
+      "scope": "Actual isolated http runtime: Measured loopback latency distribution from 60 actual requests. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "19.04.05",
+      "kind": "http",
+      "title": "Actual concurrent HTTP fault injection and recovery with measured responses",
+      "scope": "Actual isolated http runtime: Actual concurrent HTTP fault injection and recovery with measured responses. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "19.04.08",
+      "kind": "http",
+      "title": "Actual bounded concurrency load ladder with latency and error receipts",
+      "scope": "Actual isolated http runtime: Actual bounded concurrency load ladder with latency and error receipts. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "20.01.08",
+      "kind": "docker",
+      "title": "Actual private container stack, DNS service discovery and Redis persistence",
+      "scope": "Actual isolated docker runtime: Actual private container stack, DNS service discovery and Redis persistence. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "21.02.08",
+      "kind": "http",
+      "title": "Actual upstream connection loss and retry recovery with bounded abort",
+      "scope": "Actual isolated http runtime: Actual upstream connection loss and retry recovery with bounded abort. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "22.02.03",
+      "kind": "pg-sdk",
+      "title": "Real pg Pool queued acquisition, bounded wait and release",
+      "scope": "Actual isolated pg-sdk runtime: Real pg Pool queued acquisition, bounded wait and release. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "22.02.04",
+      "kind": "pg-sdk",
+      "title": "Actual database query-count reduction and identical tenant-scoped results",
+      "scope": "Actual isolated pg-sdk runtime: Actual database query-count reduction and identical tenant-scoped results. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "22.02.06",
+      "kind": "http",
+      "title": "Actual HTTP proxy gzip compression and Vary correctness",
+      "scope": "Actual isolated http runtime: Actual HTTP proxy gzip compression and Vary correctness. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "22.02.08",
+      "kind": "http",
+      "title": "Actual paired request measurements with reproducible instrumentation",
+      "scope": "Actual isolated http runtime: Actual paired request measurements with reproducible instrumentation. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "25.03.01",
+      "kind": "postgis",
+      "title": "Actual PostGIS projected versus geodesic distance and invalid SRID rejection",
+      "scope": "Actual isolated postgis runtime: Actual PostGIS projected versus geodesic distance and invalid SRID rejection. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "25.03.02",
+      "kind": "postgis",
+      "title": "Actual GiST spatial bounding query and index-assisted plan",
+      "scope": "Actual isolated postgis runtime: Actual GiST spatial bounding query and index-assisted plan. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "26.01.06",
+      "kind": "pg",
+      "title": "Actual versioned org policy with restricted operator role and rollback",
+      "scope": "Actual isolated pg runtime: Actual versioned org policy with restricted operator role and rollback. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "26.01.07",
+      "kind": "pg",
+      "title": "Actual append-only audit privilege and tamper rejection",
+      "scope": "Actual isolated pg runtime: Actual append-only audit privilege and tamper rejection. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "26.02.04",
+      "kind": "pg",
+      "title": "Actual durable dunning schedule and retry deduplication with controlled timestamps",
+      "scope": "Actual isolated pg runtime: Actual durable dunning schedule and retry deduplication with controlled timestamps. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "26.02.08",
+      "kind": "pg",
+      "title": "Actual persisted event inbox and monotonic transactional billing effect",
+      "scope": "Actual isolated pg runtime: Actual persisted event inbox and monotonic transactional billing effect. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "26.04.04",
+      "kind": "pg",
+      "title": "Actual restricted tenant administration via RLS and privilege separation",
+      "scope": "Actual isolated pg runtime: Actual restricted tenant administration via RLS and privilege separation. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "26.04.08",
+      "kind": "pg",
+      "title": "Actual operator action and append-only audit in one transactional unit",
+      "scope": "Actual isolated pg runtime: Actual operator action and append-only audit in one transactional unit. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "27.03.06",
+      "kind": "pg",
+      "title": "Actual tenant-restricted search projection with versioned upsert",
+      "scope": "Actual isolated pg runtime: Actual tenant-restricted search projection with versioned upsert. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "27.04.03",
+      "kind": "docker",
+      "title": "Actual traffic switch and rollback using separate release containers",
+      "scope": "Actual isolated docker runtime: Actual traffic switch and rollback using separate release containers. Hosted provider, production, native and independent approvals remain unclaimed."
+    },
+    {
+      "id": "27.04.06",
+      "kind": "http",
+      "title": "Actual bounded concurrent request error budget and recovery measurement",
+      "scope": "Actual isolated http runtime: Actual bounded concurrent request error budget and recovery measurement. Hosted provider, production, native and independent approvals remain unclaimed."
     }
   ],
   "publicationApproved": false,

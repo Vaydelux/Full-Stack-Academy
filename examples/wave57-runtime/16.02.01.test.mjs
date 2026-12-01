@@ -1,0 +1,2 @@
+import test from 'node:test';import {assert,sql,actor,cid,docker,redis,until,server,sdk,httpGet,DatabaseSync,scratch,baseImage,build,cmd,writeFileSync,readFileSync,chmodSync,join} from './fixture.mjs';
+test("16.02.01 Real Redis reconnect and persisted state after service restart",async()=>{redis('SET','durable','one');redis('SAVE');docker('stop',cid);assert.throws(()=>redis('GET','durable'));docker('start',cid);await until(()=>{try{return redis('PING')==='PONG'}catch{return false}},200);assert.equal(redis('GET','durable'),'one');});
