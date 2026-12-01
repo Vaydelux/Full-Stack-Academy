@@ -1,0 +1,71 @@
+name: Wave 60 reconcile specialist receipts and complete residual disposition
+on:
+  push:
+    branches: [qualification/wave60-residual-handoff]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave60-reconcile.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/reconcile"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave60-runtime-evidence-${{ matrix.phase }}
+          path: ${{ runner.temp }}/reconcile/runtime-evidence-phase.json
+          if-no-files-found: error
+  accessibility:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave60-reconcile.mjs accessibility "$RUNNER_TEMP/reconcile"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave60-accessibility-evidence
+          path: ${{ runner.temp }}/reconcile/accessibility-evidence.json
+          if-no-files-found: error
+  assemble:
+    needs: [reconcile, accessibility]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave60-*-evidence*
+          path: ${{ runner.temp }}/inputs
+      - run: node scripts/wave60-reconcile-assemble.mjs "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/handoff"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave60-reconciled-release-handoff
+          path: ${{ runner.temp }}/handoff/*.json
+          if-no-files-found: error

@@ -1,0 +1,119 @@
+name: Wave 60 residual protocol and specialist runtime matrix
+on:
+  push:
+    branches: [qualification/wave60-residual-runtime]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - id: plan
+        run: node scripts/wave60-inventory.mjs "$RUNNER_TEMP/inventory"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave60-priority-inventory
+          path: ${{ runner.temp }}/inventory/inventory.json
+          if-no-files-found: error
+  runtime:
+    needs: inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix: ${{ fromJSON(needs.inventory.outputs.matrix) }}
+    env:
+      KIND: ${{ matrix.kind }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - name: Provision disposable dependencies
+        run: |
+          set -euo pipefail
+          test -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}"
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/academy-browsers"
+          printf 'PLAYWRIGHT_BROWSERS_PATH=%s\n' "$PLAYWRIGHT_BROWSERS_PATH" >> "$GITHUB_ENV"
+          root="$RUNNER_TEMP/spec"
+          mkdir -p "$root"
+          printf '{"private":true}\n' > "$root/package.json"
+          printf 'ACADEMY_SPEC_ROOT=%s\n' "$root" >> "$GITHUB_ENV"
+          packages=''
+          case "$KIND" in
+            saml) packages='xml-crypto @xmldom/xmldom' ;;
+            mail) packages='nodemailer mailauth' ;;
+            stripe) packages='stripe' ;;
+            schema) packages='ajv@8.17.1' ;;
+            sentry) packages='@sentry/node' ;;
+            map) packages='leaflet@1.9.4 playwright@1.56.1' ;;
+            browser) packages='playwright@1.56.1' ;;
+            livekit) packages='livekit-server-sdk'; docker pull livekit/livekit-server:v1.9.0 ;;
+            dbt)
+              python3 -m venv "$RUNNER_TEMP/dbt"
+              "$RUNNER_TEMP/dbt/bin/pip" install 'dbt-duckdb==1.9.3'
+              printf '%s\n' "$RUNNER_TEMP/dbt/bin" >> "$GITHUB_PATH"
+              "$RUNNER_TEMP/dbt/bin/pip" freeze > "$root/python-lock.txt"
+              ;;
+            prisma)
+              export POSTGRES_PASSWORD=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+              echo "::add-mask::$POSTGRES_PASSWORD"
+              cid=$(docker run -d -p 127.0.0.1::5432 -e POSTGRES_PASSWORD postgres:17)
+              printf '%s\n' "$cid" > "$RUNNER_TEMP/container"
+              ready=0
+              for i in {1..90}; do if docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" "$cid" psql -h 127.0.0.1 -XqAt -U postgres -c 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi; sleep 1; done
+              test "$ready" = 1
+              port=$(docker port "$cid" 5432/tcp | sed 's/127.0.0.1://')
+              password=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')
+              echo "::add-mask::$password"
+              docker exec "$cid" psql -X -v ON_ERROR_STOP=1 -U postgres -c "CREATE ROLE academy_fixture LOGIN PASSWORD '$password' NOSUPERUSER NOBYPASSRLS; GRANT USAGE, CREATE ON SCHEMA public TO academy_fixture;"
+              export ACADEMY_PG_URL="postgresql://academy_fixture:$password@127.0.0.1:$port/postgres"
+              printf 'ACADEMY_PG_URL=%s\n' "$ACADEMY_PG_URL" >> "$GITHUB_ENV"
+              cp examples/p4-runtime/prisma/{package.json,package-lock.json,repository.mjs,data-exercises.mjs} "$root/"
+              cp examples/p4-runtime/prisma/prisma/schema.prisma "$root/schema.prisma"
+              sed -i 's|../generated|./generated|' "$root/schema.prisma"
+              printf "import { defineConfig } from 'prisma/config'; export default defineConfig({schema:'schema.prisma',datasource:{url:process.env.ACADEMY_PG_URL!}});\n" > "$root/prisma.config.ts"
+              (cd "$root"; npm ci --ignore-scripts --no-audit --no-fund; npm audit --audit-level=high; node node_modules/prisma/build/index.js generate; node node_modules/prisma/build/index.js db push)
+              ;;
+            http) ;;
+            *) exit 2 ;;
+          esac
+          if [[ -n "$packages" ]]; then
+            npm install --prefix "$root" --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund $packages
+            npm audit --prefix "$root" --audit-level=high
+            npm ci --prefix "$root" --ignore-scripts --no-audit --no-fund
+          fi
+          if [[ "$KIND" == map || "$KIND" == browser ]]; then "$root/node_modules/.bin/playwright" install --with-deps chromium; fi
+      - run: node scripts/wave60-runtime.mjs "${{ matrix.id }}" "$RUNNER_TEMP/runtime-depth.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave60-runtime-${{ matrix.id }}
+          path: |
+            ${{ runner.temp }}/runtime-depth.json
+            ${{ runner.temp }}/spec/package-lock.json
+            ${{ runner.temp }}/spec/python-lock.txt
+          if-no-files-found: error
+          retention-days: 30
+      - if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/container" ]]; then
+            cid=$(cat "$RUNNER_TEMP/container")
+            [[ "$cid" =~ ^[a-f0-9]{64}$ ]]
+            docker rm -f "$cid"
+          fi
