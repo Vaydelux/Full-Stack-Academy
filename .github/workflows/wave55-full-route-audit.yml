@@ -1,11 +1,57 @@
-name: Wave 55 full contrast repair regression
+name: Wave 62 unified source and reviewer evidence candidate full regression
 on:
   push:
-    branches: [qualification/wave55-accessibility-repair]
+    branches: [qualification/wave62-release-review-candidate]
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave62-candidate-integrity.mjs "$RUNNER_TEMP/evidence"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave62-candidate-integrity
+          path: ${{ runner.temp }}/evidence/review-candidate-integrity.json
+          if-no-files-found: error
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [test, lint, typecheck, 'test:curriculum-readiness', 'audit:release:workspaces']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: |
+          set -euo pipefail
+          npm run "${{ matrix.suite }}" 2>&1 | tee "$RUNNER_TEMP/quality.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wave61-quality-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/quality.log
+          if-no-files-found: error
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -81,7 +127,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   aggregate:
-    needs: routes
+    needs: [routes,quality,evidence]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -101,6 +147,8 @@ jobs:
         if: always()
         with:
           name: wave55-full-curriculum-route-audit
-          path: ${{ runner.temp }}/full-route-audit.json
+          path: |
+            ${{ runner.temp }}/full-route-audit.json
+            ${{ runner.temp }}/manual-target-groups.json
           if-no-files-found: error
           retention-days: 30
