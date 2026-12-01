@@ -63,3 +63,16 @@ test('capstone roadmap links all 40 canonical topics across five phases',()=>{
  for(const phase of phases)assert.ok(page.includes(phase.id),phase.id);
  assert.match(page,/data-capstone-topic/);
 });
+
+test('applied workbook covers all capstone topics and other tracks exactly once',()=>{
+ const workbook=read('data/applied-learning-workbook.json');
+ assert.equal(workbook.version,1);
+ const expected=catalog.lessons.filter(x=>x.trackId==='27').map(x=>x.id).sort();
+ assert.deepEqual(workbook.topics.map(x=>x.id).sort(),expected);
+ assert.deepEqual(workbook.tracks.map(x=>x.id).sort(),catalog.tracks.filter(x=>x.id!=='27').map(x=>x.id).sort());
+ for(const row of workbook.topics)for(const key of ['task','worked','negative','artifact'])assert.ok(typeof row[key]==='string'&&row[key].trim().length>30,row.id+' '+key);
+ for(const row of workbook.tracks)for(const key of ['task','check'])assert.ok(row[key].trim().length>30,row.id+' '+key);
+ assert.equal(new Set(workbook.topics.map(x=>x.task)).size,40);
+ assert.equal(new Set(workbook.tracks.map(x=>x.task)).size,27);
+ console.log('APPLIED_WORKBOOK '+JSON.stringify({capstone:workbook.topics.length,trackPractice:workbook.tracks.length}));
+});

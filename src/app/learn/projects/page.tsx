@@ -39,7 +39,7 @@ export default function PracticeProjectsPage() {
       </section>
       <section aria-labelledby="capstone-roadmap" className="mt-10 space-y-4">
         <h2 id="capstone-roadmap" className="text-2xl font-bold">Build a full-stack platform</h2>
-        <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">Follow the existing graduation capstone as a five-phase independent build. These are suggested learner deliverables derived from the course milestones, not a claim that a complete platform has been implemented for you. Work locally with synthetic data; record unavailable external checks as not run.</p>
+        <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">Follow the existing graduation capstone as a five-phase independent build. These are suggested learner deliverables derived from the course milestones, not a claim that a complete platform has been implemented for you. Each of the 40 topics now includes a specific build task, worked scenario, failure case and deliverable. Work locally with synthetic data; record unavailable external checks as not run.</p>
         <Link href="/learn/track/27" className="inline-flex min-h-11 items-center font-semibold text-cyan-700 underline dark:text-cyan-300">View the capstone track</Link>
         {capstonePhases.map(phase=>{
           const topics=lessonsByModule.get(phase.id)??[];

@@ -14,6 +14,7 @@ import { readCourseProgress, readReadingIds, readReadingLesson, readCurriculumAc
 import { CurriculumContext, CurriculumContinuation } from '@/components/course/CurriculumContinuation';
 import { ReadingEditionArticle } from '@/components/course/ReadingEditionArticle';
 import { ReadingStudyProgress } from '@/components/course/ReadingStudyProgress';
+import { CapstoneBuildBrief } from '@/components/course/AppliedLearningWorkbook';
 import { ReadingPracticePanel } from '@/components/course/ReadingPracticePanel';
 import { readingModuleNavigation } from '../../../../scripts/reading-navigation.mjs';
 
@@ -70,6 +71,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       </details>}
       <CurriculumContext lesson={lesson} catalog={accessCatalog} manuscriptPrerequisites={reading.prerequisites} />
       <ReadingEditionArticle source={reading.source} title={lesson.title} />
+      <CapstoneBuildBrief lessonId={lesson.id} />
       <ReadingPracticePanel lessonId={lesson.id} group={reading.group} source={reading.source} />
       <ReadingStudyProgress lessonId={lesson.id} />
       <CurriculumContinuation lesson={lesson} catalog={accessCatalog} />

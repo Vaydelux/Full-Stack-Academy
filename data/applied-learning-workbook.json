@@ -1,0 +1,422 @@
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "27.01.01",
+      "task": "Define a task workspace for two synthetic organizations. Scope includes task creation, assignment, filtering and status changes; exclude billing and public sharing.",
+      "worked": "Create a story map and acceptance table: Alice in Alpha creates task A1; Bob in Beta cannot see it; an anonymous visitor sees only public information.",
+      "negative": "Reject adding an unplanned feature without a revised requirement and acceptance criterion.",
+      "artifact": "README scope, three user journeys, explicit exclusions and acceptance table."
+    },
+    {
+      "id": "27.01.02",
+      "task": "Compare a modular monolith with independently deployed task, identity and notification services. Record why your first milestone uses one application boundary.",
+      "worked": "For 10 synthetic users, sketch request ownership and one failure path for each option. Choose based on deployment and transaction needs, not popularity.",
+      "negative": "Explain how a split-service design handles a committed task when notification delivery fails; do not assume distributed rollback.",
+      "artifact": "ADR with context, options, decision, consequences and a measurable revisit trigger."
+    },
+    {
+      "id": "27.01.03",
+      "task": "Map public landing, sign-in, workspace list, task detail and settings routes. Separate public and authenticated layouts.",
+      "worked": "Trace a visitor opening /workspaces/alpha/tasks/A1; after sign-in return only to a permitted internal route.",
+      "negative": "A missing task and an inaccessible task must not expose private titles; avoid arbitrary external return URLs.",
+      "artifact": "Route map, navigation diagram, empty/loading/error states and access matrix."
+    },
+    {
+      "id": "27.01.04",
+      "task": "Build task-card, status badge, form field and dialog primitives with a consistent token set.",
+      "worked": "Render a long task title, a validation error, a disabled submit button and both color themes. Use text as well as color for status.",
+      "negative": "Keyboard-only users must be able to open and close the dialog, restore focus and identify an invalid field.",
+      "artifact": "Component examples, token definitions and keyboard test notes."
+    },
+    {
+      "id": "27.01.05",
+      "task": "Build public documentation and landing pages with descriptive titles, headings and canonical URLs when a public origin is configured.",
+      "worked": "Inspect rendered HTML for a unique title, meaningful description and one primary heading; private workspace URLs must not appear in the public sitemap.",
+      "negative": "Do not treat robots directives as an access control; direct unauthenticated requests must still be denied.",
+      "artifact": "Public route inventory and metadata/sitemap checks."
+    },
+    {
+      "id": "27.01.06",
+      "task": "Implement an authenticated workspace shell, with a server-side membership check for each protected operation.",
+      "worked": "Use two synthetic users and two tenants. Alice may open Alpha; Bob may open Beta; the UI hides unauthorized links but the API independently rejects unauthorized requests.",
+      "negative": "Manually changing a workspace ID in a URL must not grant access.",
+      "artifact": "Session flow diagram and observed owner, foreign and anonymous outcomes."
+    },
+    {
+      "id": "27.01.07",
+      "task": "Audit task creation and editing using keyboard navigation, visible focus, labels, error association and non-color status.",
+      "worked": "Tab through the form, trigger an empty-title error, correct it, submit and observe the announced result; repeat at a narrow viewport.",
+      "negative": "A visually hidden focus indicator, trapped keyboard focus or unlabeled input is a defect even if an automated scan passes.",
+      "artifact": "Manual keyboard checklist, automated findings if available and fixes."
+    },
+    {
+      "id": "27.01.08",
+      "task": "Assemble the web milestone from the previous seven tasks; exercise public and protected journeys against the same revision.",
+      "worked": "Run the project build, inspect public routes and demonstrate create/edit navigation at narrow and wide viewports. Record exact commands and observed results.",
+      "negative": "A passing rubric with no browser or build evidence does not establish a working web release.",
+      "artifact": "Web milestone packet: commit, route matrix, screenshots or notes, blockers."
+    },
+    {
+      "id": "27.02.01",
+      "task": "Define request and response schemas for task creation, updates and cursor-based listing. Separate validation from authorization.",
+      "worked": "A title of 'Review design' with a valid status returns a created task; an empty title or unexpected status returns a documented validation error.",
+      "negative": "Reject unexpected writable fields such as tenantId or ownerRole rather than allowing clients to override authority.",
+      "artifact": "OpenAPI examples, schema definitions and contract test cases."
+    },
+    {
+      "id": "27.02.02",
+      "task": "Organize a Nest-style backend into task, identity and notification boundaries. Keep transport DTOs separate from domain operations.",
+      "worked": "Trace POST /tasks through controller, validation, service and repository; mock the repository in a unit test, then test the HTTP boundary separately.",
+      "negative": "A controller must not directly manipulate another module's internal tables or bypass authorization.",
+      "artifact": "Module diagram, service interfaces and one boundary test."
+    },
+    {
+      "id": "27.02.03",
+      "task": "Design organizations, memberships and tasks with foreign keys, unique membership constraints and versioned migrations.",
+      "worked": "Insert Alpha and Beta, then Alice's Alpha membership and task A1. A task with a nonexistent organization must fail its foreign key constraint.",
+      "negative": "Test migration on a disposable database containing existing rows; do not assume schema reset is a safe migration.",
+      "artifact": "Schema diagram, migration files and constraints/rollback notes."
+    },
+    {
+      "id": "27.02.04",
+      "task": "Implement tenant-scoped repository methods with explicit transaction boundaries.",
+      "worked": "Read A1 with Alpha scope and update version 1 to version 2. In a competing update with expected version 1, only the first operation should succeed.",
+      "negative": "A lookup by task ID without tenant scope or a read-then-write without atomic version checking can leak data or lose updates.",
+      "artifact": "Repository code and scoped-query/concurrency tests."
+    },
+    {
+      "id": "27.02.05",
+      "task": "Integrate a trusted identity provider in an isolated environment or use an explicitly labeled local identity adapter during development.",
+      "worked": "Verify a valid token using configured issuer, audience, signature and expiry checks; derive the user identity from verified claims, then look up membership.",
+      "negative": "Expired, wrong-audience or invalid-signature tokens must be denied. Decoding a token is not verification.",
+      "artifact": "Auth adapter contract and observed valid/invalid cases; mark external checks not run if unavailable."
+    },
+    {
+      "id": "27.02.06",
+      "task": "Implement task read/write policy using authenticated subject, tenant membership, resource and action.",
+      "worked": "Test Alice as Alpha editor, an Alpha viewer, Bob as Beta editor and anonymous requests. Permit only actions in the role matrix.",
+      "negative": "Foreign IDs and forged role fields must not reveal or modify Alpha tasks.",
+      "artifact": "Authorization matrix, negative HTTP tests and policy implementation."
+    },
+    {
+      "id": "27.02.07",
+      "task": "Write integration tests against an isolated API and database or clearly labeled in-memory adapter.",
+      "worked": "Create a task, list it, edit with a valid version, then retry with stale version. Assert response status and stored state, not only response text.",
+      "negative": "After an invalid write, compare the database state before and after; it must remain unchanged.",
+      "artifact": "Repeatable test command, fixtures, assertions and observed output."
+    },
+    {
+      "id": "27.02.08",
+      "task": "Combine schema, migrations, auth, policy and integration tests into an API milestone.",
+      "worked": "Demonstrate owner read, anonymous denial, foreign denial and stale-write rejection against one exact revision.",
+      "negative": "Do not accept a report with only happy-path traces or an unverified identity provider claim.",
+      "artifact": "API milestone packet with schema, contract examples, test results and untested boundaries."
+    },
+    {
+      "id": "27.03.01",
+      "task": "Implement a bounded task list ordered by a stable key and cursor, with filtering and explicit pagination behavior.",
+      "worked": "Seed A1, A2 and A3; request page size 2, then follow the cursor and verify each authorized task appears once.",
+      "negative": "Reject malformed cursors and ensure a Beta cursor cannot expose Alpha data; describe behavior under intervening writes.",
+      "artifact": "CRUD endpoints, cursor contract and pagination tests."
+    },
+    {
+      "id": "27.03.02",
+      "task": "Design an attachment upload flow with authorization, file-size limits and content checks. Use synthetic files only.",
+      "worked": "Upload a small allowed test file and associate its generated storage key with A1; verify download access through the same tenant policy.",
+      "negative": "Reject oversized files, disallowed content and cross-tenant download. Do not trust client filenames or MIME type alone.",
+      "artifact": "Upload contract, storage key policy and observed negative cases."
+    },
+    {
+      "id": "27.03.03",
+      "task": "Build a notification outbox or queue adapter with stable job identity and idempotent processing.",
+      "worked": "Creating A1 records a notification event. Deliver the same event twice; the recipient should see one logical notification.",
+      "negative": "Simulate a delivery failure after task commit; task state must remain valid and the event retryable.",
+      "artifact": "Event schema, retry policy, duplicate test and failure trace."
+    },
+    {
+      "id": "27.03.04",
+      "task": "Cache a tenant-scoped task list with a defined invalidation rule and bounded lifetime.",
+      "worked": "Read Alpha list, edit A1, then read again. Verify invalidation or versioned keys return the new status within the stated policy.",
+      "negative": "A cache key without tenant identity can expose another organization's list; expired data must not become authoritative.",
+      "artifact": "Cache key design, hit/miss trace and invalidation tests."
+    },
+    {
+      "id": "27.03.05",
+      "task": "Design live task updates around monotonically ordered revisions or an event cursor.",
+      "worked": "Connect a client, edit A1 to revision 2, disconnect and reconnect after revision 3; reconcile against server truth.",
+      "negative": "Duplicate or out-of-order events must not roll the display back to an older revision.",
+      "artifact": "Event contract, reconnect sequence and ordering test."
+    },
+    {
+      "id": "27.03.06",
+      "task": "Implement a task search endpoint using bounded query length and tenant-scoped matching.",
+      "worked": "Seed Alpha and Beta tasks containing 'design'; Alice's query should return only Alpha matches with stable pagination.",
+      "negative": "A global search index followed by unsafe snippets can leak titles even when result IDs are filtered.",
+      "artifact": "Search query contract and cross-tenant result tests."
+    },
+    {
+      "id": "27.03.07",
+      "task": "Record append-only audit events for significant task mutations, without storing secrets or unnecessary payloads.",
+      "worked": "Create A1 and edit status; inspect actor, tenant, action, resource, timestamp and correlation identifier in the resulting records.",
+      "negative": "Denied operations must not be represented as successful mutations; avoid storing access tokens or sensitive request bodies.",
+      "artifact": "Audit schema, redaction policy and mutation/audit consistency tests."
+    },
+    {
+      "id": "27.03.08",
+      "task": "Demonstrate one integrated workflow from create through attachment, assignment, notification, cache, live update, search and audit.",
+      "worked": "Create A1, interrupt an optional background effect, retry and reconcile the final task across views. Keep test services disposable.",
+      "negative": "One failing dependency must not cause silent cross-tenant access or lost authoritative task state.",
+      "artifact": "Integrated journey matrix, failure/recovery trace and unsupported dependency list."
+    },
+    {
+      "id": "27.04.01",
+      "task": "Create a reproducible local environment with pinned dependencies, synthetic settings and a documented startup sequence.",
+      "worked": "Start the stack with a fresh disposable data store; run a health check and seed both tenants. Stop and restart without undocumented setup.",
+      "negative": "Fail early on missing configuration; never put real credentials into committed environment files.",
+      "artifact": "Compose or equivalent local setup, example env file and start/stop guide."
+    },
+    {
+      "id": "27.04.02",
+      "task": "Define CI checks for deterministic install, lint, type checking, tests and build. Separate independent jobs from build-dependent ones.",
+      "worked": "Run a branch with a deliberately failing unit test and confirm the check fails; restore it and record the successful revision.",
+      "negative": "A workflow that skips tests on the relevant branch must not be called a passing pipeline.",
+      "artifact": "CI configuration, job dependency map and failure/recovery receipts."
+    },
+    {
+      "id": "27.04.03",
+      "task": "Rehearse a release and rollback in a disposable local environment with versioned artifacts.",
+      "worked": "Run version A, introduce a failing version B, detect the failure with smoke checks and restore A. Document migration compatibility.",
+      "negative": "Do not roll back application code blindly when a destructive migration has changed the database.",
+      "artifact": "Release/rollback runbook, versions and observed smoke outcomes."
+    },
+    {
+      "id": "27.04.04",
+      "task": "Add structured request logging and a small service-health metric set; define an alert on sustained failure rather than a single event.",
+      "worked": "Send one successful and one failed request with correlation identifiers; inspect status, duration and error class.",
+      "negative": "Ensure tokens, passwords and full sensitive payloads never appear in logs; distinguish an alert simulation from live delivery.",
+      "artifact": "Log schema, sample records, alert policy and redaction test."
+    },
+    {
+      "id": "27.04.05",
+      "task": "Review authentication, authorization, validation, secret handling and dependency boundaries on your own disposable project.",
+      "worked": "Run the foreign-tenant and anonymous tests, then inspect one input validation case and the log redaction behavior.",
+      "negative": "Do not claim a penetration test or regulatory compliance from a checklist alone; do not test systems you do not own.",
+      "artifact": "Threat register, test observations, remediation notes and remaining risks."
+    },
+    {
+      "id": "27.04.06",
+      "task": "Define a repeatable workload for a bounded task-list endpoint and record latency, throughput and failures.",
+      "worked": "Seed a fixed synthetic dataset and compare an unindexed or naive query with an improved one using the same workload and environment.",
+      "negative": "Do not compare results from different dataset sizes or report average latency as a full tail-latency picture.",
+      "artifact": "Benchmark command, environment, sample count, percentiles and limitations."
+    },
+    {
+      "id": "27.04.07",
+      "task": "Back up a disposable database and restore into a separate empty instance; validate data and access constraints.",
+      "worked": "Seed two tenants, back up, restore, compare row counts and selected task values, then rerun foreign-tenant denial tests.",
+      "negative": "A backup file existing on disk does not prove recoverability; never restore over shared data.",
+      "artifact": "Backup/restore commands, verification results and measured recovery time."
+    },
+    {
+      "id": "27.04.08",
+      "task": "Review the local operational milestone using build, security, observability, rollback and restore evidence.",
+      "worked": "Make a go/no-go table with one row per required check; explicitly label missing or failed checks rather than inventing passes.",
+      "negative": "Do not authorize a real launch merely because the teaching rubric returns true.",
+      "artifact": "Candidate revision, operational checklist, evidence references and blockers."
+    },
+    {
+      "id": "27.05.01",
+      "task": "Conduct a bounded security review of the synthetic local task workspace. Prioritize authorization, validation and sensitive logging.",
+      "worked": "Try a foreign-tenant task identifier and a disallowed update as a synthetic test user. Record expected versus observed behavior.",
+      "negative": "Never target a third-party service; avoid claiming exploitability without reproducing the issue in the authorized environment.",
+      "artifact": "Finding report with reproduction, impact, fix and retest."
+    },
+    {
+      "id": "27.05.02",
+      "task": "Inject a controlled failure in a disposable worker, cache or notification adapter and observe recovery.",
+      "worked": "Disable the notification adapter while creating A1, re-enable it and replay the pending event. Verify one logical notification.",
+      "negative": "Do not let injected failures affect shared systems; check authoritative state and duplicate side effects.",
+      "artifact": "Failure timeline, expected invariant, observed recovery and corrective action."
+    },
+    {
+      "id": "27.05.03",
+      "task": "Present two design alternatives and defend a decision using constraints and measured or explicitly estimated outcomes.",
+      "worked": "Compare synchronous notification delivery with an outbox. Discuss failure behavior, transaction boundaries and operational cost.",
+      "negative": "A diagram with no tradeoffs or evidence cannot justify the decision; identify conditions that reverse it.",
+      "artifact": "ADR, architecture diagram and a short technical defense."
+    },
+    {
+      "id": "27.05.04",
+      "task": "Write setup, architecture and API documentation for a new developer using only the repository and synthetic fixtures.",
+      "worked": "Ask a second local checkout to follow the instructions and run the same task journey. Include request/response examples and error cases.",
+      "negative": "Do not require undocumented credentials, private services or implicit machine configuration.",
+      "artifact": "README, API examples, troubleshooting section and reproducibility notes."
+    },
+    {
+      "id": "27.05.05",
+      "task": "Estimate operating cost from explicit quantities and rates; distinguish local practice from actual provider charges.",
+      "worked": "Create a table of request volume, storage, database usage and worker time. Multiply quantities by documented or clearly hypothetical unit rates.",
+      "negative": "A free-tier assumption or an estimate without usage units is not a reliable production budget.",
+      "artifact": "Cost worksheet with assumptions, scenarios and rate dates where applicable."
+    },
+    {
+      "id": "27.05.06",
+      "task": "Prepare a portfolio case study focused on the problem, architecture decisions, evidence and limitations.",
+      "worked": "Show the task creation journey, a denied foreign request, one recovery test and a before/after performance observation.",
+      "negative": "Do not present a synthetic model or unpublished external check as production experience.",
+      "artifact": "Case study, diagrams, selected evidence and explicit limitations."
+    },
+    {
+      "id": "27.05.07",
+      "task": "Plan a dependency or schema upgrade with compatibility checks, a migration rehearsal and a rollback decision.",
+      "worked": "Choose one package in a disposable branch, document the old/new versions, run tests and inspect affected behavior before merging.",
+      "negative": "Avoid upgrading everything together; a rollback that cannot handle changed data is incomplete.",
+      "artifact": "Upgrade plan, compatibility matrix, test results and recovery strategy."
+    },
+    {
+      "id": "27.05.08",
+      "task": "Complete a reproducible technical defense spanning requirements, implementation, security, recovery, cost and documentation.",
+      "worked": "From a clean checkout demonstrate the core task journey, one negative authorization test and one recovery scenario. Explain one tradeoff.",
+      "negative": "Mark missing provider or device tests as not run; a self-assessment is not a professional certification.",
+      "artifact": "Final portfolio, reproducible commands, risk list and evidence-bound self-review."
+    }
+  ],
+  "tracks": [
+    {
+      "id": "00",
+      "task": "Trace a browser form submission to a local HTTP server; draw which code runs in each environment.",
+      "check": "The browser sends data; the server decides whether to accept it. A browser variable is not a server-side secret."
+    },
+    {
+      "id": "01",
+      "task": "Create a semantic task detail page with a header, main landmark, labeled form and meaningful button.",
+      "check": "Navigate by keyboard and inspect the document outline; a clickable div is not a substitute for native controls."
+    },
+    {
+      "id": "02",
+      "task": "Style a task list with a grid that becomes one column on a narrow viewport; compare descendant and direct-child selectors.",
+      "check": "At 320px the content must remain readable without page overflow; selector specificity should not require arbitrary overrides."
+    },
+    {
+      "id": "03",
+      "task": "Implement a pure filter over an array of three task objects; use const for bindings and compare block-scoped declarations.",
+      "check": "The input array remains unchanged and a block-scoped binding is unavailable outside its block."
+    },
+    {
+      "id": "04",
+      "task": "Define a Task type and status union, then pass a wrong status to a typed function.",
+      "check": "The compiler rejects the invalid call under strict settings; static types alone do not validate incoming JSON."
+    },
+    {
+      "id": "05",
+      "task": "Make a disposable repository, commit a task fixture, edit it on a branch and inspect the diff.",
+      "check": "The history shows a reproducible change; do not commit tokens or generated credentials."
+    },
+    {
+      "id": "06",
+      "task": "Render three task cards from props and update one status through state using a stable ID.",
+      "check": "Only the intended task changes; mutating an input prop or using unstable identity can create confusing UI behavior."
+    },
+    {
+      "id": "07",
+      "task": "Create a public route and a nested task detail route; inspect the route segment and loading/error UI.",
+      "check": "Direct navigation reaches the expected page; private data still requires server-side authorization."
+    },
+    {
+      "id": "08",
+      "task": "Build a labeled task form with consistent spacing, visible focus and readable light/dark states.",
+      "check": "Keyboard navigation and error identification work without relying only on color."
+    },
+    {
+      "id": "09",
+      "task": "Validate a task title/status at the request boundary and show a field-level error for an empty title.",
+      "check": "Invalid input does not mutate server state; loading/error/empty states are represented separately."
+    },
+    {
+      "id": "10",
+      "task": "Build a loopback HTTP endpoint returning a bounded task list. Compare asynchronous I/O with a deliberate CPU-heavy function.",
+      "check": "Requests return the documented status and JSON; CPU work can block other callbacks despite asynchronous syntax."
+    },
+    {
+      "id": "11",
+      "task": "Separate a task controller, service and repository; inject a repository test double for a service test.",
+      "check": "The service owns business behavior and the HTTP layer owns transport handling; authorization cannot be skipped by calling a different endpoint."
+    },
+    {
+      "id": "12",
+      "task": "Create organizations, memberships and tasks in a disposable database with foreign keys.",
+      "check": "An invalid foreign key is rejected; a tenant-scoped query never returns another tenant's rows."
+    },
+    {
+      "id": "13",
+      "task": "Model the task relation and create a versioned migration in a disposable database.",
+      "check": "A repository query uses the expected relation and scope; resetting a database is not a migration strategy."
+    },
+    {
+      "id": "14",
+      "task": "Design a membership-scoped task table and attachment access policy in a disposable Supabase environment or a labeled local design exercise.",
+      "check": "A user can only read their own tenant's records; a client-side filter is not a row-level authorization policy."
+    },
+    {
+      "id": "15",
+      "task": "Draw a trust boundary around the task API and write owner, anonymous and foreign-resource test cases.",
+      "check": "A foreign task identifier is denied without leaking its contents; authentication alone is not object authorization."
+    },
+    {
+      "id": "16",
+      "task": "Design a cache key that includes tenant and query scope, then simulate stale entries and duplicate notification jobs.",
+      "check": "Cache misses read authoritative state; retries do not create duplicate logical effects."
+    },
+    {
+      "id": "17",
+      "task": "Model a reconnect using task revisions 1, 2 and 3; process duplicate and out-of-order updates.",
+      "check": "The visible revision never regresses; reconnect reconciles with the authoritative record."
+    },
+    {
+      "id": "18",
+      "task": "Define allowed synthetic upload sizes and content types, and an idempotent event receiver contract.",
+      "check": "Invalid uploads and duplicate events are rejected or safely deduplicated; file metadata from the browser is untrusted."
+    },
+    {
+      "id": "19",
+      "task": "Write unit, integration and end-to-end test cases for creating a task with a valid title and rejecting an empty title.",
+      "check": "Each test has a named boundary and expected failure; a unit test alone cannot prove the complete workflow."
+    },
+    {
+      "id": "20",
+      "task": "Build a disposable project image and define parallel lint/test jobs followed by a build-dependent smoke check.",
+      "check": "A failing test blocks acceptance; secrets are not copied into image layers."
+    },
+    {
+      "id": "21",
+      "task": "Trace a task request using correlation ID, outcome and duration, and simulate a failed notification.",
+      "check": "Logs explain the failure without storing secrets; the authoritative task remains valid."
+    },
+    {
+      "id": "22",
+      "task": "Compare two task-list implementations against the same synthetic dataset and workload.",
+      "check": "Record sample count, latency distribution and errors rather than claiming an optimization from a single run."
+    },
+    {
+      "id": "23",
+      "task": "Split task, membership and notification responsibilities into explicit boundaries and sketch an outbox alternative.",
+      "check": "A notification failure does not invalidate a committed task; document the tradeoff and revisit trigger."
+    },
+    {
+      "id": "24",
+      "task": "Sketch an offline task editor for a mobile or desktop client using a local draft and a server version.",
+      "check": "After reconnect, a stale edit is surfaced as a conflict rather than silently overwriting newer server state."
+    },
+    {
+      "id": "25",
+      "task": "Compare an operational task lookup with a historical aggregate of task completion counts.",
+      "check": "Transactional and analytical queries have different access patterns; measure before choosing storage or indexing."
+    },
+    {
+      "id": "26",
+      "task": "Sketch an enterprise identity flow and a tenant membership/role matrix using synthetic accounts.",
+      "check": "Verified identity is separate from tenant authorization; a group claim must not grant unreviewed privileges."
+    }
+  ]
+}
