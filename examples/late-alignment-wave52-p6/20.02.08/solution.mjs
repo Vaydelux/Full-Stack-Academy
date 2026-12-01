@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash} from 'node:crypto';import {readFile,writeFile,rename,rm} from 'node:fs/promises';import {join} from 'node:path';import {execFileSync} from 'node:child_process';
+export function gate(jobs,sha){const seen=new Set(),stack=new Set();function visit(n){if(stack.has(n)||!jobs[n]||jobs[n].sha!==sha||!jobs[n].ok)return false;if(seen.has(n))return true;stack.add(n);if(!jobs[n].needs.every(visit))return false;stack.delete(n);seen.add(n);return true}return Object.keys(jobs).length>0&&Object.keys(jobs).every(visit)}

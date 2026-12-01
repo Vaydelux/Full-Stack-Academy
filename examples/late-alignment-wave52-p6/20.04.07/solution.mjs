@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash} from 'node:crypto';import {readFile,writeFile,rename,rm} from 'node:fs/promises';import {join} from 'node:path';import {execFileSync} from 'node:child_process';
+export function verify(dir){const files=execFileSync('git',['-C',dir,'ls-files'],{encoding:'utf8'}).trim().split('\n');return !files.some(p=>/\.tfstate(?:\.|$)|\.tfvars$/.test(p))}

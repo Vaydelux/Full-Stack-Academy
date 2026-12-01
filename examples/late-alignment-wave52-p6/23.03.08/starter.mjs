@@ -1,0 +1,2 @@
+import {DatabaseSync} from 'node:sqlite';import {createHash} from 'node:crypto';import {readFile,writeFile,rename,rm} from 'node:fs/promises';import {join} from 'node:path';import {execFileSync} from 'node:child_process';
+export async function dispatch(db,url){for(const x of db.prepare('SELECT id FROM outbox WHERE sent=0').all()){await fetch(url,{method:'POST',body:x.id});db.prepare('UPDATE outbox SET sent=1 WHERE id=?').run(x.id)}}
