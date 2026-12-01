@@ -12,6 +12,10 @@ jobs:
   learner:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: ['19.02.01', '19.02.02', '19.02.03', '19.02.04', '19.02.05', '19.02.06', '19.02.07', '19.02.08']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,10 +31,10 @@ jobs:
       - run: |
           npm install --prefix "$ACADEMY_BROWSER_ROOT" --no-audit --no-fund --save-exact playwright@1.56.1
           "$ACADEMY_BROWSER_ROOT/node_modules/.bin/playwright" install --with-deps chromium
-      - run: node scripts/p6-react-alignment-wave44.mjs 19.02 "$RUNNER_TEMP/learner.json"
+      - run: node scripts/p6-react-alignment-wave44.mjs 19.02 "$RUNNER_TEMP/learner.json" "${{ matrix.topic }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: wave44-react-alignment-19.02
+          name: wave45-react-alignment-${{ matrix.topic }}
           path: ${{ runner.temp }}/learner.json
           if-no-files-found: error
           retention-days: 30

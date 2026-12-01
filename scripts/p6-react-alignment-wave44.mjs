@@ -7,9 +7,9 @@ import {spawnSync,execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {topicPlan,topicIds} from './late-topic-exercises.mjs';
 import {collectStaticDependencies} from './late-topic-static-dependencies.mjs';
-const root=fileURLToPath(new URL('../',import.meta.url)),base='examples/p6-react-alignment-wave44',read=p=>readFileSync(join(root,p)),manifest=JSON.parse(read(base+'/manifest.json')),hash=b=>createHash('sha256').update(b).digest('hex'),[module,out,...extra]=process.argv.slice(2);
+const root=fileURLToPath(new URL('../',import.meta.url)),base='examples/p6-react-alignment-wave44',read=p=>readFileSync(join(root,p)),manifest=JSON.parse(read(base+'/manifest.json')),hash=b=>createHash('sha256').update(b).digest('hex'),[module,out,selected,...extra]=process.argv.slice(2);
 assert.ok(manifest.modules.includes(module)&&out&&!extra.length);assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.RUNNER_OS,'Linux');assert.equal(process.version,'v24.11.1');const git=(...a)=>execFileSync('git',a,{cwd:root,encoding:'utf8'}).trim();assert.equal(git('rev-parse','HEAD'),process.env.GITHUB_SHA);assert.equal(git('status','--porcelain=v1','--untracked-files=all'),'');
-const ids=topicIds(module);assert.deepEqual(manifest.topics.filter(t=>t.id.startsWith(module+'.')).map(t=>t.id),ids);const rows=[];
+const allIds=topicIds(module);assert.deepEqual(manifest.topics.filter(t=>t.id.startsWith(module+'.')).map(t=>t.id),allIds);assert.ok(!selected||allIds.includes(selected));const ids=selected?[selected]:allIds;const rows=[];
 for(const id of ids){
  const dir=base+'/'+id+'/',t=manifest.topics.find(t=>t.id===id),p=topicPlan(id),test=dir+'acceptance.test.mjs',paths=['starter.mjs','solution.mjs','acceptance.test.mjs','README.md'].map(x=>dir+x);for(const path of paths){const s=lstatSync(join(root,path));assert.ok(s.isFile()&&!s.isSymbolicLink());}
  const observed={};for(const mode of ['starter','solution']){

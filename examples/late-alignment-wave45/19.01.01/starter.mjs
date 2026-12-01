@@ -1,0 +1,1 @@
+export function solve(db,quantity,barrier=()=>{}){const qty=db.prepare('SELECT qty FROM stock').get().qty;barrier();if(qty<quantity)return false;db.prepare('UPDATE stock SET qty=qty-?').run(quantity);return true;}
