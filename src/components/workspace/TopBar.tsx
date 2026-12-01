@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { BookOpenText, Download, Ellipsis, Moon, Search, Sun, Upload } from 'lucide-react';
-import { PUBLISHED_LESSON_IDS } from '@/lib/academy/published';
+import { useWorkspaceCourse } from './WorkspaceCourseContext';
 import { useAcademy } from '@/lib/academy/store';
 
 export default function TopBar() {
@@ -16,7 +16,7 @@ export default function TopBar() {
   const showToast = useAcademy(s => s.showToast);
   const fileRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDetailsElement>(null);
-  const done = PUBLISHED_LESSON_IDS.filter(id => progress.complete[id]).length;
+  const {coverage}=useWorkspaceCourse();
   const closeMenu = () => { if (menuRef.current) menuRef.current.open = false; };
   const backup = () => {
     const url = URL.createObjectURL(new Blob([exportBackupJson()], { type: 'application/json' }));
@@ -49,7 +49,7 @@ export default function TopBar() {
         <Link href="/reference" className="hover:underline">Reference</Link>
       </nav>
       <div className="ml-auto flex shrink-0 items-center gap-2">
-        <span className="hidden text-xs tabular-nums text-slate-500 md:inline" title="Completed published lessons">{done}/{PUBLISHED_LESSON_IDS.length} complete</span>
+        <span className="hidden text-xs tabular-nums text-slate-500 md:inline" title="Guided completion plus independent study">{coverage.done}/{coverage.available} studied</span>
         <button type="button" aria-label="Search curriculum and references" onClick={() => setCommandOpen(true)} className="flex min-h-10 items-center gap-2 rounded-lg px-2.5 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"><Search size={18}/><span className="hidden lg:inline">Search</span></button>
         <button type="button" aria-label="Toggle color theme" onClick={toggleTheme} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-slate-100 dark:hover:bg-white/10">{progress.theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}</button>
         <details ref={menuRef} className="relative">
@@ -57,11 +57,12 @@ export default function TopBar() {
           <div className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-white/15 dark:bg-[#1b1d25]">
             <Link href="/learn" onClick={closeMenu} className={menuItem}>Course catalog</Link>
             <Link href="/reference" onClick={closeMenu} className={menuItem}>Reference library</Link>
+            <Link href="/learn/dashboard#independent-study" onClick={closeMenu} className={menuItem}>Independent-study backups</Link>
             <button type="button" onClick={() => { setActiveView('arena'); closeMenu(); }} className={menuItem}>Bug Hunt Arena</button>
             <button type="button" onClick={() => { setActiveView('capstone'); closeMenu(); }} className={menuItem}>Capstone</button>
             <div className="my-1 border-t border-slate-200 dark:border-white/10"/>
-            <button type="button" onClick={backup} className={menuItem}><Download size={15}/> Backup progress</button>
-            <button type="button" onClick={() => { closeMenu(); fileRef.current?.click(); }} className={menuItem}><Upload size={15}/> Restore progress</button>
+            <button type="button" onClick={backup} className={menuItem}><Download size={15}/> Backup guided progress</button>
+            <button type="button" onClick={() => { closeMenu(); fileRef.current?.click(); }} className={menuItem}><Upload size={15}/> Restore guided progress</button>
           </div>
         </details>
         <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={restore}/>
