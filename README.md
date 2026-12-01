@@ -7,11 +7,13 @@ A self-paced course project for learning modern full-stack engineering through g
 Requires Node.js 24.11.1 (see the repository's toolchain configuration).
 
 ```sh
+git clone https://github.com/Vaydelux/Full-Stack-Academy.git
+cd Full-Stack-Academy
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000/learn. Browse all 889 authored topics, across 28 tracks and 111 modules. Use guided lessons and local labs, or read the independent-study editions, try their supplementary exercises and mark topics studied. The dashboard separates guided completion from independent study; neither is a professional certification.
+Open http://localhost:3000/learn. Browse all 889 authored topics, across 28 tracks and 111 modules. Use guided lessons and local labs, or read the independent-study editions, try their supplementary exercises and mark topics studied. The dashboard separates guided completion from independent study; neither is a professional certification. Independent-study marks are stored on the current browser/device and are not included in the existing course-progress backup.
 
 | Route | Purpose |
 | --- | --- |
@@ -28,6 +30,7 @@ Open http://localhost:3000/learn. Browse all 889 authored topics, across 28 trac
 npm test
 npm run lint
 npm run typecheck
+npm run verify:content
 npm run build
 ```
 
@@ -40,7 +43,9 @@ Use the lesson-specific commands for labs. Run examples only with synthetic data
 - Study progress works locally, and existing guided completion remains unchanged.
 - Core tests, content checks, type checking, production build and learner-route smoke tests pass.
 
-Historical qualification evidence is retained in the repository and GitHub Actions. It is optional advanced material, not an enterprise certification program. This branch does not grant formal credit, change published lesson status, merge into main or deploy.
+Historical qualification evidence is retained in the repository and GitHub Actions. It is optional advanced material, not an enterprise certification program. The course is integrated into main for self-paced study. It does not grant formal credit or professional certification.
+
+The [course acceptance workflow](https://github.com/Vaydelux/Full-Stack-Academy/actions/workflows/course-learner-first.yml) records automated build, content, and learner smoke checks.
 
 ## Historical evidence
 
