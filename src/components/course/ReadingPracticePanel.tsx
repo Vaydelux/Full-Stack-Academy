@@ -1,4 +1,5 @@
 import { parseReading } from '../../../scripts/reading-edition.mjs';
+import { SupplementaryReviewPanel } from './SupplementaryReviewPanel';
 import { OpenResponsePractice } from './OpenResponsePractice';
 import { readingPractice } from '../../../scripts/reading-practice.mjs';
 export function ReadingPracticePanel({lessonId,group,source}:{lessonId:string;group:string;source?:string}){
@@ -24,5 +25,6 @@ export function ReadingPracticePanel({lessonId,group,source}:{lessonId:string;gr
    <p className="mt-3 text-xs text-slate-500">No command is executed by this page, and no completion credit is recorded.</p>
   </details>
   {questions.length>0&&<OpenResponsePractice key={lessonId} questions={questions} guide={guide} />}
+  <SupplementaryReviewPanel lessonId={lessonId} />
  </section>;
 }
