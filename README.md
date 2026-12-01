@@ -2,6 +2,10 @@
 
 A self-paced course project for learning modern full-stack engineering through guided lessons, examples, exercises and capstones.
 
+## Course Version 1 — stable baseline
+
+The course is complete for self-paced study under the documented definition of done. The tested snapshot is preserved on [release/course-v1](https://github.com/Vaydelux/Full-Stack-Academy/tree/release/course-v1) and at [commit 1e50198](https://github.com/Vaydelux/Full-Stack-Academy/tree/1e501986b5e0e360142937fce9c2102d1f08ccfb). See [release notes and maintenance scope](docs/course-release.md) for acceptance results, reproducible checkout instructions and the remaining limitations. Main is for maintenance; new features are not prerequisites for this edition.
+
 ## Start learning
 
 Requires Node.js 24.11.1 (see the repository's toolchain configuration).
