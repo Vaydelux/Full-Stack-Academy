@@ -1,0 +1,23 @@
+name: Wave 51 full remaining-topic inventory audit
+on:
+  push:
+    branches: [qualification/wave51-parallel-acceptance]
+    paths:
+      - 'docs/qualification-wave51-gap-inventory.json'
+      - 'scripts/verify-wave51-gap-inventory.mjs'
+      - '.github/workflows/wave51-gap-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/verify-wave51-gap-inventory.mjs

@@ -1,0 +1,2402 @@
+{
+  "schemaVersion": 1,
+  "publicationApproved": false,
+  "creditEnabled": false,
+  "baseline": "a7ce50b87eb46a9263d95300876cb0422ef936f6",
+  "topics": [
+    {
+      "id": "15.01.01",
+      "title": "Threat modeling STRIDE",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.01.02",
+      "title": "Authentication vs authorization",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.01.03",
+      "title": "OWASP ASVS control mapping",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.01.04",
+      "title": "Trust boundaries and assets",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.01.05",
+      "title": "Secure defaults",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.01.06",
+      "title": "Secrets management",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.01.07",
+      "title": "Data classification",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.01.08",
+      "title": "Lab threat model",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.02.01",
+      "title": "RBAC and permission matrices",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.02.02",
+      "title": "ABAC and policy evaluation",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.02.03",
+      "title": "Object-level authorization",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.02.05",
+      "title": "OIDC claims verification",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.02.06",
+      "title": "SSO SAML overview",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "15.02.07",
+      "title": "SCIM provisioning overview",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "15.02.08",
+      "title": "Bug Hunt IDOR exploitation and fix",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "15.03.01",
+      "title": "XSS and output encoding",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.03.02",
+      "title": "CSRF and cookie strategies",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.03.03",
+      "title": "SQL injection defenses",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.03.04",
+      "title": "SSRF outbound policy",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "15.03.05",
+      "title": "File upload threats",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "15.03.06",
+      "title": "Rate limit bypass",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "15.03.07",
+      "title": "Supply chain checks",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "15.03.08",
+      "title": "Lab harden API",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "15.04.01",
+      "title": "Audit log and event integrity",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.04.02",
+      "title": "Incident response",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.04.03",
+      "title": "Key and token rotation",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "15.04.04",
+      "title": "Dependency patch management",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "15.04.05",
+      "title": "Security headers",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "15.04.06",
+      "title": "Backup access control",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "15.04.07",
+      "title": "Pentest scope and evidence",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "15.04.08",
+      "title": "Lab security release gate",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "16.01.01",
+      "title": "Why caches exist",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.01.02",
+      "title": "Redis types and TTL",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.01.03",
+      "title": "Cache-aside pattern",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.01.04",
+      "title": "Write-through vs invalidation",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.01.05",
+      "title": "Cache stampede prevention",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.01.06",
+      "title": "Key design and tenant scoping",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.01.07",
+      "title": "Measuring cache hit ratio",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.01.08",
+      "title": "Lab cache hot reads",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.02.01",
+      "title": "Connection pooling",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.02.02",
+      "title": "Memory eviction policies",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.02.03",
+      "title": "Persistence basics",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.02.04",
+      "title": "Security and network isolation",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.02.05",
+      "title": "Redis cluster overview",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "16.02.06",
+      "title": "Rate limiting tradeoffs",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.02.07",
+      "title": "Avoiding hot keys",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.02.08",
+      "title": "Bug Hunt stale cache",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.03.01",
+      "title": "Producers and consumers",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.03.02",
+      "title": "Queue names and payloads",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.03.03",
+      "title": "Workers and concurrency",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.03.04",
+      "title": "Retries and backoff",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.03.05",
+      "title": "Delayed and scheduled jobs",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.03.06",
+      "title": "Deduplication and idempotency",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.03.07",
+      "title": "Failed jobs and visibility",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.03.08",
+      "title": "Lab email dispatch",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.04.01",
+      "title": "Outbox pattern",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.04.02",
+      "title": "At least once delivery",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.04.03",
+      "title": "Job status models",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.04.04",
+      "title": "Poison jobs and DLQ analogs",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.04.05",
+      "title": "Graceful shutdown",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "16.04.06",
+      "title": "Worker scaling",
+      "phase": "P5",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "16.04.07",
+      "title": "Queue outage recovery",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "16.04.08",
+      "title": "Lab recover failed webhook",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "17.01.01",
+      "title": "Polling vs SSE vs WebSockets",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.01.02",
+      "title": "Event ordering",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.01.03",
+      "title": "Subscribe and resume",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.01.04",
+      "title": "Authorization for channels",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.01.05",
+      "title": "Presence state",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "17.01.06",
+      "title": "Reconnect and backoff",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "17.01.07",
+      "title": "Duplicate event handling",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.01.08",
+      "title": "Lab live activity feed",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "17.02.01",
+      "title": "In-app notification schema",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.02.02",
+      "title": "Read unread and preferences",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.02.03",
+      "title": "Email and push delivery",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.02.04",
+      "title": "Notification templates",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "17.02.05",
+      "title": "Fan out strategies",
+      "phase": "P5",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "17.02.06",
+      "title": "Quiet hours and consent",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "17.02.07",
+      "title": "Reliable delivery records",
+      "phase": "P5",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "17.02.08",
+      "title": "Lab notification center",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "17.03.01",
+      "title": "Optimistic edits",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.03.02",
+      "title": "Version conflicts",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.03.03",
+      "title": "Collaborative presence",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "17.03.04",
+      "title": "Yjs CRDT overview",
+      "phase": "P5",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "17.03.05",
+      "title": "Permissions and shared documents",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "17.03.06",
+      "title": "Conflict resolution UX",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "17.03.07",
+      "title": "Offline reconnection",
+      "phase": "P5",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "17.03.08",
+      "title": "Lab collaborative notes prototype",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.01.01",
+      "title": "Upload validation",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.01.02",
+      "title": "MIME sniffing and extensions",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.01.03",
+      "title": "Signed upload and download",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.01.04",
+      "title": "Private access boundaries",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.01.05",
+      "title": "Image resizing",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.01.06",
+      "title": "Malware scanning options",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.01.07",
+      "title": "Background processing",
+      "phase": "P5",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "18.01.08",
+      "title": "Lab asset pipeline",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.02.01",
+      "title": "Transactional vs marketing email",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.02.02",
+      "title": "React Email templates",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.02.03",
+      "title": "Delivery provider adapters",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.02.04",
+      "title": "Webhooks and bounce tracking",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.02.05",
+      "title": "SPF DKIM DMARC",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.02.06",
+      "title": "Idempotent sending",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.02.07",
+      "title": "Rate limits and retries",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.02.08",
+      "title": "Lab verified email flow",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.03.01",
+      "title": "Postgres full text search",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.03.02",
+      "title": "Trigram search",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.03.03",
+      "title": "Ranking and relevance",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.03.04",
+      "title": "Search filters and pagination",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.03.05",
+      "title": "Index synchronization",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.03.06",
+      "title": "Meilisearch vs Typesense tradeoffs",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.03.07",
+      "title": "Search analytics",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.03.08",
+      "title": "Lab fast app search",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.04.01",
+      "title": "API clients and credentials",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.04.02",
+      "title": "Webhook signature verification",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.04.03",
+      "title": "Retry budgets and circuit breakers",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "18.04.04",
+      "title": "Provider adapters",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.04.05",
+      "title": "API key scopes",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.04.06",
+      "title": "Version compatibility",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.04.07",
+      "title": "Integration test doubles",
+      "phase": "P5",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "18.04.08",
+      "title": "Lab signed incoming webhook",
+      "phase": "P5",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.01.01",
+      "title": "Unit vs integration vs E2E",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.01.02",
+      "title": "Test contracts and behavior",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.01.03",
+      "title": "Fixtures and factories",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.01.04",
+      "title": "Deterministic time",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.01.05",
+      "title": "Mocking boundaries",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "19.01.06",
+      "title": "Property based testing",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "19.01.07",
+      "title": "Coverage interpretation",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "19.01.08",
+      "title": "Lab tests-first feature",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "19.02.01",
+      "title": "Vitest and Testing Library",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.02.02",
+      "title": "Accessible queries",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.02.03",
+      "title": "React component interaction",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.02.04",
+      "title": "Mock Service Worker",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.02.05",
+      "title": "Form validation tests",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.02.06",
+      "title": "Visual regression",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.02.07",
+      "title": "Keyboard and a11y checks",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.02.08",
+      "title": "Bug Hunt flaky UI test",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.03.01",
+      "title": "Nest test modules",
+      "phase": "P6",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "19.03.02",
+      "title": "Service unit tests",
+      "phase": "P6",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "19.03.03",
+      "title": "API integration tests",
+      "phase": "P6",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "19.03.04",
+      "title": "Test database transactions",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.03.05",
+      "title": "Schema migration tests",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.03.06",
+      "title": "RLS and tenant boundary tests",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.03.07",
+      "title": "Contract and snapshot tests",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "19.03.08",
+      "title": "Lab full request test",
+      "phase": "P6",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "19.04.01",
+      "title": "k6 scenarios",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.04.02",
+      "title": "p95 and tail latency",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.04.03",
+      "title": "Database load testing",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "19.04.04",
+      "title": "Worker concurrency tests",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "19.04.05",
+      "title": "Chaos injection basics",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "19.04.06",
+      "title": "Security test automation",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "19.04.07",
+      "title": "CI test sharding",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "19.04.08",
+      "title": "Lab measurable API SLO",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "20.01.01",
+      "title": "Images containers and layers",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.01.02",
+      "title": "Dockerfiles multi-stage builds",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.01.03",
+      "title": "Compose services and health checks",
+      "phase": "P6",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "20.01.04",
+      "title": "Bind mounts vs volumes",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.01.05",
+      "title": "Network isolation",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.01.06",
+      "title": "Non-root containers",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.01.07",
+      "title": "Image security",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.01.08",
+      "title": "Lab local stack",
+      "phase": "P6",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "20.02.01",
+      "title": "GitHub Actions jobs and matrices",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.02.02",
+      "title": "Lint typecheck and test gates",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.02.03",
+      "title": "Dependency caching",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.02.04",
+      "title": "Secret handling",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "20.02.05",
+      "title": "Supply chain scanning",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.02.06",
+      "title": "Build artifacts and provenance",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "20.02.07",
+      "title": "Branch protection",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.02.08",
+      "title": "Lab CI pipeline",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.03.01",
+      "title": "Environments and approvals",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.03.02",
+      "title": "Database expand-contract migrations",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.03.03",
+      "title": "Rolling deploys and downtime",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.03.04",
+      "title": "Health probes and smoke tests",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.03.05",
+      "title": "Rollbacks and release tagging",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.03.06",
+      "title": "Feature flags",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "20.03.07",
+      "title": "Incident-ready releases",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.03.08",
+      "title": "Lab deploy and rollback",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.04.01",
+      "title": "Linux filesystem and permissions",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.04.02",
+      "title": "Caddy or reverse proxy",
+      "phase": "P6",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "20.04.03",
+      "title": "HTTPS certificate lifecycle",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "20.04.04",
+      "title": "DNS and CDN",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.04.05",
+      "title": "VPS hardening",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.04.06",
+      "title": "IaC basics OpenTofu",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.04.07",
+      "title": "Terraform state and secrets",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "20.04.08",
+      "title": "Lab production topology",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "21.01.01",
+      "title": "Structured logs with Pino",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.01.02",
+      "title": "Correlation and request IDs",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.01.03",
+      "title": "Metrics counters gauges histograms",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.01.04",
+      "title": "Traces and spans",
+      "phase": "P6",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "21.01.05",
+      "title": "OpenTelemetry instrumentation",
+      "phase": "P6",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "21.01.06",
+      "title": "Sentry error tracking",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "21.01.07",
+      "title": "Sampling and cardinality",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "21.01.08",
+      "title": "Lab trace an API call",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "21.02.01",
+      "title": "SLIs SLOs and error budgets",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.02.02",
+      "title": "Alert fatigue",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.02.03",
+      "title": "Readiness and liveness",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.02.04",
+      "title": "Circuit breakers",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.02.05",
+      "title": "Timeouts and retries",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.02.06",
+      "title": "Bulkheads and backpressure",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.02.07",
+      "title": "Graceful degradation",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.02.08",
+      "title": "Lab fault injection",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "21.03.01",
+      "title": "Incident severity and ownership",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.03.02",
+      "title": "Runbooks and dashboards",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.03.03",
+      "title": "Log retention and privacy",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.03.04",
+      "title": "Backups and restore drills",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "21.03.05",
+      "title": "Disaster recovery objectives",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "21.03.06",
+      "title": "Postmortem writing",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "21.03.07",
+      "title": "Capacity planning",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "21.03.08",
+      "title": "Lab simulated incident",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.01.01",
+      "title": "Core Web Vitals LCP INP CLS",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "22.01.02",
+      "title": "Bundle analysis",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.01.03",
+      "title": "Server streaming",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.01.04",
+      "title": "Font and image optimization",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.01.05",
+      "title": "Prefetch and resource hints",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.01.06",
+      "title": "Rendering waterfall analysis",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.01.07",
+      "title": "Virtualization",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.01.08",
+      "title": "Lab performance budget",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.02.01",
+      "title": "Profiling Node CPU and heap",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "22.02.02",
+      "title": "Fastify vs alternatives measurement",
+      "phase": "P6",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "22.02.03",
+      "title": "Connection pool sizing",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "22.02.04",
+      "title": "Query plans and N plus one",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "22.02.05",
+      "title": "HTTP caching ETags",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "22.02.06",
+      "title": "Payload compression",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "22.02.07",
+      "title": "Request batching tradeoffs",
+      "phase": "P6",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "22.02.08",
+      "title": "Lab reduce p95 latency",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.03.01",
+      "title": "CDN caching and purge",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "22.03.02",
+      "title": "Multi-tier caching",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "22.03.03",
+      "title": "Cache consistency",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "22.03.04",
+      "title": "Load balancing and stateless APIs",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.03.05",
+      "title": "Horizontal scaling",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.03.06",
+      "title": "Cost-aware scaling",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.03.07",
+      "title": "Baseline and regression tests",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "22.03.08",
+      "title": "Lab capacity forecast",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.01.01",
+      "title": "Cohesion coupling and SOLID",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.01.02",
+      "title": "Dependency inversion",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.01.03",
+      "title": "Ports and adapters",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.01.04",
+      "title": "Hexagonal architecture",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.01.05",
+      "title": "Clean architecture tradeoffs",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.01.06",
+      "title": "Domain model vs persistence model",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.01.07",
+      "title": "Architecture decision records",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.01.08",
+      "title": "Lab diagram boundaries",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.02.01",
+      "title": "Domain modules and ownership",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.02.02",
+      "title": "API contracts between modules",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.02.03",
+      "title": "Transactions and invariants",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.02.04",
+      "title": "Domain events",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.02.05",
+      "title": "Repository interfaces",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.02.06",
+      "title": "Feature toggles",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.02.07",
+      "title": "Shared kernel discipline",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.02.08",
+      "title": "Bug Hunt circular dependencies",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.03.01",
+      "title": "Events vs commands",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.03.02",
+      "title": "Eventual consistency",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.03.03",
+      "title": "Outbox pattern",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.03.04",
+      "title": "Idempotent consumers",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.03.05",
+      "title": "Sagas and orchestration",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.03.06",
+      "title": "Versioned message schemas",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.03.07",
+      "title": "Delivery guarantees",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.03.08",
+      "title": "Lab reliable event integration",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.04.01",
+      "title": "CAP tradeoffs and practical consistency",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.04.02",
+      "title": "Service discovery",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.04.03",
+      "title": "Timeouts and retries",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.04.04",
+      "title": "Message brokers NATS Kafka",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.04.05",
+      "title": "Data partitioning",
+      "phase": "P6",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "23.04.06",
+      "title": "Multi-region latency",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.04.07",
+      "title": "Microservice extraction criteria",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "23.04.08",
+      "title": "Lab design review",
+      "phase": "P6",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.01.01",
+      "title": "Capacitor architecture vs React Native",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.01.02",
+      "title": "Vite React mobile entrypoint",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.01.03",
+      "title": "Native bridge plugins",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.01.04",
+      "title": "Android lifecycle",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.01.05",
+      "title": "iOS signing basics",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.01.06",
+      "title": "Network and storage permissions",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.01.07",
+      "title": "Secure token storage",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.01.08",
+      "title": "Lab first APK",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.02.01",
+      "title": "SQLite local schema",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.02.02",
+      "title": "Sync queue and operation IDs",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.02.03",
+      "title": "Conflict models and merge rules",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.02.04",
+      "title": "Partial sync and cursors",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.02.05",
+      "title": "Deleted records and tombstones",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.02.06",
+      "title": "Secure offline data",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "24.02.07",
+      "title": "Reconnect and retry",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "24.02.08",
+      "title": "Lab offline task edits",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.03.01",
+      "title": "Tauri architecture and commands",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.03.02",
+      "title": "Rust boundary mental model",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.03.03",
+      "title": "Desktop permissions",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.03.04",
+      "title": "Window and file APIs",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.03.05",
+      "title": "Auto updates and signing",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.03.06",
+      "title": "Local SQLite storage",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.03.07",
+      "title": "Native packaging",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.03.08",
+      "title": "Lab portable desktop app",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.04.01",
+      "title": "Device UX and touch targets",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.04.02",
+      "title": "Push notifications",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.04.03",
+      "title": "Background execution constraints",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "24.04.04",
+      "title": "Deep links",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "24.04.05",
+      "title": "Battery memory and app size",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.04.06",
+      "title": "Accessibility mobile",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.04.07",
+      "title": "Store release requirements",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "24.04.08",
+      "title": "Bug Hunt lost sync",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "25.01.01",
+      "title": "OLTP vs OLAP",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.01.02",
+      "title": "Aggregations and materialized views",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.01.03",
+      "title": "Event tracking and instrumentation",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.01.04",
+      "title": "Warehouse concepts",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "25.01.05",
+      "title": "ClickHouse overview",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "25.01.06",
+      "title": "dbt transformations",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "25.01.07",
+      "title": "Data quality assertions",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.01.08",
+      "title": "Lab event dashboard",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "25.02.01",
+      "title": "AI SDK application primitives",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.02.02",
+      "title": "Model selection and budgets",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.02.03",
+      "title": "Prompt injection defenses",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.02.04",
+      "title": "Embeddings and pgvector",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "25.02.05",
+      "title": "Retrieval and chunking",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "25.02.06",
+      "title": "Evaluation datasets",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "25.02.07",
+      "title": "Model routing and fallbacks",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "25.02.08",
+      "title": "Lab source-cited assistant",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "25.03.01",
+      "title": "PostGIS geometry and geography",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.03.02",
+      "title": "Spatial indexes",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.03.03",
+      "title": "Distance and bounding boxes",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.03.04",
+      "title": "Map clients",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "25.03.05",
+      "title": "Data validation",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "25.03.06",
+      "title": "Geofence queries",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.03.07",
+      "title": "Geo privacy",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "25.03.08",
+      "title": "Lab map-backed search",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "25.04.01",
+      "title": "Object storage and CDN delivery",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.04.02",
+      "title": "Adaptive streaming concepts",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "25.04.03",
+      "title": "FFmpeg pipeline isolation",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "25.04.04",
+      "title": "WebRTC and LiveKit",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "25.04.05",
+      "title": "Signed media URLs",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "25.04.06",
+      "title": "Content moderation and abuse controls",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "25.04.07",
+      "title": "Media cost modeling",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "25.04.08",
+      "title": "Lab asynchronous thumbnail worker",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.01.01",
+      "title": "SAML SSO architecture",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.01.02",
+      "title": "SCIM provisioning",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.01.03",
+      "title": "Domain verification",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.01.04",
+      "title": "Session and device controls",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "26.01.05",
+      "title": "MFA and step up auth",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "26.01.06",
+      "title": "Organization policy administration",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "26.01.07",
+      "title": "Auditability",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "26.01.08",
+      "title": "Lab enterprise auth threat model",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "26.02.01",
+      "title": "Subscription state machines",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.02.02",
+      "title": "Webhook authenticity",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.02.03",
+      "title": "Idempotent entitlements",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.02.04",
+      "title": "Grace periods and dunning",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "26.02.05",
+      "title": "Usage metering",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.02.06",
+      "title": "Provider adapter pattern",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "26.02.07",
+      "title": "Sandbox testing",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "26.02.08",
+      "title": "Lab billing simulator",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "26.03.01",
+      "title": "Data inventories",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.03.02",
+      "title": "GDPR concepts and Philippine Data Privacy Act overview",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.03.03",
+      "title": "Consent and retention",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.03.04",
+      "title": "Right to export/delete",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "26.03.05",
+      "title": "Encryption key management",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.03.06",
+      "title": "Data residency",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "26.03.07",
+      "title": "Evidence and controls",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "26.03.08",
+      "title": "Lab retention policy",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "26.04.01",
+      "title": "Audit search and exports",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.04.02",
+      "title": "Feature flags",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.04.03",
+      "title": "System configuration",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "26.04.04",
+      "title": "Tenant administration",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "26.04.05",
+      "title": "Incident support tooling",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "26.04.06",
+      "title": "Abuse management",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "26.04.07",
+      "title": "Migration and import pipelines",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "26.04.08",
+      "title": "Lab safe admin console",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "27.01.01",
+      "title": "Requirements and scope",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.01.02",
+      "title": "Architecture decision record",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.01.03",
+      "title": "Information architecture",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.01.04",
+      "title": "UI component library",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.01.05",
+      "title": "Public SEO pages",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.01.06",
+      "title": "Authenticated workspace",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.01.07",
+      "title": "Accessibility acceptance",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "27.01.08",
+      "title": "Milestone web release",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.02.01",
+      "title": "OpenAPI and Zod contracts",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.02.02",
+      "title": "Nest domain boundaries",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "27.02.03",
+      "title": "PostgreSQL schema and migrations",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.02.04",
+      "title": "Prisma repositories",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.02.05",
+      "title": "Supabase Auth JWT validation",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.02.06",
+      "title": "Permissions and tenant isolation",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.02.07",
+      "title": "API integration tests",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "27.02.08",
+      "title": "Milestone secured API",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "27.03.01",
+      "title": "CRUD with pagination",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.03.02",
+      "title": "Secure file upload",
+      "phase": "P7",
+      "sourceStatus": "wave51-local-candidate"
+    },
+    {
+      "id": "27.03.03",
+      "title": "Notification queue",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.03.04",
+      "title": "Redis cache invalidation",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.03.05",
+      "title": "Live updates",
+      "phase": "P7",
+      "sourceStatus": "wave51-hosted-candidate"
+    },
+    {
+      "id": "27.03.06",
+      "title": "Search",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.03.07",
+      "title": "Audit trail",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.03.08",
+      "title": "Milestone integrated workspace",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.04.01",
+      "title": "Docker compose and envs",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.04.02",
+      "title": "Continuous integration",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.04.03",
+      "title": "Deployment and rollback",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.04.04",
+      "title": "Observability and alerts",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.04.05",
+      "title": "Security verification",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.04.06",
+      "title": "Performance testing",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.04.07",
+      "title": "Backup restore drill",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.04.08",
+      "title": "Production readiness review",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.05.01",
+      "title": "Bug bounty style review",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.05.02",
+      "title": "Fault injection drill",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.05.03",
+      "title": "Architecture tradeoff presentation",
+      "phase": "P7",
+      "sourceStatus": "wave50-reconciled"
+    },
+    {
+      "id": "27.05.04",
+      "title": "Source and API documentation",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.05.05",
+      "title": "Operating cost calculation",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.05.06",
+      "title": "Portfolio case study",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.05.07",
+      "title": "Upgrade plan",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    },
+    {
+      "id": "27.05.08",
+      "title": "Final technical assessment",
+      "phase": "P7",
+      "sourceStatus": "unimplemented"
+    }
+  ]
+}
