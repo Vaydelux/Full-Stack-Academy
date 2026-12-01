@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "repository": "Vaydelux/Full-Stack-Academy",
+  "requirements": [
+    {
+      "id": "15.04.07",
+      "category": "authorized-security-review",
+      "requiredKinds": [
+        "scope-authorization",
+        "asset-inventory",
+        "review-methodology",
+        "findings-register",
+        "remediation-retest"
+      ],
+      "conditions": "Named asset owner and independent assessor approve the scope before any testing; test disposable or explicitly authorized targets only."
+    },
+    {
+      "id": "24.01.05",
+      "category": "apple-signing",
+      "requiredKinds": [
+        "authorized-team-reference",
+        "signing-certificate-fingerprint",
+        "provisioning-profile-metadata",
+        "device-consent",
+        "signed-build-receipt",
+        "physical-device-launch"
+      ],
+      "conditions": "Account owner authorizes development signing and a consenting physical device; never collect private keys or device identifiers in the public repository."
+    },
+    {
+      "id": "24.04.02",
+      "category": "push-provider",
+      "requiredKinds": [
+        "authorized-project-reference",
+        "test-device-consent",
+        "apns-delivery-receipt",
+        "fcm-delivery-receipt",
+        "token-rotation-receipt",
+        "revocation-test"
+      ],
+      "conditions": "Use dedicated nonproduction projects and consenting devices; no real tokens, keys, private messages or production notifications in evidence."
+    },
+    {
+      "id": "24.04.07",
+      "category": "store-governance",
+      "requiredKinds": [
+        "owner-authorization",
+        "dated-store-requirements",
+        "privacy-disclosures",
+        "test-release-checklist",
+        "signing-ownership-review",
+        "release-approval-record"
+      ],
+      "conditions": "Owner reviews current store requirements; no actual store submission or paid registration is authorized."
+    },
+    {
+      "id": "26.01.08",
+      "category": "independent-security-review",
+      "requiredKinds": [
+        "identity-system-scope",
+        "data-flow-diagram",
+        "threat-register",
+        "idp-interop-receipt",
+        "mitigation-review",
+        "independent-review-record"
+      ],
+      "conditions": "Independent reviewer assesses enterprise identity controls against authorized test identity-provider configuration."
+    },
+    {
+      "id": "26.03.02",
+      "category": "legal-review",
+      "requiredKinds": [
+        "jurisdiction-scope",
+        "dated-legal-sources",
+        "data-processing-inventory",
+        "privacy-risk-assessment",
+        "qualified-review-record"
+      ],
+      "conditions": "Qualified privacy/legal professional validates applicability, data practices and lesson claims; avoid public personal data and confidential legal advice."
+    },
+    {
+      "id": "27.04.05",
+      "category": "authorized-security-review",
+      "requiredKinds": [
+        "scope-authorization",
+        "review-environment",
+        "findings-register",
+        "remediation-retest",
+        "independent-review-record"
+      ],
+      "conditions": "Only authorized fixtures or named approved environments; no active scanning outside written scope."
+    },
+    {
+      "id": "27.05.01",
+      "category": "authorized-security-review",
+      "requiredKinds": [
+        "scope-authorization",
+        "rules-of-engagement",
+        "findings-register",
+        "triage-record",
+        "remediation-retest",
+        "independent-review-record"
+      ],
+      "conditions": "Independent reviewer owns findings, safe disclosure and retest; no unapproved bug-bounty activity."
+    },
+    {
+      "id": "27.05.03",
+      "category": "independent-architecture-review",
+      "requiredKinds": [
+        "architecture-diagrams",
+        "decision-records",
+        "alternative-comparison",
+        "quality-attribute-evidence",
+        "independent-panel-record"
+      ],
+      "conditions": "Independent panel evaluates real tradeoffs, evidence gaps and alternatives; author cannot approve their own work."
+    },
+    {
+      "id": "27.05.05",
+      "category": "provider-cost",
+      "requiredKinds": [
+        "measured-usage",
+        "dated-provider-rate-source",
+        "cost-methodology",
+        "actual-cost-or-zero-rate-policy",
+        "production-cost-assumptions"
+      ],
+      "conditions": "Separate measured runner usage, applicable public compute policy, hypothetical rates, and real production-provider quotes; never infer invoices."
+    }
+  ],
+  "publicationApproved": false,
+  "creditEnabled": false
+}
