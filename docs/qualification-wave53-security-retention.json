@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "run": 46593785498,
+  "head": "e29b321e5ab7603cc830aed567392a0e495b77c5",
+  "advisory": "GHSA-ghv9-86vm-4v8m",
+  "publicationApproved": false,
+  "targets": [
+    {
+      "target": "application",
+      "root": "",
+      "artifactId": 15461140746,
+      "digest": "sha256:07c0171c9d1dcebae7a88e259e7677bff5a5b35a887d6ddef604a42129fc1f6a",
+      "packageOverrides": {
+        "cross-spawn": "7.1.0"
+      },
+      "lockEntries": {
+        "node_modules/cross-spawn": {
+          "version": "7.1.0",
+          "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz",
+          "integrity": "sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==",
+          "dev": true,
+          "license": "MIT",
+          "dependencies": {
+            "path-key": "^3.1.0",
+            "shebang-command": "^2.0.0",
+            "which": "^2.0.1"
+          },
+          "engines": {
+            "node": ">= 8"
+          }
+        }
+      },
+      "originalPackageSha256": "c089607cc100263610d2303508617010b5dfb6dc90573dcf1efa77a4d075c4a3",
+      "originalLockSha256": "7741615e02b6c756718f8590119bb234eba9cf16f65d7ce65756f0523c98e241",
+      "candidatePackageSha256": "75165ba24095636f336305c7072e52c378c79b169ed1044e9f51ed2b22ad5ed7",
+      "candidateLockSha256": "f1f61714c1162f18085afd0f9069a7dc9995f8737277400334ec25e18b4d101d",
+      "changedEntries": [
+        "node_modules/cross-spawn"
+      ],
+      "advisory": "GHSA-ghv9-86vm-4v8m",
+      "publicationApproved": false
+    },
+    {
+      "target": "prisma",
+      "root": "examples/p4-runtime/prisma/",
+      "artifactId": 15461065924,
+      "digest": "sha256:9973ff7ef749ec865ed28b80e71c180430f3beb3f9f7cc62c00642d582e6cbcc",
+      "packageOverrides": {
+        "@prisma/config@7.10.1": {
+          "effect": "3.22.1"
+        },
+        "cross-spawn": "7.1.0"
+      },
+      "lockEntries": {
+        "node_modules/cross-spawn": {
+          "version": "7.1.0",
+          "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz",
+          "integrity": "sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==",
+          "devOptional": true,
+          "license": "MIT",
+          "dependencies": {
+            "path-key": "^3.1.0",
+            "shebang-command": "^2.0.0",
+            "which": "^2.0.1"
+          },
+          "engines": {
+            "node": ">= 8"
+          }
+        }
+      },
+      "originalPackageSha256": "bf9bb8fe1e865f1257217350c67e8e502c333d04346de4ba27e6a09de7912f54",
+      "originalLockSha256": "6224c119f414d23df5ad20ccfe69df33b60022ba331006408e6b36eb4177ee7c",
+      "candidatePackageSha256": "8b23ad9e408ed2f49cb52856b7241a0625f9e835515d261a0f165fb4ec03829d",
+      "candidateLockSha256": "72e0aba1597bcfd19a86f47ce63f055a6b64f0b2ede28c833c7913cffbd7d879",
+      "changedEntries": [
+        "node_modules/cross-spawn"
+      ],
+      "advisory": "GHSA-ghv9-86vm-4v8m",
+      "publicationApproved": false
+    }
+  ]
+}
