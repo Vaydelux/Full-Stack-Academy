@@ -1,0 +1,122 @@
+name: Wave 41 complete 399-topic hydrated learner reading qualification
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/learner-reading-wave40.yml'
+      - 'scripts/*learner-reading-wave40*'
+      - 'scripts/learner-reading-browser-wave40.mjs'
+      - 'scripts/assemble-reading-browser-wave40.mjs'
+      - 'src/components/course/OpenResponsePractice.tsx'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node --test tests/learner-reading-wave40.test.mjs tests/reading-practice.test.mjs
+      - run: node scripts/prepare-learner-reading-wave40.mjs "$RUNNER_TEMP/plan"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave40-reading-plan
+          path: ${{ runner.temp }}/plan/plan.json
+          if-no-files-found: error
+          retention-days: 30
+  browser:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7]
+        engine: [chromium,firefox]
+        shard: [0,1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      PHASE: ${{ matrix.phase }}
+      ENGINE: ${{ matrix.engine }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave40-reading-plan
+          path: ${{ runner.temp }}/plan
+      - name: Production browser against the actual 490 lesson baseline
+        run: |
+          set -euo pipefail
+          source="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" 3f91363609e37832d4dfe57c0c3e8528d97bc037
+          pid=''
+          cleanup() { if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi; git worktree remove --force "$candidate"; }
+          trap cleanup EXIT
+          node scripts/overlay-learner-reading-wave40.mjs "$candidate" "$RUNNER_TEMP/plan/plan.json"
+          cd "$candidate"
+          npm ci
+          npm run checkpoint:check
+          npm run typecheck
+          if [[ "$PHASE" == P5 && "$ENGINE" == chromium && "$SHARD" == 0 ]]; then npm run verify:content; npm run lint; fi
+          browser="$RUNNER_TEMP/browser"
+          mkdir "$browser"
+          (cd "$browser"; printf '{"name":"academy-wave40-browser","version":"1.0.0","private":true}\n' > package.json; npm install --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund playwright@1.56.1; npm audit --audit-level=high; npm ci --ignore-scripts --no-audit --no-fund; ./node_modules/.bin/playwright install --with-deps "$ENGINE")
+          export ACADEMY_BROWSER_ROOT="$browser"
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 4319 > "$RUNNER_TEMP/next.log" 2>&1 &
+          pid=$!
+          for i in {1..90}; do if curl --fail --silent http://127.0.0.1:4319/learn >/dev/null; then break; fi; sleep 1; done
+          export ACADEMY_BASE_URL=http://127.0.0.1:4319
+          node "$source/scripts/learner-reading-browser-wave40.mjs" "$ENGINE" "$PHASE" "$SHARD" "$RUNNER_TEMP/plan/plan.json" "$RUNNER_TEMP/browser.json"
+          cd "$source"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave40-reading-${{ matrix.phase }}-${{ matrix.engine }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/browser.json
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    needs: browser
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave40-reading-plan
+          path: ${{ runner.temp }}/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave40-reading-P*
+          path: ${{ runner.temp }}/reports
+      - run: node scripts/assemble-reading-browser-wave40.mjs "$RUNNER_TEMP/reports" "$RUNNER_TEMP/plan/plan.json" "$RUNNER_TEMP/reading.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave40-complete-reading-qualification
+          path: ${{ runner.temp }}/reading.json
+          if-no-files-found: error
+          retention-days: 30

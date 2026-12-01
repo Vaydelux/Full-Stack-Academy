@@ -1,0 +1,3 @@
+# Wave 36 — P6 learner expansion and adoption boundary correction
+
+The 151 verified learner contracts remain unchanged. The existing reading-practice test rejected the qualification note because it omitted explicit negative/review wording; the notice now states precisely what remains unqualified. Four P6 modules gain 32 editable contracts, covering incident records, local backup/restore, architecture boundaries, module transactions, durable event journal and independent worker process crash/replay. Child-process worker bytes are explicitly included in evidence dependencies. The existing release policy is unchanged. No merge, deployment, or new published count.

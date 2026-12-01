@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+import {httpFixture} from '../../p6-runtime/topic-local-fixture.mjs';
+test("22.03.01 Public cache purge and private cart isolation",{timeout:20000},async t=>{
+const cache=solve();let version='v1',origin=0;const f=await httpFixture(t,(req,res)=>{const path=req.url,user=req.headers['x-fixture-user'];const x=cache.read(path,user,()=>{origin++;return path==='/catalog'?version:'cart:'+user;});res.writeHead(200,{'cache-control':x.header}).end(x.value);});const read=async(path,user)=>{const r=await f.request(path,{headers:{'x-fixture-user':user}});return {text:await r.text(),header:r.headers.get('cache-control')};};assert.deepEqual(await read('/catalog','a'),{text:'v1',header:'public, max-age=60'});version='v2';assert.equal((await read('/catalog','b')).text,'v1');assert.equal(origin,1);cache.purge();assert.equal((await read('/catalog','a')).text,'v2');assert.deepEqual(await read('/cart','a'),{text:'cart:a',header:'private, no-store'});assert.deepEqual(await read('/cart','b'),{text:'cart:b',header:'private, no-store'});assert.equal(origin,4);
+});

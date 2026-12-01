@@ -1,0 +1,102 @@
+name: Wave 43 guarded written assessment architecture adoption
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/adopt-assessment-wave43.yml'
+      - 'scripts/adopt-assessment-wave43.mjs'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: academy-written-assessment-adoption
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: |
+          set -euo pipefail
+          source="$PWD"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" a3b338fc925d885b4ef7e821887dd8cddc987349
+          trap 'git worktree remove --force "$candidate"' EXIT
+          node scripts/adopt-assessment-wave43.mjs prepare "$candidate" "$RUNNER_TEMP/evidence"
+          cd "$candidate"
+          npm ci
+          node --test tests/assessment-policy-wave42.test.mjs tests/reading-practice.test.mjs tests/reading-release-boundary.test.mjs
+          node --import tsx --test tests/assessment-store-wave42.test.ts
+          npm run verify:content
+          npm run checkpoint:check
+          npm run lint
+          npm run typecheck
+          npm run build
+          test "$(git write-tree)" = "$(node -p 'require(process.env.RUNNER_TEMP+"/evidence/patch.json").tree')"
+          test -z "$(git diff --name-only)"
+          test -z "$(git ls-files --others --exclude-standard)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave43-assessment-architecture-patch
+          path: |
+            ${{ runner.temp }}/evidence/architecture.patch
+            ${{ runner.temp }}/evidence/patch.json
+          if-no-files-found: error
+          retention-days: 30
+  integrate:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave43-assessment-architecture-patch
+          path: ${{ runner.temp }}/evidence
+      - run: |
+          set -euo pipefail
+          branch=refs/heads/qualification/integration-wave-10
+          expected=a3b338fc925d885b4ef7e821887dd8cddc987349
+          test "$(git ls-remote origin "$branch" | cut -f1)" = "$expected"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" > "$RUNNER_TEMP/jobs.json"
+          node -e 'const a=require("node:assert/strict"),j=require(process.argv[1]).jobs.filter(x=>x.name==="qualify");a.equal(j.length,1);a.equal(j[0].conclusion,"success");a.equal(j[0].head_sha,process.env.GITHUB_SHA)' "$RUNNER_TEMP/jobs.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          read -r id digest < <(node -e 'const a=require("node:assert/strict"),r=require(process.argv[1]).artifacts.filter(x=>x.name==="wave43-assessment-architecture-patch");a.equal(r.length,1);a.equal(r[0].expired,false);a.equal(r[0].workflow_run.head_sha,process.env.GITHUB_SHA);a.equal(r[0].workflow_run.id,Number(process.env.GITHUB_RUN_ID));a.match(r[0].digest,/^sha256:[a-f0-9]{64}$/);console.log(r[0].id,r[0].digest.slice(7))' "$RUNNER_TEMP/artifacts.json")
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/patch.zip"
+          echo "$digest  $RUNNER_TEMP/patch.zip" | sha256sum --check
+          test "$(unzip -Z1 "$RUNNER_TEMP/patch.zip" | sort)" = "$(printf 'architecture.patch\npatch.json\n')"
+          for p in architecture.patch patch.json; do unzip -p "$RUNNER_TEMP/patch.zip" "$p" | cmp - "$RUNNER_TEMP/evidence/$p"; done
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$expected"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          node scripts/adopt-assessment-wave43.mjs stage "$candidate" "$RUNNER_TEMP/evidence"
+          cd "$candidate"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'feat: integrate qualified written assessment architecture without registry changes'
+          test "$(git rev-parse HEAD^)" = "$expected"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          test "$(git ls-remote origin "$branch" | cut -f1)" = "$expected"
+          git push origin "HEAD:$branch"
+          echo "Integrated draft architecture $(git rev-parse HEAD); 490 integrated lessons unchanged."

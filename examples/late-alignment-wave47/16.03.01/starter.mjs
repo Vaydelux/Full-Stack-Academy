@@ -1,0 +1,1 @@
+export const solve=(db,order,deliver)=>{db.prepare('INSERT INTO orders VALUES(?,?)').run(order,'paid');try{deliver();return {state:'paid',receipt:'sent'};}catch{db.prepare('DELETE FROM orders WHERE id=?').run(order);return {state:'failed'};}};

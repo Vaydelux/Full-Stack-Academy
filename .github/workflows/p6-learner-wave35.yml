@@ -1,0 +1,35 @@
+name: Wave 35 P6 testing, observability, resilience and performance learners
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/p6-learner-wave35.yml'
+      - 'scripts/p6-learner-wave35.mjs'
+      - 'examples/p6-learner-wave35/**'
+permissions:
+  contents: read
+jobs:
+  learner:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ["19.01","21.01","21.02","22.02"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MODULE: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/p6-learner-wave35.mjs "$MODULE" "$RUNNER_TEMP/learner.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave35-learner-${{ matrix.module }}
+          path: ${{ runner.temp }}/learner.json
+          if-no-files-found: error
+          retention-days: 30

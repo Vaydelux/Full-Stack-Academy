@@ -1,0 +1,1 @@
+export const solve=(initial)=>{let state={visible:initial.text,revision:initial.revision};return {begin(text){state={...state,visible:text};},settle(r){state={visible:r.text??initial.text,revision:r.revision??initial.revision};},read:()=>state};};

@@ -1,0 +1,35 @@
+name: Wave 39 P7 analytics AI geo media and enterprise learners
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/p7-learner-wave39.yml'
+      - 'scripts/p7-learner-wave39.mjs'
+      - 'examples/p7-learner-wave39/**'
+permissions:
+  contents: read
+jobs:
+  learner:
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ["25.01","25.02","25.03","25.04","26.01","26.02","26.03","26.04"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MODULE: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/p7-learner-wave39.mjs "$MODULE" "$RUNNER_TEMP/learner.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave39-learner-${{ matrix.module }}
+          path: ${{ runner.temp }}/learner.json
+          if-no-files-found: error
+          retention-days: 30

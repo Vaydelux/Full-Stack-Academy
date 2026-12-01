@@ -1,0 +1,62 @@
+name: Wave 41 guided curriculum promotion candidate packages
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-guided-candidates-wave41.yml'
+      - 'scripts/*late-guided*wave41*'
+      - 'tests/late-guided-candidate-wave41.test.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  phase:
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/late-guided-candidate-wave41.test.mjs
+      - run: node scripts/fetch-late-guided-inventory-wave41.mjs "$RUNNER_TEMP/inventory.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node scripts/build-late-guided-candidates-wave41.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/inventory.json" "$RUNNER_TEMP/candidates"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave41-guided-${{ matrix.phase }}
+          path: ${{ runner.temp }}/candidates/
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    needs: phase
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave41-guided-*
+          path: ${{ runner.temp }}/candidates
+      - run: node scripts/assemble-late-guided-candidates-wave41.mjs "$RUNNER_TEMP/candidates" "$RUNNER_TEMP/promotion-blockers.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave41-promotion-blockers
+          path: ${{ runner.temp }}/promotion-blockers.json
+          if-no-files-found: error
+          retention-days: 30

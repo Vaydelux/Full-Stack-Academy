@@ -1,0 +1,1 @@
+export const solve=(db,actor,id)=>{if(!actor)return {status:401};const row=db.prepare('SELECT i.id,i.amount FROM invoices i JOIN members m ON m.tenant=i.tenant WHERE i.id=? AND m.actor=? AND m.active=1').get(id,actor);return row?{status:200,body:{...row}}:{status:404};};

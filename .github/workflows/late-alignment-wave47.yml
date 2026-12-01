@@ -1,0 +1,34 @@
+name: Wave 47 broad supplemental instructional acceptance
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-alignment-wave47.yml'
+      - 'scripts/late-alignment-red-green-wave47.mjs'
+      - 'examples/late-alignment-wave47/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supplemental:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        topic: ["15.01.05","15.02.01","15.04.01","16.03.01","16.04.01","17.02.01","17.03.01","18.02.01","18.04.01","20.03.01","21.01.01","21.03.01","22.03.01","23.02.01","23.03.01","23.04.01","24.01.01","24.03.01","25.01.01","25.04.01","26.01.01","26.03.01","26.04.01"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/late-alignment-red-green-wave47.mjs "${{ matrix.topic }}" "$RUNNER_TEMP/acceptance.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave47-alignment-${{ matrix.topic }}
+          path: ${{ runner.temp }}/acceptance.json
+          if-no-files-found: error
+          retention-days: 30

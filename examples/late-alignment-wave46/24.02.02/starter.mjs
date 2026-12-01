@@ -1,0 +1,1 @@
+export const solve=async (client,input)=>{const first=await client('/sync','POST',input),retry=await client('/sync','POST',{...input,id:'different',base:1}),changed=await client('/sync','POST',{...input,title:'changed'});return {first,retry,changed};};

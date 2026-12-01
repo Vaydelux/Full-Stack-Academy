@@ -1,0 +1,1 @@
+export const solve=async f=>({allowed:await f.client('editor','alpha')('/documents/doc'),foreign:await f.client('other','beta')('/documents/doc'),missing:await f.client('editor','alpha')('/documents/missing'),anonymous:await f.client('invalid','alpha')('/documents/doc')});

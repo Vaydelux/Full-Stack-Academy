@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+import {DatabaseSync} from 'node:sqlite';
+test("16.04.01 Atomic intent and relay failure recovery",{timeout:20000},async t=>{
+const db=new DatabaseSync(':memory:');try{db.exec('CREATE TABLE orders(id TEXT PRIMARY KEY); CREATE TABLE outbox(id TEXT PRIMARY KEY,sent INTEGER)');const seen=[];assert.equal(solve(db,'aborted',true,()=>assert.fail()),false);assert.equal(db.prepare('SELECT count(*) n FROM outbox').get().n,0);assert.equal(solve(db,'committed',false,id=>{seen.push(id);throw Error('queue');}),true);assert.deepEqual({...db.prepare('SELECT * FROM outbox').get()},{id:'committed',sent:0});assert.equal(db.prepare('SELECT count(*) n FROM orders').get().n,1);const eligible=db.prepare('SELECT id FROM outbox WHERE sent=0').all();for(const e of eligible){seen.push(e.id);db.prepare('UPDATE outbox SET sent=1 WHERE id=?').run(e.id);}assert.deepEqual(seen,['committed','committed']);assert.equal(db.prepare('SELECT count(*) n FROM outbox WHERE sent=0').get().n,0);}finally{db.close();}
+});

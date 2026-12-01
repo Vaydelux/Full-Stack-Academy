@@ -1,0 +1,5 @@
+# Wave 27 parallel acceptance
+
+Keep the original integration branch unchanged while the guarded batch-04 workflow is in progress. Independent branch qualification/wave27-parallel-acceptance contains the repaired browser and Prisma test harnesses. Firefox's normal cache revalidation returned 304 where the old test expected 200; each navigation now uses a unique cache key while still checking a real 200 and all DOM/progress conditions. Six successful prior Chromium shards are reused only if exact source differences are allowlisted and GitHub archives and job provenance match. Six Firefox shards plus consolidation target 399 routes and 2,394 viewport checks.
+
+The multi-schema project now generates TypeScript in the ignored generated directory, not node_modules. Additional separate projects exercise 13.03.07's exact generated-client static type contract and synthetic HTTP actor scope, and 13.03.02's saturated five-connection pool, measured request latency and fixture replica reserve. These are local disposable acceptance checks, not external identity provider, production pooler or named human review. No deployment or merge is authorized.

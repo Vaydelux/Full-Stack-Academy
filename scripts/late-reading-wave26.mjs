@@ -24,12 +24,16 @@ const browser=await (engine==='chromium'?chromium:firefox).launch({headless:true
 try{
  const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ // Give each navigation its own cache key. A 304 remains legitimate but this gate
+ // explicitly checks a fresh 200 response and rendered document at every viewport.
+ let navigation=0;
+ const visit=async(path,options={})=>{const u=new URL(path,base);u.searchParams.set('academyReadingCheck',String(++navigation));const response=await page.goto(u.href,options);assert.equal(response?.status(),200,path);};
  const storage=()=>page.evaluate(()=>localStorage.getItem('fullstack-academy-v1'));
- assert.equal((await page.goto(base+'/learn/reading'))?.status(),200);
+ await visit('/learn/reading');
  await page.getByRole('heading',{name:'Reading editions',level:1}).waitFor();
  await page.getByText(remaining.length+' authored manuscripts for reading and independent study.',{exact:true}).waitFor();
  const before=await storage();
- assert.equal((await page.goto(base+'/learn'))?.status(),200);
+ await visit('/learn');
  await page.getByRole('heading',{name:'Find any curriculum topic'}).waitFor();
  const availability=page.getByLabel('Learning availability');
  await availability.selectOption('reading');
@@ -38,7 +42,7 @@ try{
  await page.getByRole('status').filter({hasText:published.length+' matching topics'}).waitFor();
  await availability.selectOption('all');
  await page.getByRole('status').filter({hasText:catalog.lessons.length+' matching topics'}).waitFor();
- assert.equal((await page.goto(base+'/learn/reading'))?.status(),200);
+ await visit('/learn/reading');
  if(sample.length){
   const first=sample[0];const search=page.getByRole('searchbox',{name:'Search lessons'});
   await search.fill(first.id);
@@ -48,7 +52,7 @@ try{
  for(const record of sample){
   for(const viewport of [{width:320,height:780},{width:812,height:375},{width:1440,height:900}]){
    await page.setViewportSize(viewport);
-   assert.equal((await page.goto(base+'/learn/'+record.id,{waitUntil:'domcontentloaded'}))?.status(),200,record.id);
+   await visit('/learn/'+record.id,{waitUntil:'domcontentloaded'});
    await page.getByRole('heading',{name:topics.get(record.id).title,level:1,exact:true}).waitFor();
    const article=page.getByRole('article',{name:'Reading edition article'});await article.waitFor();
    assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(),1);
@@ -75,7 +79,7 @@ try{
   }
   checked.push({id:record.id,viewports:3,progressUnchanged:true,noindex:true});
  }
- assert.equal((await page.goto(base+'/learn/roadmap'))?.status(),200);
+ await visit('/learn/roadmap');
  await page.getByRole('progressbar',{name:'Reading access share'}).waitFor();
  assert.equal(await page.getByRole('progressbar',{name:'Reading access share'}).getAttribute('value'),String(catalog.lessons.length));
  assert.deepEqual(errors,[]);

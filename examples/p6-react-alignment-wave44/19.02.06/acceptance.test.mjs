@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {React,render,screen,cleanup,userEvent,Settings,testingRequire,deferred,withBrowser,httpFixture} from '../fixture.mjs';
+test.afterEach(cleanup);const mode=process.env.ACADEMY_LEARNER_MODE??'starter';assert.ok(['starter','solution'].includes(mode));const {solve}=await import(mode==='starter'?'./starter.mjs':'./solution.mjs');
+test("19.02.06 Real screenshot comparison",{timeout:60000},async t=>{await withBrowser(t,async p=>{for(const width of [320,812]){await p.setViewportSize({width,height:320});await p.setContent(solve(false));const a=await p.screenshot({animations:'disabled'}),b=await p.screenshot({animations:'disabled'});assert.equal(a.equals(b),true);await p.setContent(solve(true));const c=await p.screenshot({animations:'disabled'});assert.equal(a.equals(c),false);assert.equal(await p.locator('h1').evaluate(x=>x.scrollWidth>x.clientWidth),true);}});});

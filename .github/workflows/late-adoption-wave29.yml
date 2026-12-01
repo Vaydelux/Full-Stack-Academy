@@ -1,0 +1,39 @@
+name: Wave 29 all 399 late-phase adoption dossiers
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-adoption-wave29.yml'
+      - 'scripts/late-adoption-bundle-wave29.mjs'
+      - 'scripts/wave29-artifacts.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  phase:
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5, P6, P7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PHASE: ${{ matrix.phase }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/late-adoption-bundle-wave29.mjs "$PHASE" "$RUNNER_TEMP/dossiers"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave29-adoption-dossiers-${{ matrix.phase }}
+          path: ${{ runner.temp }}/dossiers/
+          if-no-files-found: error
+          retention-days: 30

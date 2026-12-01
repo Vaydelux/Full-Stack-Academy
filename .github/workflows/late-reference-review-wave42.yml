@@ -1,0 +1,55 @@
+name: Wave 42 reference repair queue and reachability
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/late-reference-review-wave42.yml'
+      - 'data/late-reference-review-wave42.json'
+      - 'scripts/*reference-review-wave42.mjs'
+permissions:
+  contents: read
+jobs:
+  phase:
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [P5,P6,P7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/late-reference-review-wave42.mjs "${{ matrix.phase }}" "$RUNNER_TEMP/reference.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave42-reference-${{ matrix.phase }}
+          path: ${{ runner.temp }}/reference.json
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    needs: phase
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave42-reference-*
+          path: ${{ runner.temp }}/references
+      - run: node scripts/assemble-reference-review-wave42.mjs "$RUNNER_TEMP/references" "$RUNNER_TEMP/reference-repair.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave42-reference-repair-314
+          path: ${{ runner.temp }}/reference-repair.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,1 @@
+export const solve=(context,request,read)=>{if(context.window!=='main'||request.command!=='readDocument'||typeof request.id!=='string'||!/^[a-z0-9-]{1,32}$/.test(request.id))return {status:403};const d=read(request.id);return {status:200,body:{id:d.id,title:d.title}};};

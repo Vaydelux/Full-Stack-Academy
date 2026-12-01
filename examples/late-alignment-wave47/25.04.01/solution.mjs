@@ -1,0 +1,1 @@
+export const solve=()=>{const cache=new Map();return (kind,actor)=>{if(kind==='thumbnail'){if(!cache.has(kind))cache.set(kind,{status:200,body:'thumb',cache:'public'});return cache.get(kind);}if(kind==='original'&&actor==='owner')return {status:200,body:'original',cache:'private, no-store'};return {status:404,cache:'no-store'};};};

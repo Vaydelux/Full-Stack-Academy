@@ -1,0 +1,1 @@
+export const solve=(stock,command,emit)=>{if(!Number.isSafeInteger(command.amount)||command.amount<=0||command.amount>stock)return stock;emit({type:'StockReserved',id:command.id,tenant:command.tenant,version:1,amount:command.amount});return stock-command.amount;};

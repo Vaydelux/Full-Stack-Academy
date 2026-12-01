@@ -1,0 +1,1 @@
+export const solve=(reserve,assert)=>{assert.deepEqual(reserve(5,3),{ok:true,stock:2});assert.deepEqual(reserve(5,5),{ok:true,stock:0});assert.deepEqual(reserve(5,6),{ok:false,stock:5});let rejected=false;try{reserve(5,0);}catch{rejected=true;}assert.equal(rejected,true);};

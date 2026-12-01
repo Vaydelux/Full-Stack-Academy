@@ -1,0 +1,107 @@
+name: Wave 37 guarded verified learner reading adoption
+on:
+  push:
+    branches: [qualification/wave27-parallel-acceptance]
+    paths:
+      - '.github/workflows/learner-reading-adopt-wave37.yml'
+      - 'scripts/learner-reading-adopt-wave37*.mjs'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: academy-reading-adoption-490
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - run: node scripts/learner-reading-adopt-wave37-evidence.mjs "$RUNNER_TEMP/evidence"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Exact prior overlay and full static candidate gates
+        run: |
+          set -euo pipefail
+          source="$PWD"
+          prior="$RUNNER_TEMP/source"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$prior" 62a23bcba186e4b085a1b5d550f67c88a649bd85
+          git worktree add --detach "$candidate" 2685a332f1225752826e6a9e87242b3b8734d808
+          trap 'git worktree remove --force "$prior"; git worktree remove --force "$candidate"' EXIT
+          (cd "$prior"; GITHUB_SHA=62a23bcba186e4b085a1b5d550f67c88a649bd85 node scripts/learner-baseline-wave35.mjs "$candidate" "$RUNNER_TEMP/evidence/learner-evidence.json")
+          node scripts/learner-reading-adopt-wave37-patch.mjs prepare "$candidate" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/patch"
+          cd "$candidate"
+          npm ci
+          npm run verify:content
+          npm run checkpoint:check
+          npm run lint
+          npm run typecheck
+          node --test tests/reading-practice.test.mjs
+          npm run build
+          node "$source/scripts/learner-reading-adopt-wave37-patch.mjs" verify "$candidate" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/patch"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave37-verified-reading-patch
+          path: ${{ runner.temp }}/patch/
+          if-no-files-found: error
+          retention-days: 30
+  integrate:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: wave37-verified-reading-patch
+          path: ${{ runner.temp }}/patch
+      - name: Independently verify successful gate, archive and exact baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=refs/heads/qualification/integration-wave-10
+          expected=2685a332f1225752826e6a9e87242b3b8734d808
+          test "$(git ls-remote origin "$branch" | cut -f1)" = "$expected"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" > "$RUNNER_TEMP/jobs.json"
+          node -e 'const assert=require("node:assert/strict"),j=require(process.argv[1]).jobs.filter(x=>x.name==="qualify");assert.equal(j.length,1);assert.equal(j[0].conclusion,"success");assert.equal(j[0].head_sha,process.env.GITHUB_SHA)' "$RUNNER_TEMP/jobs.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          read -r id digest < <(node -e 'const assert=require("node:assert/strict"),a=require(process.argv[1]).artifacts.filter(x=>x.name==="wave37-verified-reading-patch");assert.equal(a.length,1);assert.equal(a[0].expired,false);assert.equal(a[0].workflow_run.head_sha,process.env.GITHUB_SHA);assert.equal(a[0].workflow_run.id,Number(process.env.GITHUB_RUN_ID));assert.match(a[0].digest,/^sha256:[a-f0-9]{64}$/);console.log(a[0].id,a[0].digest.slice(7))' "$RUNNER_TEMP/artifacts.json")
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/patch.zip"
+          echo "$digest  $RUNNER_TEMP/patch.zip" | sha256sum --check
+          test "$(unzip -Z1 "$RUNNER_TEMP/patch.zip" | sort)" = "$(printf 'patch.json\nreading.patch\n')"
+          for p in patch.json reading.patch; do unzip -p "$RUNNER_TEMP/patch.zip" "$p" | cmp - "$RUNNER_TEMP/patch/$p"; done
+          node scripts/learner-reading-adopt-wave37-evidence.mjs "$RUNNER_TEMP/evidence"
+          candidate="$RUNNER_TEMP/candidate"
+          git worktree add --detach "$candidate" "$expected"
+          trap 'git worktree remove --force "$candidate"' EXIT
+          node scripts/learner-reading-adopt-wave37-patch.mjs stage "$candidate" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/patch"
+          cd "$candidate"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'feat: integrate 151 verified learner reading interactions without course credit'
+          test "$(git rev-parse HEAD^)" = "$expected"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          test "$(git ls-remote origin "$branch" | cut -f1)" = "$expected"
+          git push origin "HEAD:$branch"
+          echo "Draft reading integration commit: $(git rev-parse HEAD)"
+          echo "490 published lessons unchanged; no merge, deployment, or new credit."
