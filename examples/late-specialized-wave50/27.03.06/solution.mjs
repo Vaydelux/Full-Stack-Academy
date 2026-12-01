@@ -1,0 +1,1 @@
+export async function search(db,tenant,q,limit){return (await db.query("SELECT id FROM docs WHERE tenant=$1 AND to_tsvector('simple',body) @@ plainto_tsquery('simple',$2) ORDER BY id LIMIT $3",[tenant,q,Math.max(1,Math.min(limit,2))])).rows.map(x=>x.id)}

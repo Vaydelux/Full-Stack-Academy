@@ -1,0 +1,1 @@
+export async function admit(c,client,window,limit){const n=await c.eval("local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('PEXPIRE',KEYS[1],ARGV[1]) end; return n",1,'limit:'+client+':'+window,60000);return n<=limit}
