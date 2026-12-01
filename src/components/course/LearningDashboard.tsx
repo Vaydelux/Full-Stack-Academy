@@ -114,7 +114,7 @@ export function LearningDashboard() {
         <p className="text-xs font-extrabold uppercase tracking-[.2em] text-cyan-700 dark:text-cyan-300">Your learning workspace</p>
         <Link href="/learn" className="text-sm font-semibold text-cyan-700 hover:underline dark:text-cyan-300">Browse curriculum</Link>
       </div>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Learning dashboard</h1>
+      <h2 className="mt-3 text-xl font-bold">Guided learning progress</h2>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300">
         A quieter way to continue your learning. Progress comes from your own knowledge checks and self-assessment, not automatic code grading. Everything here stays in this browser.
       </p>
