@@ -1,7 +1,7 @@
-name: Wave 57 expanded runtime-only qualification
+name: Wave 58 clean replay of 31 passing runtime cases
 on:
   push:
-    branches: [qualification/wave57-runtime-matrix-b]
+    branches: [qualification/wave58-runtime-green-replay]
 permissions:
   contents: read
   actions: read
@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 16
       matrix: ${{ fromJSON(needs.inventory.outputs.matrix) }}
     env:
       KIND: ${{ matrix.kind }}
