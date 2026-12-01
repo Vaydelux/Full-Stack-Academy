@@ -1,0 +1,52 @@
+name: Wave 53 P7 assessment replacement proposal qualification
+on:
+  push:
+    branches: [qualification/wave53-p7-assessment-repair]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  module:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ["24.01","24.02","24.03","24.04","25.01","25.02","25.03","25.04","26.01","26.02","26.03","26.04","27.01","27.02","27.03","27.04","27.05"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - run: node scripts/wave53-p7-assessment-proposals.mjs "${{ matrix.module }}" "$RUNNER_TEMP/assessment"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave53-assessment-${{ matrix.module }}
+          path: ${{ runner.temp }}/assessment/assessment-proposals.json
+          if-no-files-found: error
+          retention-days: 30
+  assemble:
+    needs: module
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wave53-assessment-*
+          path: ${{ runner.temp }}/assessments
+      - run: node scripts/wave53-p7-assessment-assemble.mjs "$RUNNER_TEMP/assessments" "$RUNNER_TEMP/p7-assessment-review.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave53-p7-assessment-review-136
+          path: ${{ runner.temp }}/p7-assessment-review.json
+          if-no-files-found: error
+          retention-days: 30

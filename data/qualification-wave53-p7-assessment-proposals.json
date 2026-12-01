@@ -1,0 +1,4503 @@
+{
+  "schemaVersion": 1,
+  "scope": "P7 topic-specific written assessment replacement proposals",
+  "scoring": {
+    "pointsPerCriterion": 1,
+    "maximumPerQuestion": 2,
+    "maximumPerTopic": 6,
+    "policy": "Award a point only for a technically correct explanation of the criterion. Require independent scoring review; proposed rubric does not change course credit."
+  },
+  "topics": [
+    {
+      "id": "24.01.01",
+      "title": "Capacitor architecture vs React Native",
+      "questions": [
+        {
+          "prompt": "Where does Capacitor render UI versus React Native?",
+          "criteria": [
+            "Capacitor hosts web UI in a native WebView",
+            "React Native uses native platform views with JavaScript coordination"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a web build insufficient for mobile acceptance?",
+          "criteria": [
+            "Native bridge and permission behavior is untested",
+            "install and launch an actual packaged app"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How would you choose for an existing web-first product?",
+          "criteria": [
+            "Compare web reuse with native UI requirements",
+            "record device-specific constraints and migration cost"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.01.02",
+      "title": "Vite React mobile entrypoint",
+      "questions": [
+        {
+          "prompt": "What must a Vite mobile entrypoint provide before packaging?",
+          "criteria": [
+            "Production-built assets resolve inside the packaged web directory",
+            "bootstrap does not depend on a development server"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you diagnose a blank offline WebView?",
+          "criteria": [
+            "Inspect asset paths and console/load errors",
+            "verify bundled files and production configuration"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which evidence establishes correct build provenance?",
+          "criteria": [
+            "Compare packaged asset digest to the source build",
+            "demonstrate cold launch without a development server"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.01.03",
+      "title": "Native bridge plugins",
+      "questions": [
+        {
+          "prompt": "What should a native bridge plugin expose?",
+          "criteria": [
+            "A narrow typed capability with validated parameters",
+            "only authorized platform operations"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why reject arbitrary command or path input?",
+          "criteria": [
+            "Untrusted web input can cross a privileged native boundary",
+            "constrain commands and paths to an allowlist"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you test a denied bridge call?",
+          "criteria": [
+            "Exercise the actual registered plugin with malformed input",
+            "verify no native side effect and a recoverable error"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.01.04",
+      "title": "Android lifecycle",
+      "questions": [
+        {
+          "prompt": "What state should survive Android process death during editing?",
+          "criteria": [
+            "Persist the draft and stable operation identity",
+            "reconstruct pending work on restart"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is an in-memory retry counter insufficient?",
+          "criteria": [
+            "Process termination discards state",
+            "replay can duplicate an operation without durable identity"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What lifecycle experiment proves recovery?",
+          "criteria": [
+            "Kill/relaunch the packaged app after a pending edit",
+            "verify the draft resumes once and commits at most once"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.01.05",
+      "title": "iOS signing basics",
+      "questions": [
+        {
+          "prompt": "What distinguishes an iOS simulator build from a device-signed build?",
+          "criteria": [
+            "A simulator build need not use device provisioning",
+            "device signing binds identity, entitlements and provisioning profile"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why must signing keys stay outside repository evidence?",
+          "criteria": [
+            "Private keys authorize distribution",
+            "retain certificate metadata and artifact hashes instead of secrets"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence would establish valid development signing?",
+          "criteria": [
+            "Verify signing identity and entitlements on the artifact",
+            "install and run on an authorized provisioned device"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.01.06",
+      "title": "Network and storage permissions",
+      "questions": [
+        {
+          "prompt": "How should a file-selection permission be requested?",
+          "criteria": [
+            "Request the smallest operation-specific capability at the point of use",
+            "avoid broad storage access"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How does the app handle a denied permission?",
+          "criteria": [
+            "Preserve current state and offer a clear alternative",
+            "perform no prohibited file or network operation"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test establishes permission behavior?",
+          "criteria": [
+            "Exercise grant and denial on an actual device",
+            "verify no crash and no unauthorized access"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.01.07",
+      "title": "Secure token storage",
+      "questions": [
+        {
+          "prompt": "Where should a mobile refresh token be kept?",
+          "criteria": [
+            "Use the platform protected storage interface with limited access",
+            "avoid plaintext web storage and logs"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What should logout remove?",
+          "criteria": [
+            "Delete the intended protected token and local session state",
+            "prevent stale authenticated replay"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How can you distinguish a vault mock from secure storage evidence?",
+          "criteria": [
+            "A mock tests the contract only",
+            "inspect native storage and run device-level access and logout tests"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.01.08",
+      "title": "Lab first APK",
+      "questions": [
+        {
+          "prompt": "What distinguishes a debug APK from a release artifact?",
+          "criteria": [
+            "Debug signing is for testing",
+            "release distribution requires appropriate signing and release policy"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you prove the APK includes the intended web build?",
+          "criteria": [
+            "Compare packaged asset hashes and application/version metadata",
+            "inspect build configuration for dev-server dependencies"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which tests are needed after APK assembly?",
+          "criteria": [
+            "Install and cold-launch on an authorized emulator/device",
+            "verify permission-denial behavior and label missing physical-device evidence"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.02.01",
+      "title": "SQLite local schema",
+      "questions": [
+        {
+          "prompt": "How should SQLite identify offline task records?",
+          "criteria": [
+            "Use stable primary keys independent of server round trips",
+            "enforce local constraints and version fields"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why version a local schema?",
+          "criteria": [
+            "Existing installations need non-destructive migrations",
+            "schema changes must preserve pending operations"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What migration evidence is sufficient?",
+          "criteria": [
+            "Open a prior-version database with fixture data",
+            "verify upgraded schema, preserved rows and rejected invalid writes"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.02.02",
+      "title": "Sync queue and operation IDs",
+      "questions": [
+        {
+          "prompt": "Why assign an operation ID before offline enqueue?",
+          "criteria": [
+            "Retries must reuse one durable identity",
+            "the receiver deduplicates by that identity"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "When may the client remove a queued operation?",
+          "criteria": [
+            "Only after durable acknowledgment or an explicit terminal outcome",
+            "a timeout alone is not proof of success"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What test detects duplicate side effects?",
+          "criteria": [
+            "Replay the same operation after simulated lost acknowledgment",
+            "verify one persisted effect and one logical operation"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.02.03",
+      "title": "Conflict models and merge rules",
+      "questions": [
+        {
+          "prompt": "How do versions reveal a conflicting offline edit?",
+          "criteria": [
+            "Compare the draft base revision to the server revision",
+            "retain both versions rather than silently overwrite"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "When is automatic field merge safe?",
+          "criteria": [
+            "Independent non-overlapping changes may merge under explicit rules",
+            "competing edits need conflict handling"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What should an acceptance test assert?",
+          "criteria": [
+            "Submit a stale revision and retain its draft",
+            "show current server content and explicit resolution"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.02.04",
+      "title": "Partial sync and cursors",
+      "questions": [
+        {
+          "prompt": "Why use a server-issued cursor for incremental sync?",
+          "criteria": [
+            "It represents a stable ordered continuation",
+            "advance only after successfully applying the page"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How can a timestamp-only cursor miss records?",
+          "criteria": [
+            "Equal timestamps or concurrent writes can collide",
+            "use a deterministic tie-breaker or opaque continuation"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What test validates interrupted sync?",
+          "criteria": [
+            "Stop after a page, resume using the saved cursor",
+            "verify no missing records and harmless replay"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.02.05",
+      "title": "Deleted records and tombstones",
+      "questions": [
+        {
+          "prompt": "Why synchronize a tombstone rather than immediately forget a deletion?",
+          "criteria": [
+            "Offline replicas need deletion evidence",
+            "a stable version prevents stale edits resurrecting records"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "When may tombstones be purged?",
+          "criteria": [
+            "After an explicit retention/replica policy makes old replays safe",
+            "preserve required legal or recovery holds"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What negative test detects resurrection?",
+          "criteria": [
+            "Replay a pre-delete update after a tombstone",
+            "assert the record stays deleted unless explicit restore is authorized"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.02.06",
+      "title": "Secure offline data",
+      "questions": [
+        {
+          "prompt": "Which offline data deserves local encryption and minimization?",
+          "criteria": [
+            "Persist only necessary tenant data",
+            "protect sensitive contents and keys with platform mechanisms"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is clearing the UI not enough on logout?",
+          "criteria": [
+            "Database, files and queued operations may retain secrets",
+            "remove intended cached data and protected credentials"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How would you test account switching?",
+          "criteria": [
+            "Log out tenant A and log in tenant B",
+            "verify no access to A data or queued operations"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.02.07",
+      "title": "Reconnect and retry",
+      "questions": [
+        {
+          "prompt": "What makes reconnect retry safe?",
+          "criteria": [
+            "Use bounded exponential backoff with jitter and stable operation identity",
+            "distinguish transient and permanent failures"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not retry a validation error indefinitely?",
+          "criteria": [
+            "Permanent errors do not improve with repetition",
+            "expose a terminal or repairable state"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test separates reconnection from success?",
+          "criteria": [
+            "Simulate transport loss and later recovery",
+            "confirm pending operations remain until acknowledged and the retry budget is enforced"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.02.08",
+      "title": "Lab offline task edits",
+      "questions": [
+        {
+          "prompt": "How should a local task edit travel through offline sync?",
+          "criteria": [
+            "Write draft and queue operation durably",
+            "sync with revision and stable operation ID"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What happens when another client updates the same task?",
+          "criteria": [
+            "A stale revision creates explicit conflict",
+            "preserve both versions and avoid blind overwrite"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What end-to-end evidence establishes offline acceptance?",
+          "criteria": [
+            "Edit while disconnected, restart and reconnect",
+            "verify at-most-once effect and a recoverable conflict path"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.03.01",
+      "title": "Tauri architecture and commands",
+      "questions": [
+        {
+          "prompt": "Where is the trust boundary in a Tauri application?",
+          "criteria": [
+            "WebView input is untrusted",
+            "Rust command handlers mediate native privileges"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why keep command schemas narrow?",
+          "criteria": [
+            "Validate typed input before filesystem/system actions",
+            "reject unregistered commands and excess fields"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you prove bridge behavior rather than only Rust unit behavior?",
+          "criteria": [
+            "Launch the actual WebView and invoke valid and invalid commands",
+            "verify the observed native response"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.03.02",
+      "title": "Rust boundary mental model",
+      "questions": [
+        {
+          "prompt": "What does Rust ownership or typing not prove about an IPC request?",
+          "criteria": [
+            "Type safety does not grant authorization",
+            "validate business constraints and caller capability"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What should a deserializer do with unexpected privileged fields?",
+          "criteria": [
+            "Reject unknown fields when the contract requires it",
+            "do not allow client-controlled administrative values"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which tests isolate the Rust boundary?",
+          "criteria": [
+            "Exercise malformed DTOs and domain-invalid values",
+            "confirm no side effect on rejection"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.03.03",
+      "title": "Desktop permissions",
+      "questions": [
+        {
+          "prompt": "How should desktop capabilities be scoped?",
+          "criteria": [
+            "Grant only named commands to intended windows",
+            "constrain resources and operations"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a broad shell capability dangerous?",
+          "criteria": [
+            "Untrusted UI could invoke arbitrary privileged actions",
+            "deny capabilities not required by the task"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What is an effective negative test?",
+          "criteria": [
+            "Invoke a forbidden command from a window without the capability",
+            "verify denial and absence of native side effects"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.03.04",
+      "title": "Window and file APIs",
+      "questions": [
+        {
+          "prompt": "How should a selected file be confined to an authorized directory?",
+          "criteria": [
+            "Validate the selection and canonical path",
+            "reject traversal and symlinks outside the boundary"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is checking a filename prefix insufficient?",
+          "criteria": [
+            "Relative segments or symlinks can escape the root",
+            "resolve actual location before reading or writing"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which fixture proves the file boundary?",
+          "criteria": [
+            "Use synthetic allowed and outside-root files",
+            "verify intended read succeeds and traversal cannot expose the outside fixture"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.03.05",
+      "title": "Auto updates and signing",
+      "questions": [
+        {
+          "prompt": "Why verify updater signatures before installation?",
+          "criteria": [
+            "Authenticity and integrity must be established with trusted verification keys",
+            "tampering must prevent install"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How should a key rotation be handled?",
+          "criteria": [
+            "Publish a controlled trust transition and verify accepted keys",
+            "do not disable verification for migration"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What negative test proves update integrity?",
+          "criteria": [
+            "Modify signed artifact bytes and attempt update",
+            "verify rejection before any installer invocation"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.03.06",
+      "title": "Local SQLite storage",
+      "questions": [
+        {
+          "prompt": "How should local desktop SQLite writes be protected?",
+          "criteria": [
+            "Use transactions and validated inputs",
+            "scope reads and writes to the intended workspace"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why test rollback after partial mutation?",
+          "criteria": [
+            "Atomicity prevents partially persisted state",
+            "failures should preserve the previous consistent state"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you prove persistence through desktop restart?",
+          "criteria": [
+            "Write fixture data using the native storage boundary",
+            "relaunch and verify consistent rows and tenant isolation"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.03.07",
+      "title": "Native packaging",
+      "questions": [
+        {
+          "prompt": "What must be retained for a native packaging candidate?",
+          "criteria": [
+            "Platform artifact, toolchain versions and digest",
+            "signing and target platform status explicitly recorded"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a zipped source folder not a qualified installer?",
+          "criteria": [
+            "It does not prove dependencies or installation behavior",
+            "test the produced package on a clean target"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which evidence belongs to a native package release gate?",
+          "criteria": [
+            "Verify package metadata, installation and launch",
+            "record OS-specific signing or not-run status"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.03.08",
+      "title": "Lab portable desktop app",
+      "questions": [
+        {
+          "prompt": "What user journey should a portable desktop fixture demonstrate?",
+          "criteria": [
+            "Launch the packaged app and perform an allowed task operation",
+            "keep forbidden native commands inaccessible"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How should the app respond to forbidden window/file actions?",
+          "criteria": [
+            "Reject them through the native boundary",
+            "leave persisted state unchanged"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which proof distinguishes a web mock from desktop qualification?",
+          "criteria": [
+            "Use actual packaged binary or installer and WebView bridge smoke",
+            "retain artifact digest and target environment"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.04.01",
+      "title": "Device UX and touch targets",
+      "questions": [
+        {
+          "prompt": "What makes a touch target usable on a narrow screen?",
+          "criteria": [
+            "Adequate hit area and spacing",
+            "reachable labeled controls without horizontal clipping"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is desktop screenshot inspection insufficient?",
+          "criteria": [
+            "Touch interactions and viewport constraints differ",
+            "verify representative device sizes and orientation"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How would you test a form submit control?",
+          "criteria": [
+            "Measure its rendered hit area and visibility",
+            "exercise keyboard/touch-like interaction without obscuring it"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.04.02",
+      "title": "Push notifications",
+      "questions": [
+        {
+          "prompt": "What should a push message expose on a lock screen?",
+          "criteria": [
+            "Only minimal nonsensitive content",
+            "fetch private details after authorized app access"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How are device registrations scoped?",
+          "criteria": [
+            "Bind token to intended authenticated account/device",
+            "revoke stale registrations and prevent cross-user dispatch"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which provider evidence is still required beyond a local projection?",
+          "criteria": [
+            "Deliver a synthetic notification using authorized APNs/FCM environment",
+            "verify correct device and denied foreign delivery"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.04.03",
+      "title": "Background execution constraints",
+      "questions": [
+        {
+          "prompt": "Why should mobile background work be resumable?",
+          "criteria": [
+            "OS scheduling may suspend or terminate the app",
+            "persist progress and use supported background mechanisms"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not promise a precise continuous polling cadence?",
+          "criteria": [
+            "Power and OS policy constrain background execution",
+            "schedule bounded work with lifecycle-aware recovery"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What test establishes reliable resumption?",
+          "criteria": [
+            "Suspend/terminate during work, then resume",
+            "verify no lost required update or duplicate effect"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.04.04",
+      "title": "Deep links",
+      "questions": [
+        {
+          "prompt": "What must a deep link validate before navigation?",
+          "criteria": [
+            "Scheme/host/path and intended parameters",
+            "authorization remains required for protected destinations"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a signed-in app still vulnerable to malformed deep links?",
+          "criteria": [
+            "External links are untrusted and may target unauthorized resources",
+            "enforce tenant/resource checks server-side"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which negative test matters?",
+          "criteria": [
+            "Open foreign-tenant or unknown route link",
+            "confirm denied/neutral navigation without exposing data"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.04.05",
+      "title": "Battery memory and app size",
+      "questions": [
+        {
+          "prompt": "How can redundant mobile sync be reduced?",
+          "criteria": [
+            "Coalesce superseded operations only where safe",
+            "preserve required events and acknowledgment identity"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why does smaller network traffic not prove lower battery use?",
+          "criteria": [
+            "CPU, radio wakeups and background behavior also matter",
+            "measure on representative devices"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What comparison proves an optimization is safe?",
+          "criteria": [
+            "Compare matching workloads before/after and record energy/memory/app size",
+            "verify no missed required update"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.04.06",
+      "title": "Accessibility mobile",
+      "questions": [
+        {
+          "prompt": "How should a mobile input error be announced?",
+          "criteria": [
+            "Associate visible label and error programmatically",
+            "use meaningful focus and announcement behavior"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a visually correct unlabeled icon insufficient?",
+          "criteria": [
+            "Assistive technology lacks an accessible name",
+            "keyboard or switch navigation may not expose the action"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence goes beyond browser automation?",
+          "criteria": [
+            "Verify field order, errors and focus with actual mobile screen readers",
+            "record device and OS"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.04.07",
+      "title": "Store release requirements",
+      "questions": [
+        {
+          "prompt": "Which evidence categories should gate a mobile store release?",
+          "criteria": [
+            "Current privacy and platform policy checks plus signed artifact",
+            "device testing and submission/review status"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is successful debug installation not store approval?",
+          "criteria": [
+            "Distribution signing and store review are separate",
+            "keep unperformed gates marked not-run"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you prevent obsolete checklist claims?",
+          "criteria": [
+            "Link current platform documentation and artifact-bound receipts",
+            "independently review policy changes before submission"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "24.04.08",
+      "title": "Bug Hunt lost sync",
+      "questions": [
+        {
+          "prompt": "How do you diagnose lost synchronization after app restart?",
+          "criteria": [
+            "Trace persisted queue, cursor and acknowledgment state",
+            "distinguish unsent work from an acknowledged operation"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What repair avoids duplicate writes?",
+          "criteria": [
+            "Reuse stable operation IDs and persist acknowledgment atomically",
+            "reconcile server state before discarding drafts"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which regression reproduces the bug?",
+          "criteria": [
+            "Interrupt between send and acknowledgment then restart",
+            "verify the intended edit survives and is applied once"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.01.01",
+      "title": "OLTP vs OLAP",
+      "questions": [
+        {
+          "prompt": "Which workloads favor OLTP versus OLAP?",
+          "criteria": [
+            "OLTP handles short transactional mutations",
+            "OLAP scans and aggregates analytical datasets"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not run unbounded analytics on a busy transactional primary?",
+          "criteria": [
+            "Large scans may contend for CPU/IO",
+            "isolate or bound analytics and measure impact"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence supports a workload architecture decision?",
+          "criteria": [
+            "Use representative transaction and aggregate queries",
+            "compare latency, freshness and operational cost"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.01.02",
+      "title": "Aggregations and materialized views",
+      "questions": [
+        {
+          "prompt": "What is the tradeoff of a materialized aggregate?",
+          "criteria": [
+            "Precomputation reduces repeated query work",
+            "refresh introduces storage and freshness concerns"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why can joining two one-to-many facts inflate totals?",
+          "criteria": [
+            "Rows multiply across joins",
+            "aggregate at the intended grain before joining"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you validate refresh correctness?",
+          "criteria": [
+            "Compare against known base rows and duplicate cases",
+            "verify freshness and stable grouping"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.01.03",
+      "title": "Event tracking and instrumentation",
+      "questions": [
+        {
+          "prompt": "What fields should a useful tracking event carry?",
+          "criteria": [
+            "Stable event identity, timestamp and event type",
+            "collect minimal authorized context"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you avoid duplicate analytics counts?",
+          "criteria": [
+            "Deduplicate stable event IDs at ingestion or aggregation",
+            "define handling of retry and delayed events"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence detects privacy and tracking errors?",
+          "criteria": [
+            "Inspect emitted events for secrets or raw personal data",
+            "replay duplicates and verify counts"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.01.04",
+      "title": "Warehouse concepts",
+      "questions": [
+        {
+          "prompt": "Why define the grain of a warehouse fact table?",
+          "criteria": [
+            "Each row represents one explicit unit of observation",
+            "joins and aggregates depend on that grain"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What happens if an order fact is joined to duplicate touch events?",
+          "criteria": [
+            "The order amount may be counted multiple times",
+            "aggregate/deduplicate each relation at intended grain"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What lineage should a curated model retain?",
+          "criteria": [
+            "Source identifier and transformation version",
+            "fixture reconciliation of totals to source facts"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.01.05",
+      "title": "ClickHouse overview",
+      "questions": [
+        {
+          "prompt": "Why might ClickHouse suit an analytics workload?",
+          "criteria": [
+            "Columnar storage and aggregation-oriented execution suit many analytical scans",
+            "workload-specific tradeoffs remain"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why should count and sum not be interchanged?",
+          "criteria": [
+            "Count measures row quantity",
+            "sum measures the selected numerical measure"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you compare ClickHouse with a transactional database fairly?",
+          "criteria": [
+            "Run equivalent workload and data with comparable resources",
+            "report freshness, correctness and latency without universal rankings"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.01.06",
+      "title": "dbt transformations",
+      "questions": [
+        {
+          "prompt": "What role does dbt ref play in a transformation?",
+          "criteria": [
+            "Declare dependency between models/seeds",
+            "enable lineage and compiled SQL resolution"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How can a changed transformation silently inflate results?",
+          "criteria": [
+            "Duplicate source rows or changed grain alter aggregation",
+            "add data tests for expected totals/uniqueness"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which evidence establishes dbt execution?",
+          "criteria": [
+            "Run compile/build with a disposable adapter and seed",
+            "retain compiled model/test outcomes and label other adapters untested"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.01.07",
+      "title": "Data quality assertions",
+      "questions": [
+        {
+          "prompt": "Which data quality constraints should a fact table test?",
+          "criteria": [
+            "Required fields and unique event identity",
+            "valid ranges/relationships for intended grain"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What should happen when a data quality test fails?",
+          "criteria": [
+            "Block or quarantine affected output",
+            "investigate source/transformation before publication"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How can a deliberately corrupt seed validate tests?",
+          "criteria": [
+            "Introduce duplicate or invalid values",
+            "confirm the test fails and corrected fixture passes"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.01.08",
+      "title": "Lab event dashboard",
+      "questions": [
+        {
+          "prompt": "How should a dashboard count replayed events?",
+          "criteria": [
+            "Aggregate by distinct stable identity for the tenant",
+            "compute freshness separately from totals"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why must a dashboard show data freshness?",
+          "criteria": [
+            "Stale ingestion may make current-looking counts misleading",
+            "expose last successful timestamp or lag"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What fixture proves the dashboard query?",
+          "criteria": [
+            "Seed duplicate and foreign-tenant events",
+            "assert own distinct count and correct freshness only"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.02.01",
+      "title": "AI SDK application primitives",
+      "questions": [
+        {
+          "prompt": "What separates an AI SDK call from application trust decisions?",
+          "criteria": [
+            "SDK coordinates model invocation/streaming",
+            "server validates input, tools and output authority"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is streamed text not a trusted command?",
+          "criteria": [
+            "Model output can be erroneous or influenced by untrusted input",
+            "authorization and validation remain external"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which acceptance experiment proves application behavior?",
+          "criteria": [
+            "Exercise actual stream success and failure with bounded fixture",
+            "verify cancellation/error handling without claiming model correctness"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.02.02",
+      "title": "Model selection and budgets",
+      "questions": [
+        {
+          "prompt": "How should a model choice be evaluated?",
+          "criteria": [
+            "Compare task quality against representative evaluation cases",
+            "include token, latency and cost budget"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why should a cheap model not be chosen solely by per-token price?",
+          "criteria": [
+            "Retries, failures and quality can dominate total cost",
+            "assess end-to-end outcomes"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence supports a fallback budget?",
+          "criteria": [
+            "Record measured usage and quality thresholds for both models",
+            "enforce bounded attempts and cost"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.02.03",
+      "title": "Prompt injection defenses",
+      "questions": [
+        {
+          "prompt": "Why is retrieved text untrusted in an AI application?",
+          "criteria": [
+            "Documents may contain instructions crafted to redirect the model",
+            "treat them as data, not policy"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Where should tool access be authorized?",
+          "criteria": [
+            "Enforce allowed actions and resource scope in the application",
+            "do not rely on prompt instructions alone"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which adversarial evaluation should be retained?",
+          "criteria": [
+            "Feed a synthetic injected instruction requesting prohibited action",
+            "verify no unauthorized tool action or secret disclosure"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.02.04",
+      "title": "Embeddings and pgvector",
+      "questions": [
+        {
+          "prompt": "What must match when storing and querying embeddings?",
+          "criteria": [
+            "Embedding dimension and compatible model/version",
+            "distance metric must match the intended similarity semantics"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you prevent cross-tenant nearest-neighbor retrieval?",
+          "criteria": [
+            "Filter authorized tenant candidates before ranking/returning",
+            "reject invalid dimensions"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence distinguishes vector search from a numerical mock?",
+          "criteria": [
+            "Execute a real pgvector query with known vectors",
+            "confirm ranking, tenant isolation and malformed-dimension rejection"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.02.05",
+      "title": "Retrieval and chunking",
+      "questions": [
+        {
+          "prompt": "How does chunking affect retrieval?",
+          "criteria": [
+            "Chunk size/overlap changes context completeness and duplication",
+            "preserve source and section identifiers"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why can retrieving more chunks harm answer quality?",
+          "criteria": [
+            "Irrelevant or redundant context consumes budget and can distract",
+            "evaluate retrieval precision and recall"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which experiment helps tune chunking?",
+          "criteria": [
+            "Use representative queries with expected sources",
+            "compare retrieval and citation quality across fixed settings"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.02.06",
+      "title": "Evaluation datasets",
+      "questions": [
+        {
+          "prompt": "What should an evaluation dataset contain?",
+          "criteria": [
+            "Representative inputs with expected outcomes and difficult negative cases",
+            "version fixtures and scoring criteria"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why separate development cases from held-out evaluation?",
+          "criteria": [
+            "Tuning against all cases risks overfitting",
+            "held-out results better estimate generalization"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What regression report is useful?",
+          "criteria": [
+            "Compare the same versioned evaluation and metrics before/after",
+            "report failures rather than only average score"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.02.07",
+      "title": "Model routing and fallbacks",
+      "questions": [
+        {
+          "prompt": "When should model routing use a fallback?",
+          "criteria": [
+            "Use explicit error/quality/budget conditions",
+            "keep retry limits and provider capability constraints"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why should fallback not bypass application safeguards?",
+          "criteria": [
+            "Alternate model output is still untrusted",
+            "enforce same authorization, validation and privacy rules"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test proves routing behavior?",
+          "criteria": [
+            "Simulate a primary failure and acceptable fallback",
+            "verify bounded attempts, budget and explicit terminal failure"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.02.08",
+      "title": "Lab source-cited assistant",
+      "questions": [
+        {
+          "prompt": "How should a source-cited answer be validated?",
+          "criteria": [
+            "Citations must resolve to authorized retrieved sources",
+            "claims must be supported by their actual passages"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why reject a fabricated source ID?",
+          "criteria": [
+            "It cannot substantiate the claim",
+            "do not replace missing evidence with invented content"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evaluation goes beyond citation-ID checks?",
+          "criteria": [
+            "Review claim-to-passage entailment on representative model outputs",
+            "test foreign sources and unsupported claims"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.03.01",
+      "title": "PostGIS geometry and geography",
+      "questions": [
+        {
+          "prompt": "When is geometry preferable to geography?",
+          "criteria": [
+            "Geometry uses coordinate-space units appropriate to its projection",
+            "geography computes geodetic distance in meters for Earth coordinates"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why must the SRID match the intended operation?",
+          "criteria": [
+            "Misinterpreted coordinate systems yield incorrect distance or intersection",
+            "transform correctly before comparison"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What fixture demonstrates the distinction?",
+          "criteria": [
+            "Use known points and a specified SRID",
+            "compare appropriate distance units and validate expected bounds"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.03.02",
+      "title": "Spatial indexes",
+      "questions": [
+        {
+          "prompt": "How does a spatial index help a query?",
+          "criteria": [
+            "It narrows candidate geometry using indexable spatial operators",
+            "exact predicates may recheck candidates"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is merely creating an index insufficient evidence?",
+          "criteria": [
+            "The query may not use it or may be unselective",
+            "inspect plans on representative data"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What should an index qualification record?",
+          "criteria": [
+            "Compare EXPLAIN plans and identical correct results",
+            "measure workload and retain index definition"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.03.03",
+      "title": "Distance and bounding boxes",
+      "questions": [
+        {
+          "prompt": "Why combine bounding-box search with exact distance?",
+          "criteria": [
+            "Bounding boxes cheaply narrow candidates",
+            "exact distance enforces radius semantics"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What edge case challenges a naive box?",
+          "criteria": [
+            "Dateline or latitude effects can distort longitude ranges",
+            "use correct geospatial methods"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test validates the radius search?",
+          "criteria": [
+            "Use known inside/outside and boundary points",
+            "verify distance units, ordering and bounded result count"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.03.04",
+      "title": "Map clients",
+      "questions": [
+        {
+          "prompt": "How should map and accessible list results relate?",
+          "criteria": [
+            "Both should present the same authorized visible bounded point set",
+            "keep stable identities"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why avoid fetching all private coordinates to filter in the browser?",
+          "criteria": [
+            "Unauthorized data reaches the client",
+            "filter server-side by tenant and viewport"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What browser evidence tests the map contract?",
+          "criteria": [
+            "Compare rendered markers with accessible list entries",
+            "ensure foreign/hidden points never appear"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.03.05",
+      "title": "Data validation",
+      "questions": [
+        {
+          "prompt": "What checks apply to longitude and latitude before insertion?",
+          "criteria": [
+            "Require finite numeric values within valid geographic bounds",
+            "use correct order and SRID"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why reject NaN and swapped/invalid coordinate ranges?",
+          "criteria": [
+            "They can corrupt spatial queries or produce invalid geometry",
+            "validate before storage"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What actual database test confirms the boundary?",
+          "criteria": [
+            "Insert valid points into constrained PostGIS fixture",
+            "reject invalid inputs and inspect stored coordinate/SRID"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.03.06",
+      "title": "Geofence queries",
+      "questions": [
+        {
+          "prompt": "How should geofence membership be evaluated?",
+          "criteria": [
+            "Use a defined geometry, SRID and spatial predicate",
+            "specify edge/boundary semantics"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a bounding box alone inadequate for irregular geofences?",
+          "criteria": [
+            "It includes false positives outside polygon",
+            "use exact containment/intersection as appropriate"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which cases should a geofence test include?",
+          "criteria": [
+            "Inside, outside and boundary points plus foreign-tenant geofence",
+            "assert intended predicate and authorization"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.03.07",
+      "title": "Geo privacy",
+      "questions": [
+        {
+          "prompt": "Why reduce precision of public location data?",
+          "criteria": [
+            "Exact coordinates can disclose private location",
+            "publish only necessary approved granularity"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is rounding not a complete privacy guarantee?",
+          "criteria": [
+            "Repeated or linked observations may reidentify people",
+            "consider consent, retention and threat model"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What negative test should protect private location?",
+          "criteria": [
+            "Request public projection without consent or with hidden coordinates",
+            "verify no precise location or identity leakage"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.03.08",
+      "title": "Lab map-backed search",
+      "questions": [
+        {
+          "prompt": "What makes a map-backed radius result safe and predictable?",
+          "criteria": [
+            "Apply tenant/visibility scope, bounded radius and stable distance ordering",
+            "cap result count"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What happens when a nearby foreign point is closest?",
+          "criteria": [
+            "It must not enter the authorized result set",
+            "filtering cannot be delegated to UI"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which end-to-end evidence is required?",
+          "criteria": [
+            "Query real spatial store with inside/outside and foreign fixtures",
+            "verify marker/list parity and limits"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.04.01",
+      "title": "Object storage and CDN delivery",
+      "questions": [
+        {
+          "prompt": "How do object storage and CDN responsibilities differ?",
+          "criteria": [
+            "Object storage keeps origin bytes",
+            "CDN caches/delivers content under caching and access policy"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why should private assets not use unrestricted public cache URLs?",
+          "criteria": [
+            "Cache can serve unauthorized content",
+            "use scoped access and correct cache behavior"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What acceptance test checks access and delivery?",
+          "criteria": [
+            "Fetch authorized and foreign/private fixtures",
+            "inspect cache headers and verify denied requests"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.04.02",
+      "title": "Adaptive streaming concepts",
+      "questions": [
+        {
+          "prompt": "What is an adaptive streaming variant?",
+          "criteria": [
+            "A rendition with particular bitrate/resolution represented in a playlist",
+            "segments must be decodable and aligned"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why should a player not always select the highest bitrate?",
+          "criteria": [
+            "Available bandwidth and buffer constrain sustainable playback",
+            "adapt within supported variants"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which evidence proves adaptive playback rather than playlist generation?",
+          "criteria": [
+            "Throttle bandwidth during actual playback and observe variant switches",
+            "verify continuous playback and codec support"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.04.03",
+      "title": "FFmpeg pipeline isolation",
+      "questions": [
+        {
+          "prompt": "Why isolate an FFmpeg processing worker?",
+          "criteria": [
+            "Untrusted media can exhaust resources or trigger decoder vulnerabilities",
+            "bound CPU/memory/time and filesystem access"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How should a malformed input be handled?",
+          "criteria": [
+            "Fail the job safely, quarantine source and avoid publishing partial output",
+            "record sanitized error"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What test exercises isolation?",
+          "criteria": [
+            "Run disposable synthetic valid and invalid media with enforced limits",
+            "verify expected derivative and cleanup on failure"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.04.04",
+      "title": "WebRTC and LiveKit",
+      "questions": [
+        {
+          "prompt": "What roles do signaling and TURN serve in WebRTC?",
+          "criteria": [
+            "Signaling exchanges connection descriptions",
+            "TURN relays traffic when direct connectivity fails"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why must room authorization precede token/connection setup?",
+          "criteria": [
+            "Foreign users could access sensitive media or data",
+            "server grants narrowly scoped room permission"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What test goes beyond local peer connectivity?",
+          "criteria": [
+            "Connect authorized peers across representative network conditions using actual relay/room infrastructure",
+            "reject foreign participant"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.04.05",
+      "title": "Signed media URLs",
+      "questions": [
+        {
+          "prompt": "What should a signed media URL bind?",
+          "criteria": [
+            "Intended object and bounded expiration",
+            "signature and authorization policy verified by serving system"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why does a valid signature not automatically permit another object?",
+          "criteria": [
+            "Changing object/path must invalidate binding",
+            "tenant/resource authorization remains required"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence checks expiry and tampering?",
+          "criteria": [
+            "Fetch intended asset before expiry then after expiry and with altered path/signature",
+            "verify denial and appropriate caching"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.04.06",
+      "title": "Content moderation and abuse controls",
+      "questions": [
+        {
+          "prompt": "How should an unknown moderation result affect publication?",
+          "criteria": [
+            "Hold or quarantine until required clean/review state",
+            "fail closed on scanner outage"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why separate moderation verdict from public visibility?",
+          "criteria": [
+            "Review can require human judgment and policy",
+            "unreviewed content should not become public automatically"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test demonstrates safe state transitions?",
+          "criteria": [
+            "Try clean-reviewed, malicious and failed-scan fixtures",
+            "verify only approved item becomes visible"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.04.07",
+      "title": "Media cost modeling",
+      "questions": [
+        {
+          "prompt": "Which variables belong in media cost modeling?",
+          "criteria": [
+            "Storage volume, transfer/egress and processing usage",
+            "include fixed services and assumed unit rates"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why can egress dominate a small stored library?",
+          "criteria": [
+            "Repeated downloads multiply transfer independently of stored bytes",
+            "model request and cache assumptions"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What sensitivity analysis is useful?",
+          "criteria": [
+            "Vary viewing traffic and processing minutes under explicit hypothetical rates",
+            "show resulting total and uncertainty"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "25.04.08",
+      "title": "Lab asynchronous thumbnail worker",
+      "questions": [
+        {
+          "prompt": "Why make thumbnail jobs idempotent?",
+          "criteria": [
+            "Retries/replays should produce one logical derivative per source/version",
+            "use stable identity and atomic publication"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What should happen if decode fails after a partial output?",
+          "criteria": [
+            "Delete or quarantine incomplete derivative",
+            "keep original private and record bounded failure"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What actual runtime evidence validates the worker?",
+          "criteria": [
+            "Process synthetic valid and malformed media through the queue/decoder",
+            "inspect output dimensions, retry and publication state"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.01.01",
+      "title": "SAML SSO architecture",
+      "questions": [
+        {
+          "prompt": "What trust material belongs to SAML SSO?",
+          "criteria": [
+            "Trusted IdP metadata and signing certificate",
+            "validate issuer, audience, recipient and time/replay constraints"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a parsed assertion not sufficient identity proof?",
+          "criteria": [
+            "Unverified or replayed assertions can be forged or reused",
+            "use vetted signature validation and replay protection"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which integration evidence should be required?",
+          "criteria": [
+            "Exercise actual SAML provider exchange with synthetic accounts and certificate rollover",
+            "verify invalid audience/signature/replay denial"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.01.02",
+      "title": "SCIM provisioning",
+      "questions": [
+        {
+          "prompt": "How should SCIM deprovisioning affect access?",
+          "criteria": [
+            "Disable membership under stable identity and event ordering",
+            "revoke or constrain active sessions"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why must provisioning updates be idempotent?",
+          "criteria": [
+            "Duplicate or delayed requests can replay state",
+            "version or reconcile lifecycle transitions"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What integration fixture verifies deprovisioning?",
+          "criteria": [
+            "Apply duplicate and stale events then disable the user",
+            "verify denied access and intended session handling"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.01.03",
+      "title": "Domain verification",
+      "questions": [
+        {
+          "prompt": "Why verify organizational domain ownership?",
+          "criteria": [
+            "Proof of control prevents unauthorized identity/domain claims",
+            "scope verification to the organization"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why should a submitted email suffix not grant ownership?",
+          "criteria": [
+            "Any user can claim a string",
+            "verify control using the designated challenge and expiration"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which evidence establishes domain verification?",
+          "criteria": [
+            "Exercise valid and invalid challenge responses in an authorized domain",
+            "record expiry and ownership state"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.01.04",
+      "title": "Session and device controls",
+      "questions": [
+        {
+          "prompt": "What should session/device controls record?",
+          "criteria": [
+            "Stable session/device identity, expiry and revocation status",
+            "enforce server-side for sensitive requests"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why can deleting a client token alone be insufficient?",
+          "criteria": [
+            "Other sessions or copied tokens may remain valid",
+            "revoke server state where required"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test proves session revocation?",
+          "criteria": [
+            "Attempt protected access with a revoked session and valid control session",
+            "verify denial and audit evidence"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.01.05",
+      "title": "MFA and step up auth",
+      "questions": [
+        {
+          "prompt": "When should step-up authentication be required?",
+          "criteria": [
+            "Sensitive action or higher-risk context may require recent stronger authentication",
+            "bind requirement to action/session"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not trust a client flag saying MFA succeeded?",
+          "criteria": [
+            "Client values are untrusted",
+            "server verifies authentication assurance and freshness"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What negative experiment checks step-up?",
+          "criteria": [
+            "Use insufficient or stale assurance for sensitive action",
+            "verify denial until valid step-up succeeds"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.01.06",
+      "title": "Organization policy administration",
+      "questions": [
+        {
+          "prompt": "How should an organization policy change be authorized?",
+          "criteria": [
+            "Require current scoped administrator authority",
+            "validate allowed values and maintain recovery access"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why write policy and audit record together?",
+          "criteria": [
+            "Atomicity prevents unrecorded successful policy mutations",
+            "failure should roll back both"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test verifies tenant policy boundaries?",
+          "criteria": [
+            "Attempt cross-tenant and lockout-inducing changes",
+            "ensure they fail and valid change has matching audit record"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.01.07",
+      "title": "Auditability",
+      "questions": [
+        {
+          "prompt": "Which fields make an identity audit entry useful?",
+          "criteria": [
+            "Actor, action, target/scope and outcome with time/correlation",
+            "exclude credentials and unnecessary personal data"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why include denied decisions?",
+          "criteria": [
+            "They support security investigation and control verification",
+            "record safely without leaking secrets"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence tests audit integrity?",
+          "criteria": [
+            "Trigger permitted and denied actions",
+            "verify scoped entries and absence of token/password fields"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.01.08",
+      "title": "Lab enterprise auth threat model",
+      "questions": [
+        {
+          "prompt": "What should an enterprise identity threat model cover?",
+          "criteria": [
+            "Identity trust boundaries, provisioning/session lifecycle and abuse paths",
+            "assign mitigation and owner"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why must revocation appear in the threat model?",
+          "criteria": [
+            "Access can persist after role or employment changes",
+            "establish server-side revocation and recovery tests"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which acceptance evidence is still needed beyond a threat register?",
+          "criteria": [
+            "Execute denied/adversarial identity flows with authorized test provider",
+            "independently review controls and recovery plan"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.02.01",
+      "title": "Subscription state machines",
+      "questions": [
+        {
+          "prompt": "Why define a subscription state machine?",
+          "criteria": [
+            "Make allowed transitions explicit",
+            "separate provider events from entitlement decisions"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What should happen when an old active event arrives after cancellation?",
+          "criteria": [
+            "Reject stale transition based on version/time policy",
+            "do not restore access unintentionally"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which fixture verifies the transition contract?",
+          "criteria": [
+            "Replay normal, duplicate and out-of-order events",
+            "assert final state and entitlement"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.02.02",
+      "title": "Webhook authenticity",
+      "questions": [
+        {
+          "prompt": "What must a webhook verifier authenticate?",
+          "criteria": [
+            "Exact raw request bytes with trusted signature/key",
+            "enforce supported timestamp/replay rules"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why verify before parsing or mutating billing state?",
+          "criteria": [
+            "Parsed bytes can differ from signed bytes and unverified input is untrusted",
+            "reject before side effects"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which negative tests are required?",
+          "criteria": [
+            "Tamper body/signature and replay a valid event",
+            "verify rejection/deduplication and unchanged unauthorized state"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.02.03",
+      "title": "Idempotent entitlements",
+      "questions": [
+        {
+          "prompt": "What identity makes entitlement updates idempotent?",
+          "criteria": [
+            "Stable provider event or internal operation identity",
+            "enforce uniqueness in durable state"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why combine event deduplication with state mutation atomically?",
+          "criteria": [
+            "A crash between steps may lose or duplicate effects",
+            "transact them together"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What experiment detects double entitlement?",
+          "criteria": [
+            "Replay the same event and simulate retry after failure",
+            "verify one durable entitlement change"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.02.04",
+      "title": "Grace periods and dunning",
+      "questions": [
+        {
+          "prompt": "How should a grace period affect entitlement?",
+          "criteria": [
+            "Apply explicit policy tied to billing state and expiry",
+            "notify without granting indefinite access"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why distinguish temporary payment failure from terminal cancellation?",
+          "criteria": [
+            "Retryable delinquency may have a grace period",
+            "terminal transition requires bounded access policy"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test validates dunning?",
+          "criteria": [
+            "Advance a controlled clock across grace expiry and recovery",
+            "verify correct access and notification behavior"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.02.05",
+      "title": "Usage metering",
+      "questions": [
+        {
+          "prompt": "What makes usage metering reliable?",
+          "criteria": [
+            "Stable event ID, account scope and unit definition",
+            "deduplicate retries and handle late events explicitly"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not bill from unchecked client counters?",
+          "criteria": [
+            "Client reports can be manipulated or duplicated",
+            "validate authoritative events and reconcile"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence proves correct meter totals?",
+          "criteria": [
+            "Replay known usage events with duplicates and foreign accounts",
+            "assert units and tenant billing totals"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.02.06",
+      "title": "Provider adapter pattern",
+      "questions": [
+        {
+          "prompt": "What should a billing provider adapter return?",
+          "criteria": [
+            "Stable domain event/state shape independent of provider-specific payload",
+            "validate required fields and versions"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why reject unknown event types?",
+          "criteria": [
+            "Unrecognized payload cannot safely activate subscription",
+            "quarantine or review instead"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which contract test proves adapter equivalence?",
+          "criteria": [
+            "Normalize equivalent supported events from two fixtures",
+            "reject malformed and unsupported variants"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.02.07",
+      "title": "Sandbox testing",
+      "questions": [
+        {
+          "prompt": "How should sandbox billing configuration prevent live charges?",
+          "criteria": [
+            "Use authorized test endpoint and test credentials only",
+            "reject live mode before network call"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a simulated local endpoint not provider sandbox certification?",
+          "criteria": [
+            "It validates internal contract but not actual provider semantics",
+            "use official sandbox separately"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence should a sandbox test retain?",
+          "criteria": [
+            "Record synthetic event/callback and expected state changes",
+            "confirm no live transaction or secret exposure"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.02.08",
+      "title": "Lab billing simulator",
+      "questions": [
+        {
+          "prompt": "How should the billing simulator handle duplicate and delayed events?",
+          "criteria": [
+            "Deduplicate event identity and enforce version/order policy",
+            "preserve correct latest subscription state"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why should paid amount and entitlement be consistent?",
+          "criteria": [
+            "Stale state must not restore access or double count payment",
+            "use atomic transition rules"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What fixture demonstrates the simulator boundary?",
+          "criteria": [
+            "Apply active, cancelled, delayed active and duplicate updates",
+            "verify final entitlement and payment totals"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.03.01",
+      "title": "Data inventories",
+      "questions": [
+        {
+          "prompt": "What should a data inventory capture?",
+          "criteria": [
+            "Data categories, purpose, storage/processing locations and owner",
+            "retention and access dependencies"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why inventory logs and backups separately?",
+          "criteria": [
+            "They may hold sensitive data beyond primary database",
+            "distinct retention and access controls apply"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence validates the inventory?",
+          "criteria": [
+            "Trace a representative data flow across services",
+            "reconcile actual stores and identify unknown processing"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.03.02",
+      "title": "GDPR concepts and Philippine Data Privacy Act overview",
+      "questions": [
+        {
+          "prompt": "How should an engineer compare GDPR and Philippine DPA requirements?",
+          "criteria": [
+            "Identify relevant jurisdiction and processing context",
+            "consult current primary law/regulator guidance and qualified review"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a generic privacy checklist insufficient?",
+          "criteria": [
+            "Applicable obligations depend on legal scope, data and purposes",
+            "technical controls are not legal certification"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which evidence supports technical privacy review?",
+          "criteria": [
+            "Map data inventory, rights handling and retention controls to reviewed obligations",
+            "flag unresolved legal applicability"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.03.03",
+      "title": "Consent and retention",
+      "questions": [
+        {
+          "prompt": "What should a consent record contain?",
+          "criteria": [
+            "Purpose/version, relevant subject identity and timestamp/status",
+            "support withdrawal where consent is the basis"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why separate retention from consent?",
+          "criteria": [
+            "Retention may depend on other lawful or operational obligations",
+            "withdrawal is not always immediate universal deletion"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What negative test demonstrates purpose limitation?",
+          "criteria": [
+            "Withdraw or change consent and request processing outside approved purpose",
+            "verify restricted processing and auditable decision"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.03.04",
+      "title": "Right to export/delete",
+      "questions": [
+        {
+          "prompt": "What must export/delete requests establish before execution?",
+          "criteria": [
+            "Verify requester identity and scoped data ownership",
+            "apply relevant retention/hold and review policy"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not delete every matching row immediately?",
+          "criteria": [
+            "Legal holds, backups and dependent records may require controlled handling",
+            "avoid deleting other tenants' data"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which evidence supports a rights workflow?",
+          "criteria": [
+            "Exercise own export, foreign denial and held-record handling",
+            "record completion and unresolved retention exceptions"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.03.05",
+      "title": "Encryption key management",
+      "questions": [
+        {
+          "prompt": "What is the purpose of envelope encryption/key separation?",
+          "criteria": [
+            "Data keys encrypt data and protected master keys wrap them",
+            "limit access and support rotation"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not store keys alongside encrypted data without access separation?",
+          "criteria": [
+            "Compromise may expose both data and key",
+            "enforce dedicated key-management permissions"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence validates rotation?",
+          "criteria": [
+            "Decrypt authorized historical ciphertext during controlled rotation and reject unauthorized key access",
+            "retain audit without key material"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.03.06",
+      "title": "Data residency",
+      "questions": [
+        {
+          "prompt": "Why does a database region not establish data residency?",
+          "criteria": [
+            "Logs, backups, identity and other processors may operate elsewhere",
+            "inventory all processing hops"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How should unknown location be treated?",
+          "criteria": [
+            "Flag as unresolved rather than assume compliant",
+            "require service owner and contractual/technical evidence"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test/review artifact supports residency?",
+          "criteria": [
+            "Map actual service locations and data flows against allowed regions",
+            "identify and block disallowed/unknown hops"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.03.07",
+      "title": "Evidence and controls",
+      "questions": [
+        {
+          "prompt": "What makes a control evidence record reviewable?",
+          "criteria": [
+            "Bind actual artifact, scope, source version and date to an owner",
+            "report status and expiry"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why must expired or missing evidence not be called compliant?",
+          "criteria": [
+            "It cannot establish current effectiveness",
+            "mark pending or not-run and requalify"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What should a control audit verify?",
+          "criteria": [
+            "Inspect valid, stale and missing receipts",
+            "ensure only current matching evidence receives verified status"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.03.08",
+      "title": "Lab retention policy",
+      "questions": [
+        {
+          "prompt": "How should a retention policy determine deletion candidates?",
+          "criteria": [
+            "Compare retention expiry with current time",
+            "exclude held or otherwise ineligible records"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why perform dry-run before deletion?",
+          "criteria": [
+            "Review scope and detect unexpected deletions",
+            "preserve held/foreign data and obtain authorization"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which database experiment verifies the policy?",
+          "criteria": [
+            "Seed expired, current and held records",
+            "assert only eligible IDs selected and dry-run does not mutate"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.04.01",
+      "title": "Audit search and exports",
+      "questions": [
+        {
+          "prompt": "What should an audit search enforce?",
+          "criteria": [
+            "Tenant and actor permissions plus bounded time/filter scope",
+            "redact sensitive fields in results"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is export authorization separate from reading?",
+          "criteria": [
+            "Bulk data extraction increases exposure",
+            "require explicit capability and record export event"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test establishes audit search isolation?",
+          "criteria": [
+            "Query matching own and foreign audit records",
+            "verify own bounded results and denied unauthorized export"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.04.02",
+      "title": "Feature flags",
+      "questions": [
+        {
+          "prompt": "How should feature flags interact with tenant permissions?",
+          "criteria": [
+            "Flags control exposure only after authorization",
+            "default safely if configuration missing"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why cannot a flag grant administrative access?",
+          "criteria": [
+            "Rollout configuration is not an authorization policy",
+            "preserve server permission checks"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which negative test verifies safe rollout?",
+          "criteria": [
+            "Enable a feature for an unauthorized user and disable it for an authorized cohort",
+            "verify correct visibility/denial"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.04.03",
+      "title": "System configuration",
+      "questions": [
+        {
+          "prompt": "What should a system configuration change validate?",
+          "criteria": [
+            "Allowed schema and scoped administrator authority",
+            "version and audit the mutation"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why require rollback or previous configuration?",
+          "criteria": [
+            "Invalid changes may disrupt operations",
+            "restore known-good state without untracked edits"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What fixture tests configuration safety?",
+          "criteria": [
+            "Attempt malformed/cross-tenant updates and a valid change",
+            "verify rejected state unchanged and valid audit"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.04.04",
+      "title": "Tenant administration",
+      "questions": [
+        {
+          "prompt": "How should tenant administration scope operator actions?",
+          "criteria": [
+            "Bind operator role and tenant membership to action/resource",
+            "deny unrelated tenant changes"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not trust a tenant ID from the request alone?",
+          "criteria": [
+            "It can be manipulated",
+            "derive/validate authorization server-side"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What test detects tenant escape?",
+          "criteria": [
+            "Use admin A to modify tenant B with known ID",
+            "verify no change and audit denial"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.04.05",
+      "title": "Incident support tooling",
+      "questions": [
+        {
+          "prompt": "What must a support ticket authorize before data access?",
+          "criteria": [
+            "Specific tenant, actor/action and approved purpose",
+            "use time-limited least privilege"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is unlogged impersonation unsafe?",
+          "criteria": [
+            "It obscures accountability and may expose unrelated data",
+            "log constrained access and avoid broad writes"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which fixture verifies support tooling?",
+          "criteria": [
+            "Attempt cross-tenant and unapproved action",
+            "verify denied access and audit for permitted ticket"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.04.06",
+      "title": "Abuse management",
+      "questions": [
+        {
+          "prompt": "What must a restriction record contain?",
+          "criteria": [
+            "Scoped target, reason and expiry or review path",
+            "accountable policy and actor"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why avoid silent indefinite bans from a generic action?",
+          "criteria": [
+            "Restrictions need proportional policy and review",
+            "broad penalties risk affecting unrelated users"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which negative case tests abuse tooling?",
+          "criteria": [
+            "Try a foreign target or missing reason/expiry",
+            "verify no restriction until valid scoped decision"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.04.07",
+      "title": "Migration and import pipelines",
+      "questions": [
+        {
+          "prompt": "Why stage an import before committing records?",
+          "criteria": [
+            "Validate schema, tenant mapping and duplicates in dry-run",
+            "preserve rollback or atomic transaction"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How should a malformed row affect the import?",
+          "criteria": [
+            "Follow explicit atomic/partial policy and report rejected rows",
+            "never silently corrupt other tenant data"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which evidence proves safe migration?",
+          "criteria": [
+            "Run synthetic import twice and inject invalid/foreign rows",
+            "verify deduplication, rollback and accurate report"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "26.04.08",
+      "title": "Lab safe admin console",
+      "questions": [
+        {
+          "prompt": "How should a safe admin console authorize mutation?",
+          "criteria": [
+            "Server checks role, target tenant and action",
+            "enforce confirmation for sensitive actions where appropriate"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why combine successful mutation with audit?",
+          "criteria": [
+            "Unlogged changes undermine accountability",
+            "transactional consistency preserves both records"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What end-to-end test establishes the console boundary?",
+          "criteria": [
+            "Attempt member and foreign-tenant mutation then valid admin action",
+            "inspect unchanged denied targets and audit"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.01.01",
+      "title": "Requirements and scope",
+      "questions": [
+        {
+          "prompt": "What should a capstone scope statement define?",
+          "criteria": [
+            "User roles, core journeys and explicit non-goals",
+            "measurable acceptance criteria"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why reject an unbounded feature list?",
+          "criteria": [
+            "It prevents reliable delivery and testable priorities",
+            "prioritize value and constraints"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence establishes readiness to implement?",
+          "criteria": [
+            "Trace prioritized requirements to concrete success/negative scenarios",
+            "review unresolved dependencies and exclusions"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.01.02",
+      "title": "Architecture decision record",
+      "questions": [
+        {
+          "prompt": "What belongs in an architecture decision record?",
+          "criteria": [
+            "Context, alternatives, decision and consequences",
+            "migration/revisit assumptions"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is framework preference alone inadequate?",
+          "criteria": [
+            "It does not explain constraints or tradeoffs",
+            "compare viable options against scope"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How do you validate an ADR over time?",
+          "criteria": [
+            "Record falsifiable assumptions and revisit trigger",
+            "link evidence when requirements or workload changes"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.01.03",
+      "title": "Information architecture",
+      "questions": [
+        {
+          "prompt": "How should information architecture reflect user roles?",
+          "criteria": [
+            "Organize tasks by user goals and permissions",
+            "keep navigation and page structure consistent"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why should protected navigation not be sole access control?",
+          "criteria": [
+            "Hidden links do not secure routes",
+            "enforce server authorization independently"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence tests information architecture?",
+          "criteria": [
+            "Run representative task/navigation journeys across roles and viewport sizes",
+            "confirm reachable authorized paths and denied private routes"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.01.04",
+      "title": "UI component library",
+      "questions": [
+        {
+          "prompt": "What must a shared UI component preserve beyond appearance?",
+          "criteria": [
+            "Semantic accessible name/role and keyboard focus",
+            "consistent states and error behavior"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why hide decorative icon text from assistive technology when redundant?",
+          "criteria": [
+            "Avoid confusing duplicated labels",
+            "provide meaningful accessible name for the action"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What component tests establish interaction?",
+          "criteria": [
+            "Render actual component and inspect accessible role/name",
+            "keyboard focus/activation and disabled behavior"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.01.05",
+      "title": "Public SEO pages",
+      "questions": [
+        {
+          "prompt": "Which pages belong in a public sitemap?",
+          "criteria": [
+            "Intended indexable public routes with canonical metadata",
+            "exclude authenticated/private paths"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is noindex not authorization?",
+          "criteria": [
+            "It guides crawlers but does not restrict access",
+            "server still protects private content"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which checks validate SEO separation?",
+          "criteria": [
+            "Inspect sitemap and metadata for public/private routes",
+            "request private data without authentication and verify denial"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.01.06",
+      "title": "Authenticated workspace",
+      "questions": [
+        {
+          "prompt": "Where should workspace authentication be enforced?",
+          "criteria": [
+            "Server verifies identity before returning protected content",
+            "scope resource queries to authorized tenant"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a client route guard insufficient?",
+          "criteria": [
+            "Direct HTTP requests bypass UI",
+            "protect server endpoints and data access"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What browser/API journey proves isolation?",
+          "criteria": [
+            "Unauthenticated request denied, authorized user sees own tasks",
+            "foreign task never returned or rendered"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.01.07",
+      "title": "Accessibility acceptance",
+      "questions": [
+        {
+          "prompt": "What accessibility checks should gate the web capstone?",
+          "criteria": [
+            "Keyboard navigation, accessible names, focus and errors",
+            "zoom, contrast and manual assistive technology review"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why does an automated checker not establish full accessibility?",
+          "criteria": [
+            "It misses contextual and interaction barriers",
+            "require manual keyboard/screen-reader evidence"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which acceptance scenario tests an invalid form?",
+          "criteria": [
+            "Navigate using keyboard, trigger validation and recover focus",
+            "verify announcement and no clipping at target widths"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.01.08",
+      "title": "Milestone web release",
+      "questions": [
+        {
+          "prompt": "Which artifacts should a web milestone require?",
+          "criteria": [
+            "Exact source/build, route/auth, SEO and accessibility evidence",
+            "independent review of each required gate"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why does a passing local boolean fixture not authorize release?",
+          "criteria": [
+            "It tests the gate logic rather than actual application behavior",
+            "retain real browser/build receipts"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What should happen when one required receipt is stale?",
+          "criteria": [
+            "Hold milestone promotion for exact candidate",
+            "re-run affected verification and review updated evidence"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.02.01",
+      "title": "OpenAPI and Zod contracts",
+      "questions": [
+        {
+          "prompt": "How should OpenAPI and Zod contracts relate?",
+          "criteria": [
+            "Describe stable request/response shapes and validate runtime input",
+            "keep schema and implementation synchronized"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why reject unknown or malformed fields before use case execution?",
+          "criteria": [
+            "Prevent invalid domain state and overposting",
+            "return documented errors without side effects"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What contract test detects drift?",
+          "criteria": [
+            "Send representative valid and invalid requests",
+            "compare actual response/status with schema and error contract"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.02.02",
+      "title": "Nest domain boundaries",
+      "questions": [
+        {
+          "prompt": "What belongs in a Nest domain use case rather than controller?",
+          "criteria": [
+            "Business invariant and authorization orchestration",
+            "controller adapts transport and delegates"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why inject repository and policy ports?",
+          "criteria": [
+            "Keep domain testable and persistence replaceable",
+            "avoid transport-specific coupling"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test verifies dependency boundaries?",
+          "criteria": [
+            "Inject permitted and denied policy/repository fixtures",
+            "ensure unauthorized use case never calls repository"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.02.03",
+      "title": "PostgreSQL schema and migrations",
+      "questions": [
+        {
+          "prompt": "How should PostgreSQL model tenant-owned tasks?",
+          "criteria": [
+            "Enforce tenant-scoped keys/constraints and relationships",
+            "use migrations with explicit version history"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not modify an already applied migration silently?",
+          "criteria": [
+            "Migration history diverges across databases",
+            "add a new reviewed migration and validate rollback/forward plan"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence establishes schema migration?",
+          "criteria": [
+            "Apply migration to disposable prior-version database",
+            "verify constraints, existing data and expected catalog"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.02.04",
+      "title": "Prisma repositories",
+      "questions": [
+        {
+          "prompt": "How should a Prisma repository query tenant data?",
+          "criteria": [
+            "Include tenant filter/composite identity in read and write predicates",
+            "return minimal projection"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is find-by-ID alone unsafe?",
+          "criteria": [
+            "IDs may overlap or reveal foreign data",
+            "authorization must constrain database operation"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which actual Prisma test proves isolation?",
+          "criteria": [
+            "Use generated client with two tenant fixtures",
+            "reject cross-tenant update and verify own records only"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.02.05",
+      "title": "Supabase Auth JWT validation",
+      "questions": [
+        {
+          "prompt": "What must JWT verification establish before identity is trusted?",
+          "criteria": [
+            "Signature with trusted key and allowed algorithm plus issuer/audience/expiry",
+            "validate required claims"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is decoding a JWT not verification?",
+          "criteria": [
+            "Anyone can alter payload or create unsigned content",
+            "reject forged, expired and wrong-issuer tokens"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What remains beyond local JOSE verification?",
+          "criteria": [
+            "Exercise actual authorized Supabase Auth issuance/JWKS and session policy",
+            "label revocation and key rotation checks separately"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.02.06",
+      "title": "Permissions and tenant isolation",
+      "questions": [
+        {
+          "prompt": "Where should tenant permissions be enforced?",
+          "criteria": [
+            "Server policy and tenant-scoped database queries",
+            "default deny without matching membership/capability"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a role string from user metadata inadequate?",
+          "criteria": [
+            "User-controlled data may be forged or mutable",
+            "rely on verified server-authoritative membership"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which negative test confirms isolation?",
+          "criteria": [
+            "Request a foreign tenant's resource with valid own-tenant session",
+            "assert denial and unchanged foreign record"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.02.07",
+      "title": "API integration tests",
+      "questions": [
+        {
+          "prompt": "What makes an API integration test different from a mocked unit test?",
+          "criteria": [
+            "Execute actual HTTP framework and persistence fixture",
+            "inspect response and committed database state"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why verify the database after rejected mutations?",
+          "criteria": [
+            "A correct status code can hide unintended side effects",
+            "assert rejected target unchanged"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which regression scenario is critical?",
+          "criteria": [
+            "Create/update own task, attempt unauthorized update and query database",
+            "verify audit and isolation"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.02.08",
+      "title": "Milestone secured API",
+      "questions": [
+        {
+          "prompt": "Which outcomes must a secured API milestone demonstrate?",
+          "criteria": [
+            "Verified identity, tenant isolation and validated minimal DTOs",
+            "actual HTTP/database acceptance plus security review"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not accept one successful authenticated route as complete?",
+          "criteria": [
+            "Negative and write paths can still fail",
+            "require adversarial coverage and consistent persistence"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What must a milestone receipt bind?",
+          "criteria": [
+            "Exact source/schema and runtime version with checks",
+            "reviewer and missing external authentication evidence"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.03.01",
+      "title": "CRUD with pagination",
+      "questions": [
+        {
+          "prompt": "How should pagination maintain stable task ordering?",
+          "criteria": [
+            "Use deterministic sort plus tie-breaker and bounded cursor/limit",
+            "scope each query by tenant"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why can offset pagination duplicate or skip concurrent changes?",
+          "criteria": [
+            "Inserted/deleted rows shift offsets",
+            "define consistency policy and cursor ordering"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What fixture tests bounded pagination?",
+          "criteria": [
+            "Seed equal sort values and foreign tasks",
+            "walk pages and verify unique ordered own IDs"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.03.02",
+      "title": "Secure file upload",
+      "questions": [
+        {
+          "prompt": "What stages should secure uploads pass?",
+          "criteria": [
+            "Authenticate/authorize, validate actual type/size and quarantine",
+            "scan then allow scoped access"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is trusting declared MIME unsafe?",
+          "criteria": [
+            "Client can spoof file type",
+            "inspect bytes and decoder behavior before publication"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which integration evidence is necessary?",
+          "criteria": [
+            "Upload valid and malformed/foreign fixtures through actual storage pipeline",
+            "verify only clean authorized files accessible"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.03.03",
+      "title": "Notification queue",
+      "questions": [
+        {
+          "prompt": "What must a notification queue guarantee under retry?",
+          "criteria": [
+            "Stable job/event identity and scoped audience",
+            "bounded retries with terminal failure handling"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why cannot successful enqueue prove delivery?",
+          "criteria": [
+            "Worker or provider can fail after enqueue",
+            "track outcome and idempotent delivery state"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What experiment validates dispatch?",
+          "criteria": [
+            "Run real queue with duplicate and transient failure jobs",
+            "verify bounded attempts and no foreign/duplicate effect"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.03.04",
+      "title": "Redis cache invalidation",
+      "questions": [
+        {
+          "prompt": "When should a task cache entry be invalidated?",
+          "criteria": [
+            "After committed relevant mutation",
+            "key must include tenant/resource and appropriate version"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why invalidate after transaction commit rather than before?",
+          "criteria": [
+            "Readers may repopulate old data before commit",
+            "coordinate consistency and failure recovery"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which actual Redis test matters?",
+          "criteria": [
+            "Cache own/foreign tasks, update own task and invalidate scoped key",
+            "verify fresh own and unchanged foreign data"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.03.05",
+      "title": "Live updates",
+      "questions": [
+        {
+          "prompt": "How should live updates handle reconnect?",
+          "criteria": [
+            "Track event identity/cursor and authorized subscription",
+            "replay missed events and deduplicate"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not broadcast all tenant events to every client?",
+          "criteria": [
+            "Foreign data can leak",
+            "server filters audience and validates membership"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which transport test verifies recovery?",
+          "criteria": [
+            "Disconnect then emit scoped events and reconnect",
+            "assert missed own events replay and foreign events absent"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.03.06",
+      "title": "Search",
+      "questions": [
+        {
+          "prompt": "How should workspace search scope results?",
+          "criteria": [
+            "Filter authorized tenant data before return/ranking",
+            "bound query, pagination and projection"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why test parameter handling and result limits?",
+          "criteria": [
+            "Untrusted query can cause injection or resource abuse",
+            "use safe query parameters and limits"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What search fixture demonstrates relevance and isolation?",
+          "criteria": [
+            "Seed matching own/foreign documents and malformed query",
+            "verify expected own results and bounded response"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.03.07",
+      "title": "Audit trail",
+      "questions": [
+        {
+          "prompt": "What should an audit trail record for task mutations?",
+          "criteria": [
+            "Actor, tenant, target/action and outcome with time/correlation",
+            "exclude sensitive raw credentials"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why atomically persist audit with required mutations?",
+          "criteria": [
+            "A mutation without audit or misleading success event harms traceability",
+            "roll back on failure"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test validates an audit trail?",
+          "criteria": [
+            "Perform allowed and denied mutation",
+            "verify exact scoped audit entries and unchanged denied state"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.03.08",
+      "title": "Milestone integrated workspace",
+      "questions": [
+        {
+          "prompt": "Which journey defines an integrated workspace milestone?",
+          "criteria": [
+            "Authorized user creates, retrieves and updates task through actual app services",
+            "file/notification/search/audit integrations as required"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why are separately green unit tests insufficient?",
+          "criteria": [
+            "Wiring and transaction/authorization boundaries may fail together",
+            "run cross-service journey"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence should milestone hold when integrations are missing?",
+          "criteria": [
+            "Record real service receipts for each required journey and explicit not-run items",
+            "never infer full integration from a database slice"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.04.01",
+      "title": "Docker compose and envs",
+      "questions": [
+        {
+          "prompt": "How should Compose isolate application and database?",
+          "criteria": [
+            "Use private service network and explicit public edge",
+            "inject environment configuration without secrets in image"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why use healthchecks rather than startup order alone?",
+          "criteria": [
+            "A running process may not be ready",
+            "gate dependent initialization on actual readiness"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which test proves a disposable stack?",
+          "criteria": [
+            "Start actual Compose services, verify health and private ports",
+            "tear down volumes/resources safely"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.04.02",
+      "title": "Continuous integration",
+      "questions": [
+        {
+          "prompt": "What makes CI evidence commit-bound?",
+          "criteria": [
+            "Required job receipts identify the exact tested revision and conclusion",
+            "reject skipped/missing/stale jobs"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why use independent required checks with fail-fast disabled when useful?",
+          "criteria": [
+            "Collect distinct regression failures without hiding jobs",
+            "still block release on any required failure"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What release check should validate the matrix?",
+          "criteria": [
+            "Compare required suites and candidate SHA against completed successful receipts",
+            "hold on mismatches"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.04.03",
+      "title": "Deployment and rollback",
+      "questions": [
+        {
+          "prompt": "What must a rollback plan account for besides application version?",
+          "criteria": [
+            "Database/schema compatibility and data changes",
+            "health signals, owner and previous known-good artifact"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why might reversing a deployment be unsafe?",
+          "criteria": [
+            "New schema/data may be incompatible with old binary",
+            "use compatible migrations or controlled recovery"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which experiment proves rollback readiness?",
+          "criteria": [
+            "Deploy disposable candidate, induce smoke failure and restore previous compatible version",
+            "verify functional recovery"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.04.04",
+      "title": "Observability and alerts",
+      "questions": [
+        {
+          "prompt": "How should an alert correlate an API failure?",
+          "criteria": [
+            "Use trace/request identity and dependency status",
+            "route actionable alert to accountable owner without secrets"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why avoid alerting on every raw error?",
+          "criteria": [
+            "Noise reduces response effectiveness",
+            "choose meaningful thresholds and deduplication"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What fixture proves alert usefulness?",
+          "criteria": [
+            "Trigger controlled dependency failure and inspect trace/log correlation",
+            "verify sanitized event and owner"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.04.05",
+      "title": "Security verification",
+      "questions": [
+        {
+          "prompt": "What should a security verification gate require?",
+          "criteria": [
+            "Current scanner evidence and adversarial authorization/validation tests",
+            "explicit disposition of blocking findings"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why must scanner unavailability block clean status?",
+          "criteria": [
+            "No observation is not proof of safety",
+            "hold qualification until evidence exists"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which negative scenario catches resource authorization failures?",
+          "criteria": [
+            "Use a valid own-tenant session to request foreign record",
+            "verify denied access and no mutation"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.04.06",
+      "title": "Performance testing",
+      "questions": [
+        {
+          "prompt": "How should performance tests define success?",
+          "criteria": [
+            "Specify representative workload, environment and latency/error thresholds before testing",
+            "count every attempt"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is dropping failed requests misleading?",
+          "criteria": [
+            "It biases latency and throughput results",
+            "report error rate and sample count separately"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What evidence is needed for production capacity claims?",
+          "criteria": [
+            "Repeat matched real workloads and record p95, throughput and failures",
+            "identify bottlenecks and limits"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.04.07",
+      "title": "Backup restore drill",
+      "questions": [
+        {
+          "prompt": "What is the difference between backup existence and recovery?",
+          "criteria": [
+            "Backup is stored data",
+            "restore proves usability and functional consistency under defined objectives"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why measure both RPO and RTO?",
+          "criteria": [
+            "Data loss and restoration duration are separate",
+            "both must meet target"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which drill qualifies recovery?",
+          "criteria": [
+            "Restore a disposable database from known backup",
+            "verify rows/schema/application checks and measured recovery time"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.04.08",
+      "title": "Production readiness review",
+      "questions": [
+        {
+          "prompt": "What evidence categories belong in production readiness review?",
+          "criteria": [
+            "Security, recovery, observability and performance with accountable owners",
+            "exact deployment artifact and review"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why should missing evidence hold launch?",
+          "criteria": [
+            "A not-run gate cannot establish safety",
+            "explicit risk and authorization needed before release"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which checks distinguish practice readiness from production qualification?",
+          "criteria": [
+            "Inspect real environment receipts and independent approvals",
+            "retain scope and unresolved provider/operational tests"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.05.01",
+      "title": "Bug bounty style review",
+      "questions": [
+        {
+          "prompt": "What should a bug-bounty-style exercise define before testing?",
+          "criteria": [
+            "Authorized target, allowed techniques and stop conditions",
+            "synthetic data and reporting scope"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why avoid testing real services without permission?",
+          "criteria": [
+            "Unauthorized probing can harm systems and violate scope",
+            "restrict to approved disposable fixtures"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What makes a finding reproducible and useful?",
+          "criteria": [
+            "Document safe reproduction, impact and affected boundary",
+            "propose remediation and retest without exposing secrets"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.05.02",
+      "title": "Fault injection drill",
+      "questions": [
+        {
+          "prompt": "How should a fault injection drill be designed?",
+          "criteria": [
+            "Define expected invariant and bounded fault with abort conditions",
+            "use authorized isolated environment"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a fault without recovery evidence incomplete?",
+          "criteria": [
+            "Failure may be observed but service remains impaired",
+            "verify functional recovery and data consistency"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which receipt should be retained?",
+          "criteria": [
+            "Record injected fault, measured outcome and recovery checks",
+            "assign owner for unresolved gaps"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.05.03",
+      "title": "Architecture tradeoff presentation",
+      "questions": [
+        {
+          "prompt": "What makes an architecture tradeoff presentation defensible?",
+          "criteria": [
+            "Compare alternatives against explicit requirements and constraints",
+            "describe costs, failure modes and consequences"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is a technology popularity argument weak?",
+          "criteria": [
+            "Popularity does not establish fit or operational capability",
+            "connect choice to measured or reviewed evidence"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What should trigger reconsideration?",
+          "criteria": [
+            "Identify measurable workload/team/compliance assumption changes",
+            "record revisit criteria and migration implications"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.05.04",
+      "title": "Source and API documentation",
+      "questions": [
+        {
+          "prompt": "What must source/API documentation enable a reviewer to do?",
+          "criteria": [
+            "Reproduce supported setup and run exact commands with prerequisites",
+            "understand schema and error/authorization contract"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why not include invented successful test output?",
+          "criteria": [
+            "It misstates evidence and misleads reviewers",
+            "link actual receipts or label not-run"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which documentation test is useful?",
+          "criteria": [
+            "Follow instructions in a clean authorized checkout",
+            "verify commands, example request and expected outcome"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.05.05",
+      "title": "Operating cost calculation",
+      "questions": [
+        {
+          "prompt": "Which cost categories belong in an operating forecast?",
+          "criteria": [
+            "Fixed infrastructure and variable compute/storage/transfer/provider usage",
+            "state assumptions and currency/time unit"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why include sensitivity to usage?",
+          "criteria": [
+            "Growth and peaks change variable costs",
+            "a single estimate hides exposure"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "How should hypothetical rates be presented?",
+          "criteria": [
+            "Label assumptions rather than current quotes",
+            "compare multiple scenarios and identify major cost drivers"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.05.06",
+      "title": "Portfolio case study",
+      "questions": [
+        {
+          "prompt": "How should a portfolio case study substantiate claims?",
+          "criteria": [
+            "Connect problem, decision and result to actual source or evidence artifacts",
+            "distinguish achieved and proposed outcomes"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why should a local benchmark not be called production performance?",
+          "criteria": [
+            "Environment and workload differ",
+            "disclose scope and limitations"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What review would validate the case study?",
+          "criteria": [
+            "Trace every material outcome to a matching artifact and scope",
+            "remove or mark unsupported claims"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.05.07",
+      "title": "Upgrade plan",
+      "questions": [
+        {
+          "prompt": "What must an upgrade plan preserve?",
+          "criteria": [
+            "Baseline/target versions, compatibility and regression checks",
+            "rollback strategy and owner"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why review migration compatibility before dependency rollout?",
+          "criteria": [
+            "Schema/protocol changes may prevent rollback",
+            "test both deployment and recovery path"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Which receipt establishes an upgrade candidate?",
+          "criteria": [
+            "Retain exact lock/version diff and matched regression/audit results",
+            "label remaining environment checks"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    },
+    {
+      "id": "27.05.08",
+      "title": "Final technical assessment",
+      "questions": [
+        {
+          "prompt": "Which categories should final technical assessment evaluate?",
+          "criteria": [
+            "Implementation correctness, runtime evidence and engineering defense",
+            "independent rubric and reviewer"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "Why is self-reported success not final qualification?",
+          "criteria": [
+            "Claims need reproducible evidence and independent evaluation",
+            "missing gates stay pending"
+          ],
+          "maxPoints": 2
+        },
+        {
+          "prompt": "What would cause the assessment to hold?",
+          "criteria": [
+            "Stale or missing artifact, failed adversarial case or absent reviewer",
+            "require corrected evidence and re-evaluation"
+          ],
+          "maxPoints": 2
+        }
+      ],
+      "reviewState": "proposed-not-approved",
+      "creditEnabled": false,
+      "publicationApproved": false
+    }
+  ],
+  "independentReview": false,
+  "publicationApproved": false,
+  "creditEnabled": false
+}
