@@ -12,3 +12,4 @@ export function readingInventory(records: readonly StagedManuscript[], published
 export function parseReading(source: string): ReadingBlock[];
 export function inlineTokens(text: string): InlineToken[];
 export function safeReference(raw: string): string | null;
+export function extractWrittenPractice(source: string): { questions: string[]; guide: string };

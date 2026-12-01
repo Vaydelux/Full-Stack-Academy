@@ -135,3 +135,19 @@ export function parseReading(source) {
   }
   flush(); return blocks;
 }
+
+/** Recover written knowledge checks and assessment guidance from the original source. */
+export function extractWrittenPractice(source) {
+ const blocks=parseReading(source);
+ const start=blocks.findIndex(b=>b.kind==='heading'&&/^knowledge check$/i.test(b.text.trim()));
+ if(start<0)return {questions:[],guide:''};
+ const end=blocks.findIndex((b,i)=>i>start&&b.kind==='heading');
+ const section=blocks.slice(start+1,end<0?blocks.length:end);
+ const questions=section.flatMap(b=>b.kind==='list'&&b.ordered?b.items:[]);
+ const guide=section.flatMap(b=>{
+  if(b.kind!=='paragraph')return [];
+  const match=/^(?:\*\*)?(?:Instructor marking guide|Instructor rubric|Instructor assessment|Marking guide|Assessment):(?:\*\*)?\s*([\s\S]*)$/i.exec(b.text.trim());
+  return match&&match[1].trim()?[match[1].trim()]:[];
+ }).join('\n');
+ return {questions,guide};
+}
