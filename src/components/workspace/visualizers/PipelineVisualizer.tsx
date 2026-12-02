@@ -7,25 +7,19 @@ import type { MentalFlowStep } from '@/lib/academy/types';
 
 const ACCENTS = {
   cyan: {
-    border: 'border-[#00F0FF]/60',
-    bg: 'bg-[#00F0FF]/12',
-    text: 'text-[#0284c7] dark:text-[#7DEBFF]',
-    shadow: 'shadow-[0_0_20px_rgba(0,240,255,0.22)]',
-    dot: '#00F0FF',
+    active:
+      'border-[var(--accent-soft-border)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_6px_20px_var(--accent-soft)]',
+    dot: 'var(--accent)',
   },
   violet: {
-    border: 'border-[#8A2BE2]/60',
-    bg: 'bg-[#8A2BE2]/12',
-    text: 'text-[#6d28d9] dark:text-[#B388FF]',
-    shadow: 'shadow-[0_0_20px_rgba(138,43,226,0.25)]',
-    dot: '#B388FF',
+    active:
+      'border-indigo-500/45 bg-indigo-500/[0.12] text-indigo-700 shadow-[0_6px_20px_rgba(99,102,241,0.18)] dark:border-indigo-400/45 dark:bg-indigo-400/[0.15] dark:text-indigo-200',
+    dot: '#6366f1',
   },
   emerald: {
-    border: 'border-[#10B981]/60',
-    bg: 'bg-[#10B981]/12',
-    text: 'text-[#047857] dark:text-[#34D399]',
-    shadow: 'shadow-[0_0_20px_rgba(16,185,129,0.22)]',
-    dot: '#34D399',
+    active:
+      'border-emerald-500/45 bg-emerald-500/[0.12] text-emerald-700 shadow-[0_6px_20px_rgba(16,185,129,0.18)] dark:border-emerald-400/45 dark:bg-emerald-400/[0.15] dark:text-emerald-300',
+    dot: '#10b981',
   },
 } as const;
 
@@ -78,15 +72,17 @@ export default function PipelineVisualizer({
   const validPulse = pulse !== null && pulse.centers.length === steps.length;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.03] dark:shadow-none">
+    <div className="liquid-glass-card rounded-[24px] p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#00F0FF]/30 bg-[#00F0FF]/10">
-            <Workflow size={16} className="text-[#0284c7] dark:text-[#00F0FF]" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft)]">
+            <Workflow size={16} className="text-[var(--accent)]" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
-            <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {title}
+            </h3>
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
               Interactive boundary trace
             </p>
           </div>
@@ -94,9 +90,9 @@ export default function PipelineVisualizer({
         <button
           type="button"
           onClick={triggerFlow}
-          className="flex items-center gap-1.5 rounded-lg border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-3 py-1.5 text-xs font-semibold text-[#0284c7] transition-all hover:bg-[#00F0FF]/20 active:scale-95 dark:text-[#7DEBFF]"
+          className="glass-accent-pill flex cursor-pointer items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold transition-all hover:brightness-105 active:scale-95"
         >
-          <Play size={12} />
+          <Play size={12} aria-hidden="true" />
           Trace flow
         </button>
       </div>
@@ -110,7 +106,7 @@ export default function PipelineVisualizer({
               return (
                 <Fragment key={node.label}>
                   {i > 0 && (
-                    <div className="hidden h-px min-w-[10px] flex-1 bg-gradient-to-r from-slate-200 via-slate-300 to-slate-200 sm:block dark:from-white/[0.05] dark:via-white/[0.16] dark:to-white/[0.05]" />
+                    <div className="hidden h-px min-w-[10px] flex-1 bg-gradient-to-r from-slate-900/[0.08] via-slate-900/[0.2] to-slate-900/[0.08] sm:block dark:from-white/[0.06] dark:via-white/[0.18] dark:to-white/[0.06]" />
                   )}
                   <motion.button
                     type="button"
@@ -120,10 +116,10 @@ export default function PipelineVisualizer({
                     onClick={() => setActivePhase(i)}
                     animate={{ scale: active ? 1.04 : 1 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-                    className={`relative z-10 shrink-0 rounded-xl border px-2.5 py-2 font-mono text-[11px] whitespace-nowrap transition-all duration-300 ${
+                    className={`relative z-10 shrink-0 cursor-pointer rounded-xl border px-3 py-2 font-mono text-[11px] font-semibold whitespace-nowrap transition-all duration-300 ${
                       active
-                        ? `${accent.border} ${accent.bg} ${accent.text} ${accent.shadow}`
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-slate-300'
+                        ? accent.active
+                        : 'border-slate-900/[0.08] bg-slate-900/[0.03] text-slate-700 hover:border-slate-900/[0.16] dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/[0.18]'
                     }`}
                   >
                     {node.label}
@@ -136,17 +132,22 @@ export default function PipelineVisualizer({
           {validPulse && pulse && (
             <motion.div
               key={pulse.id}
-              className="pointer-events-none absolute left-0 top-1/2 z-20 hidden h-2 w-2 rounded-full bg-[#00F0FF] sm:block"
+              className="pointer-events-none absolute left-0 top-1/2 z-20 hidden h-2.5 w-2.5 rounded-full sm:block"
               style={{
                 x: '-50%',
                 y: '-50%',
-                boxShadow: '0 0 10px rgba(0,240,255,0.9), 0 0 24px rgba(0,240,255,0.5)',
+                background: 'var(--accent)',
+                boxShadow: '0 0 12px var(--accent-ring)',
               }}
               initial={{ left: pulse.centers[0], opacity: 1 }}
               animate={{ left: pulse.centers, opacity: [1, 1, 0] }}
               transition={{
                 left: { duration: travelSeconds, times, ease: 'easeInOut' },
-                opacity: { duration: travelSeconds + 0.6, times: [0, 0.85, 1], ease: 'linear' },
+                opacity: {
+                  duration: travelSeconds + 0.6,
+                  times: [0, 0.85, 1],
+                  ease: 'linear',
+                },
               }}
             />
           )}
@@ -160,7 +161,7 @@ export default function PipelineVisualizer({
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                className="font-mono text-[11px] text-slate-500"
+                className="font-mono text-[11px] text-slate-500 dark:text-slate-400"
               >
                 Click &ldquo;Trace flow&rdquo; or select any node to inspect its role
               </motion.span>
@@ -179,7 +180,7 @@ export default function PipelineVisualizer({
                     boxShadow: `0 0 8px ${ACCENTS[steps[activePhase].accent].dot}`,
                   }}
                 />
-                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-200">
                   {steps[activePhase].caption}
                 </span>
               </motion.div>
@@ -190,4 +191,3 @@ export default function PipelineVisualizer({
     </div>
   );
 }
-

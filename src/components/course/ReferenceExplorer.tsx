@@ -2,12 +2,16 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { RotateCcw, Search } from 'lucide-react';
+import { GlassBadge } from '@/components/ui/GlassPrimitives';
 import { selectReferences } from '@/lib/academy/reference-search.mjs';
 import type { ReferenceSubject } from '@/lib/academy/types';
 
 type SearchableReference = ReferenceSubject & { summary?: string; version?: string; heading?: string };
 
 type Visibility = 'all' | 'authored' | 'indexed';
+
+const optionClass = 'bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100';
 
 export function ReferenceExplorer({
   entries,
@@ -23,7 +27,7 @@ export function ReferenceExplorer({
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(initialCategory);
   const [visibility, setVisibility] = useState<Visibility>('all');
-  const hasIndexedOnly = entries.some(entry => !authoredIds.includes(entry.id));
+  const hasIndexedOnly = entries.some((entry) => !authoredIds.includes(entry.id));
   const [limit, setLimit] = useState(36);
   const authoredSet = useMemo(() => new Set(authoredIds), [authoredIds]);
 
@@ -34,82 +38,137 @@ export function ReferenceExplorer({
 
   const visible = results.slice(0, limit);
   function reset() {
-    setQuery(''); setCategory('all'); setVisibility('all'); setLimit(36);
+    setQuery('');
+    setCategory('all');
+    setVisibility('all');
+    setLimit(36);
   }
 
   return (
     <section aria-label="Browse technical references">
-      <div className="mt-7 grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 sm:p-5 dark:border-white/10 dark:bg-white/[0.03]">
-        <div className="sm:col-span-2">
-          <label htmlFor="reference-search" className="mb-2 block text-sm font-semibold">Find a reference</label>
-          <input
-            id="reference-search"
-            type="search"
-            autoComplete="off"
-            placeholder="Search a hook, function, property or topic"
-            maxLength={160}
-            value={query}
-            onChange={(event) => { setQuery(event.target.value); setLimit(36); }}
-            className="min-h-11 min-w-0 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700 dark:border-white/20 dark:bg-slate-950 dark:text-white"
-          />
+      {/* Frosted Glass Filter Surface */}
+      <div className="liquid-glass-card mt-6 grid min-w-0 gap-4 rounded-[24px] p-4 sm:grid-cols-2 sm:p-5">
+        <div className="min-w-0 sm:col-span-2">
+          <label htmlFor="reference-search" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+            Find a reference
+          </label>
+          <div className="relative">
+            <Search
+              aria-hidden="true"
+              size={15}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              id="reference-search"
+              type="search"
+              autoComplete="off"
+              placeholder="Search a hook, function, property or topic"
+              maxLength={160}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setLimit(36);
+              }}
+              className="liquid-glass-input min-h-11 min-w-0 w-full rounded-xl py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+            />
+          </div>
         </div>
-        <div>
-          <label htmlFor="reference-category" className="mb-2 block text-sm font-semibold">Category</label>
+
+        <div className="min-w-0">
+          <label htmlFor="reference-category" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+            Category
+          </label>
           <select
             id="reference-category"
             value={category}
-            onChange={(event) => { setCategory(event.target.value); setLimit(36); }}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 dark:border-white/20 dark:bg-slate-950 dark:text-white"
+            onChange={(event) => {
+              setCategory(event.target.value);
+              setLimit(36);
+            }}
+            className="liquid-glass-input min-h-11 w-full min-w-0 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white"
           >
-            <option value="all">All categories</option>
-            {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+            <option className={optionClass} value="all">All categories</option>
+            {categories.map((item) => (
+              <option className={optionClass} key={item} value={item}>
+                {item}
+              </option>
+            ))}
           </select>
         </div>
-        <div>
-          <label htmlFor="reference-status" className="mb-2 block text-sm font-semibold">Reference status</label>
+
+        <div className="min-w-0">
+          <label htmlFor="reference-status" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
+            Reference status
+          </label>
           <select
             id="reference-status"
             value={visibility}
-            onChange={(event) => { setVisibility(event.target.value as Visibility); setLimit(36); }}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 dark:border-white/20 dark:bg-slate-950 dark:text-white"
+            onChange={(event) => {
+              setVisibility(event.target.value as Visibility);
+              setLimit(36);
+            }}
+            className="liquid-glass-input min-h-11 w-full min-w-0 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white"
           >
-            <option value="all">All entries</option>
-            <option value="authored">Authored drafts only</option>
-            {hasIndexedOnly && <option value="indexed">Indexed only</option>}
+            <option className={optionClass} value="all">All entries</option>
+            <option className={optionClass} value="authored">Authored drafts only</option>
+            {hasIndexedOnly && (
+              <option className={optionClass} value="indexed">Indexed only</option>
+            )}
           </select>
         </div>
       </div>
 
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="references-results" className="text-lg font-bold">Results</h2>
-        <p role="status" aria-live="polite" className="text-sm text-slate-600 dark:text-slate-300">
-          {results.length} matching {results.length === 1 ? 'entry' : 'entries'} · {visible.length} shown
-        </p>
-        <button type="button" onClick={reset} className="rounded-lg px-3 py-2 text-sm font-semibold text-cyan-700 underline-offset-4 hover:underline focus-visible:outline-2 dark:text-cyan-300">
+      {/* Results Header */}
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3 px-1">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="references-results" className="text-lg font-bold tracking-[-0.015em] text-slate-950 dark:text-white">
+            Results
+          </h2>
+          <p role="status" aria-live="polite" className="text-sm font-medium tabular-nums text-slate-600 dark:text-slate-300">
+            {results.length} matching {results.length === 1 ? 'entry' : 'entries'} · {visible.length} shown
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={reset}
+          className="liquid-glass-pill inline-flex min-h-10 items-center gap-1.5 px-3.5 py-1.5 text-sm font-semibold glass-accent-text hover:underline"
+        >
+          <RotateCcw aria-hidden="true" size={13} />
           Reset filters
         </button>
       </div>
 
+      {/* Results Grid */}
       {results.length === 0 ? (
-        <div role="status" className="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-white/20 dark:text-slate-300">
+        <div role="status" className="liquid-glass-card mt-4 rounded-[22px] p-8 text-center text-sm text-slate-600 dark:text-slate-300">
           No matching references. Try another term or reset the filters.
         </div>
       ) : (
-        <ul aria-labelledby="references-results" className="mt-4 grid gap-3 sm:grid-cols-2">
+        <ul aria-labelledby="references-results" className="mt-4 grid gap-3.5 sm:grid-cols-2">
           {visible.map((item) => {
             const hasDraft = authoredSet.has(item.id);
             return (
-              <li key={item.id}>
+              <li key={item.id} className="min-w-0">
                 <Link
                   href={`/reference/${item.id}`}
-                  className="flex h-full flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-cyan-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-cyan-400"
+                  className="liquid-glass-card group flex h-full min-w-0 flex-col gap-2.5 rounded-[22px] p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)]"
                 >
-                  <span className="min-w-0 break-words text-sm font-semibold text-slate-900 dark:text-white">{item.title}</span>
-                  <span className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300">
-                    <span>{item.category}{item.version ? ' · ' + item.version : ''}</span>
-                    <span>{hasDraft ? 'Authored draft' : 'Index only'}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="glass-accent-pill px-2.5 py-0.5 text-[11px] font-semibold">
+                      {item.category}{item.version ? ' · ' + item.version : ''}
+                    </span>
+                    <GlassBadge tone={hasDraft ? 'emerald' : 'neutral'} dot={hasDraft}>
+                      {hasDraft ? 'Authored draft' : 'Index only'}
+                    </GlassBadge>
+                  </div>
+                  <span className="min-w-0 break-words text-base font-bold tracking-[-0.01em] text-slate-950 transition-colors group-hover:text-[var(--accent)] dark:text-white">
+                    {item.title}
                   </span>
-                  {item.summary && <span className="line-clamp-2 break-words text-xs leading-5 text-slate-600 dark:text-slate-300">{item.summary}</span>}
+                  {item.summary && (
+                    <span className="line-clamp-2 break-words text-xs leading-5 text-slate-600 dark:text-slate-300">
+                      {item.summary}
+                    </span>
+                  )}
                 </Link>
               </li>
             );
@@ -122,7 +181,7 @@ export function ReferenceExplorer({
           <button
             type="button"
             onClick={() => setLimit((current) => current + 36)}
-            className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-white/20 dark:hover:bg-white/10"
+            className="liquid-glass-btn-secondary inline-flex min-h-11 items-center rounded-full px-6 py-2.5 text-sm font-semibold"
           >
             Show more references
           </button>

@@ -10,10 +10,7 @@ interface Phase {
   id: PhaseId;
   label: string;
   steps: string[];
-  pillBorder: string;
-  pillBg: string;
-  pillText: string;
-  pillShadow: string;
+  pillActive: string;
   stepIndex: string;
 }
 
@@ -27,11 +24,9 @@ const PHASES: Phase[] = [
       'React commits the tree to the DOM',
       'useEffect callbacks fire (after paint)',
     ],
-    pillBorder: 'border-[#10B981]/50',
-    pillBg: 'bg-[#10B981]/10',
-    pillText: 'text-[#047857] dark:text-[#34D399]',
-    pillShadow: 'shadow-[0_0_16px_rgba(16,185,129,0.2)]',
-    stepIndex: 'text-[#047857] dark:text-[#34D399]',
+    pillActive:
+      'border-emerald-500/40 bg-emerald-500/[0.12] text-emerald-700 shadow-[0_4px_16px_rgba(16,185,129,0.16)] dark:border-emerald-400/40 dark:bg-emerald-400/[0.14] dark:text-emerald-300',
+    stepIndex: 'text-emerald-700 dark:text-emerald-300',
   },
   {
     id: 'update',
@@ -42,11 +37,9 @@ const PHASES: Phase[] = [
       'DOM is diffed and patched minimally',
       'Previous cleanup runs, then effects re-fire',
     ],
-    pillBorder: 'border-[#00F0FF]/50',
-    pillBg: 'bg-[#00F0FF]/10',
-    pillText: 'text-[#0284c7] dark:text-[#7DEBFF]',
-    pillShadow: 'shadow-[0_0_16px_rgba(0,240,255,0.2)]',
-    stepIndex: 'text-[#0284c7] dark:text-[#00F0FF]',
+    pillActive:
+      'border-[var(--accent-soft-border)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_4px_16px_var(--accent-soft)]',
+    stepIndex: 'glass-accent-text',
   },
   {
     id: 'unmount',
@@ -56,28 +49,26 @@ const PHASES: Phase[] = [
       'React removes the DOM nodes',
       'Memory is released - the component is gone',
     ],
-    pillBorder: 'border-[#8A2BE2]/50',
-    pillBg: 'bg-[#8A2BE2]/10',
-    pillText: 'text-[#6d28d9] dark:text-[#B388FF]',
-    pillShadow: 'shadow-[0_0_16px_rgba(138,43,226,0.25)]',
-    stepIndex: 'text-[#6d28d9] dark:text-[#B388FF]',
+    pillActive:
+      'border-indigo-500/40 bg-indigo-500/[0.12] text-indigo-700 shadow-[0_4px_16px_rgba(99,102,241,0.18)] dark:border-indigo-400/40 dark:bg-indigo-400/[0.15] dark:text-indigo-200',
+    stepIndex: 'text-indigo-600 dark:text-indigo-300',
   },
 ];
 
 const KIND_COLORS: Record<PhaseId, string> = {
-  mount: '#34D399',
-  update: '#00F0FF',
-  unmount: '#B388FF',
+  mount: '#34d399',
+  update: '#38bdf8',
+  unmount: '#818cf8',
 };
 
 const MICRO_LABEL =
-  'text-[10px] uppercase tracking-[0.18em] text-slate-500 font-semibold';
+  'text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400';
 
 const DEMO_BUTTON =
-  'flex items-center gap-1.5 rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1.5 text-xs font-medium text-[#047857] transition-all hover:bg-[#10B981]/20 active:scale-95 disabled:pointer-events-none disabled:opacity-40 dark:text-[#34D399]';
+  'flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/[0.12] px-3 py-1.5 text-xs font-semibold text-emerald-700 transition-all hover:bg-emerald-500/[0.2] active:scale-95 disabled:pointer-events-none disabled:opacity-40 dark:border-emerald-400/35 dark:bg-emerald-400/[0.14] dark:text-emerald-300';
 
 const RERENDER_BUTTON =
-  'flex items-center gap-1.5 rounded-lg border border-[#0284c7]/30 bg-[#0284c7]/10 px-3 py-1.5 text-xs font-medium text-[#0284c7] transition-all hover:bg-[#0284c7]/20 active:scale-95 disabled:pointer-events-none disabled:opacity-40 dark:border-[#00F0FF]/30 dark:bg-[#00F0FF]/10 dark:text-[#7DEBFF] dark:hover:bg-[#00F0FF]/20';
+  'glass-accent-pill flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-all hover:brightness-105 active:scale-95 disabled:pointer-events-none disabled:opacity-40';
 
 function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');
@@ -140,7 +131,7 @@ export default function LifecycleVisualizer({ className }: { className?: string 
         setTimeout(() => {
           setPhaseId(step.phase);
           pushLine(step.phase, step.text);
-        }, step.at),
+        }, step.at)
       );
     });
     timers.current.push(setTimeout(() => setPlaying(false), 2900));
@@ -154,18 +145,17 @@ export default function LifecycleVisualizer({ className }: { className?: string 
   };
 
   return (
-    <div
-      className={cx(
-        'rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.03] dark:shadow-none',
-        className,
-      )}
-    >
+    <div className={cx('liquid-glass-card rounded-[24px] p-5', className)}>
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#8A2BE2]/25 bg-[#8A2BE2]/10">
-            <RefreshCcwDot size={16} className="text-[#6d28d9] dark:text-[#B388FF]" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-500/25 bg-indigo-500/[0.11] dark:border-indigo-400/25 dark:bg-indigo-400/[0.14]">
+            <RefreshCcwDot
+              size={16}
+              className="text-indigo-600 dark:text-indigo-300"
+              aria-hidden="true"
+            />
           </div>
-          <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Component lifecycle, phase by phase
           </h3>
         </div>
@@ -179,12 +169,13 @@ export default function LifecycleVisualizer({ className }: { className?: string 
             <button
               key={p.id}
               type="button"
+              aria-pressed={selected}
               onClick={() => setPhaseId(p.id)}
               className={cx(
-                'rounded-full border px-3.5 py-1.5 font-mono text-xs transition-all duration-200',
+                'cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold transition-all duration-200',
                 selected
-                  ? cx(p.pillBorder, p.pillBg, p.pillText, p.pillShadow)
-                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-slate-400 dark:hover:border-white/[0.16] dark:hover:text-slate-200',
+                  ? p.pillActive
+                  : 'border-slate-900/[0.08] bg-slate-900/[0.03] text-slate-600 hover:border-slate-900/[0.15] hover:text-slate-900 dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-white/[0.18] dark:hover:text-white'
               )}
             >
               {p.label}
@@ -197,15 +188,15 @@ export default function LifecycleVisualizer({ className }: { className?: string 
         <span className={MICRO_LABEL}>Sequence</span>
         <span
           className={cx(
-            'text-[10px] uppercase tracking-[0.18em] font-semibold',
-            phase.stepIndex,
+            'text-[10px] font-bold uppercase tracking-[0.16em]',
+            phase.stepIndex
           )}
         >
           {phase.label}
         </span>
       </div>
 
-      <div className="mt-2 min-h-[11rem]">
+      <div className="mt-2.5 min-h-[11rem]">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={phase.id}
@@ -221,14 +212,14 @@ export default function LifecycleVisualizer({ className }: { className?: string 
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.05 + i * 0.06, duration: 0.25, ease: 'easeOut' }}
-                className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-white/[0.06] dark:bg-white/[0.02]"
+                className="liquid-glass-inset flex items-center gap-3 rounded-xl px-3.5 py-2.5"
               >
                 <span
-                  className={cx('font-mono text-[11px] tabular-nums', phase.stepIndex)}
+                  className={cx('font-mono text-[11px] font-bold tabular-nums', phase.stepIndex)}
                 >
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <span className="text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
+                <span className="text-[13px] leading-relaxed text-slate-700 dark:text-slate-200">
                   {step}
                 </span>
               </motion.div>
@@ -239,7 +230,7 @@ export default function LifecycleVisualizer({ className }: { className?: string 
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Terminal size={12} className="text-slate-500" />
+          <Terminal size={12} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
           <span className={MICRO_LABEL}>Console</span>
         </div>
         <div className="flex items-center gap-2">
@@ -249,7 +240,7 @@ export default function LifecycleVisualizer({ className }: { className?: string 
             disabled={playing}
             className={RERENDER_BUTTON}
           >
-            <Repeat size={13} />
+            <Repeat size={13} aria-hidden="true" />
             Re-render
           </button>
           <button
@@ -258,7 +249,7 @@ export default function LifecycleVisualizer({ className }: { className?: string 
             disabled={playing}
             className={DEMO_BUTTON}
           >
-            <Play size={13} />
+            <Play size={13} aria-hidden="true" />
             {playing ? 'Running...' : 'Run demo'}
           </button>
         </div>
@@ -266,10 +257,10 @@ export default function LifecycleVisualizer({ className }: { className?: string 
 
       <div
         ref={logRef}
-        className="mt-2 max-h-24 overflow-y-auto rounded-xl border border-slate-200 bg-slate-900 p-2 dark:border-white/[0.06] dark:bg-black/30"
+        className="liquid-glass-code mt-2.5 max-h-24 overflow-y-auto rounded-2xl p-3"
       >
         {log.length === 0 ? (
-          <div className="py-0.5 font-mono text-[11px] text-slate-600">
+          <div className="py-0.5 font-mono text-[11px] text-slate-400">
             {'// console output appears here'}
           </div>
         ) : (
@@ -288,7 +279,7 @@ export default function LifecycleVisualizer({ className }: { className?: string 
                   boxShadow: `0 0 6px ${KIND_COLORS[line.kind]}`,
                 }}
               />
-              <span className="text-slate-400">{line.text}</span>
+              <span className="text-slate-300">{line.text}</span>
             </motion.div>
           ))
         )}

@@ -45,7 +45,10 @@ export default function CodeEditor() {
 
   const tokens = useMemo(() => tokenize(code), [code]);
   const lineCount = useMemo(() => countLines(code), [code]);
-  const activeStep = useMemo(() => getStepAtTime(sample, currentTime), [sample, currentTime]);
+  const activeStep = useMemo(
+    () => getStepAtTime(sample, currentTime),
+    [sample, currentTime]
+  );
 
   const errorLine = useMemo(() => {
     if (!previewError) return null;
@@ -102,23 +105,35 @@ export default function CodeEditor() {
 
   if (!AUTHORED_LESSONS[selectedLessonId]) {
     return (
-      <section role="status" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 bg-[#0B0D14] p-6 text-center">
-        <FileCode2 className="h-7 w-7 text-slate-500" aria-hidden="true" />
-        <h2 className="text-sm font-bold text-slate-200">No lab code for this topic yet</h2>
-        <p className="max-w-sm text-xs leading-relaxed text-slate-400">This lesson is planned, not published. The editor will become available when its exercises and expected output have been verified.</p>
+      <section
+        role="status"
+        className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 bg-[#0c111e] p-6 text-center"
+      >
+        <div className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.04]">
+          <FileCode2 className="h-6 w-6 text-slate-400" aria-hidden="true" />
+        </div>
+        <h2 className="text-sm font-bold text-slate-100">No lab code for this topic yet</h2>
+        <p className="max-w-sm text-xs leading-relaxed text-slate-400">
+          This lesson is planned, not published. The editor will become available when its exercises and expected output have been verified.
+        </p>
       </section>
     );
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-[#0B0D14]">
-      {/* Header */}
-      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-white/[0.08] bg-black/40 px-2.5">
-        <div className="flex h-full items-center gap-2 border-t-2 border-[#00F0FF]/70 bg-white/[0.04] px-3 text-[11px] font-medium text-slate-200">
-          <FileCode2 className="h-3.5 w-3.5 text-[#00F0FF]" />
-          <span className="truncate">{hijacked ? 'Sandbox.tsx' : activeStep.file}</span>
+    <div className="flex min-h-0 flex-1 flex-col bg-[#0c111e]/95 text-slate-100">
+      {/* Apple-style Editor Tab Bar */}
+      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-white/[0.08] bg-white/[0.03] px-3">
+        <div className="flex items-center gap-2 rounded-full border border-white/[0.11] bg-white/[0.07] px-3 py-1 text-[11px] font-semibold text-slate-100 shadow-xs">
+          <FileCode2 className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+          <span className="max-w-[180px] truncate">
+            {hijacked ? 'Sandbox.tsx' : activeStep.file}
+          </span>
           {hijacked && (
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300 shadow-[0_0_6px_rgba(252,211,77,0.8)]" />
+            <span
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300 shadow-[0_0_6px_rgba(252,211,77,0.8)]"
+              aria-hidden="true"
+            />
           )}
         </div>
 
@@ -128,11 +143,11 @@ export default function CodeEditor() {
               initial={{ opacity: 0, x: -6 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -6 }}
-              className="hidden items-center gap-1.5 rounded-md border border-[#00F0FF]/25 bg-[#00F0FF]/[0.07] px-2 py-1 text-[10px] font-semibold text-[#7DEBFF] sm:flex"
+              className="hidden items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/[0.12] px-2.5 py-1 text-[10px] font-semibold text-sky-200 sm:flex"
             >
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute h-full w-full animate-ping rounded-full bg-[#00F0FF] opacity-60" />
-                <span className="h-1.5 w-1.5 rounded-full bg-[#00F0FF]" />
+                <span className="absolute h-full w-full animate-ping rounded-full bg-sky-400 opacity-60" />
+                <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
               </span>
               Lesson playing
             </motion.div>
@@ -145,22 +160,22 @@ export default function CodeEditor() {
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              className="hidden items-center gap-1.5 rounded-md border border-amber-300/25 bg-amber-300/[0.07] px-2 py-1 text-[10px] font-semibold text-amber-200 sm:flex"
+              className="hidden items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/[0.1] px-2.5 py-1 text-[10px] font-semibold text-amber-200 sm:flex"
             >
-              <Zap className="h-3 w-3" />
+              <Zap className="h-3 w-3" aria-hidden="true" />
               Editing locally
             </motion.div>
           )}
         </AnimatePresence>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1.5">
           {hijacked && (
             <button
               type="button"
               onClick={syncToLesson}
-              className="flex items-center gap-1.5 rounded-md border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 py-1 text-[10px] font-semibold text-[#6EE7B7] transition-all hover:bg-[#10B981]/20 active:scale-95"
+              className="flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-200 transition-all hover:bg-emerald-400/25 active:scale-95"
             >
-              <Undo2 className="h-3 w-3" />
+              <Undo2 className="h-3 w-3" aria-hidden="true" />
               Sync to step
             </button>
           )}
@@ -168,23 +183,25 @@ export default function CodeEditor() {
             type="button"
             onClick={() => applyStep(activeStep.id)}
             title="Reset editor to current step code"
-            className="flex h-6.5 w-6.5 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.03] p-1 text-slate-400 transition-colors hover:border-white/20 hover:text-slate-200"
+            aria-label="Reset editor to current step code"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-slate-300 transition-colors hover:border-white/25 hover:bg-white/[0.09] hover:text-white"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={copyAll}
             title="Copy code"
-            className="flex h-6.5 w-6.5 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.03] p-1 text-slate-400 transition-colors hover:border-white/20 hover:text-slate-200"
+            aria-label="Copy code"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-white/[0.04] text-slate-300 transition-colors hover:border-white/25 hover:bg-white/[0.09] hover:text-white"
           >
-            <Copy className="h-3.5 w-3.5" />
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Editor surface */}
-      <div className="relative flex min-h-0 flex-1 bg-[#0B0D14]">
+      <div className="relative flex min-h-0 flex-1 bg-[#0b0f1b]">
         <div
           ref={gutterRef}
           className={`shrink-0 select-none overflow-hidden border-r border-white/[0.06] bg-black/25 pt-3 text-right ${gutterWidth}`}
@@ -201,11 +218,11 @@ export default function CodeEditor() {
                 tabIndex={-1}
                 onClick={() => setSelectedLine(isSelected ? null : n)}
                 title={`Highlight line ${n}`}
-                className={`block w-full pr-2.5 font-mono text-[13px] leading-5 transition-colors ${
+                className={`block w-full cursor-pointer pr-2.5 font-mono text-[13px] leading-5 transition-colors ${
                   isError
-                    ? 'text-rose-400'
+                    ? 'font-semibold text-rose-400'
                     : isSelected
-                      ? 'text-[#00F0FF] text-glow-cyan'
+                      ? 'font-semibold text-sky-300'
                       : 'text-slate-600 hover:text-slate-400'
                 }`}
               >
@@ -226,21 +243,21 @@ export default function CodeEditor() {
                 (activeStep.highlightLines ?? []).map((ln) => (
                   <div
                     key={`hl-${ln}`}
-                    className="absolute left-0 right-0 h-5 border-l-2 border-[#00F0FF]/50 bg-[#00F0FF]/[0.05]"
+                    className="absolute left-0 right-0 h-5 border-l-2 border-sky-400/70 bg-sky-400/[0.08]"
                     style={{ top: (ln - 1) * 20 }}
                   />
                 ))}
 
               {selectedLine && (
                 <div
-                  className="absolute left-0 right-0 h-5 border-y border-[#8A2BE2]/30 bg-[#8A2BE2]/[0.08]"
+                  className="absolute left-0 right-0 h-5 border-y border-indigo-400/35 bg-indigo-500/[0.12]"
                   style={{ top: (selectedLine - 1) * 20 }}
                 />
               )}
 
               {errorLine && (
                 <div
-                  className="absolute left-0 right-0 h-5 border-b border-dashed border-rose-400/50 bg-rose-500/[0.07]"
+                  className="absolute left-0 right-0 h-5 border-b border-dashed border-rose-400/60 bg-rose-500/[0.1]"
                   style={{ top: (errorLine - 1) * 20 }}
                 />
               )}
@@ -289,14 +306,14 @@ export default function CodeEditor() {
               initial={{ opacity: 0, y: 8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full border border-[#8A2BE2]/40 bg-[#0D0F17]/95 px-3 py-1.5 text-[11px] text-slate-300 shadow-lg backdrop-blur-xl"
+              className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full border border-indigo-400/35 bg-[#121728]/90 px-3 py-1.5 text-[11px] font-medium text-slate-200 shadow-lg backdrop-blur-xl"
             >
-              <PencilLine className="h-3.5 w-3.5 text-[#C9A0FF]" />
+              <PencilLine className="h-3.5 w-3.5 text-indigo-300" aria-hidden="true" />
               Line {selectedLine} highlighted
               <button
                 type="button"
                 onClick={() => setSelectedLine(null)}
-                className="ml-1 text-slate-500 transition-colors hover:text-slate-200"
+                className="ml-1 cursor-pointer text-slate-400 transition-colors hover:text-white"
                 aria-label="Clear line highlight"
               >
                 ×
@@ -313,10 +330,10 @@ export default function CodeEditor() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="shrink-0 overflow-hidden border-t border-rose-400/25 bg-rose-500/[0.09]"
+            className="shrink-0 overflow-hidden border-t border-rose-400/25 bg-rose-500/[0.12]"
           >
-            <div className="flex items-start gap-2 px-3 py-2 text-[11px] leading-relaxed text-rose-200">
-              <span className="mt-0.5 rounded bg-rose-400/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-rose-300">
+            <div className="flex items-start gap-2 px-3.5 py-2 text-[11px] leading-relaxed text-rose-200">
+              <span className="mt-0.5 rounded-full bg-rose-400/20 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-rose-200">
                 Error
               </span>
               <span className="font-mono">{previewError}</span>

@@ -21,6 +21,28 @@ import { useAcademy } from '@/lib/academy/store';
 
 const BARS = 168;
 
+const CHAPTER_THEMES = [
+  {
+    bar: 'var(--accent)',
+    badge: 'glass-accent-pill',
+  },
+  {
+    bar: '#6366f1',
+    badge:
+      'border border-indigo-500/30 bg-indigo-500/[0.11] text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-400/[0.14] dark:text-indigo-200',
+  },
+  {
+    bar: '#10b981',
+    badge:
+      'border border-emerald-500/30 bg-emerald-500/[0.11] text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/[0.14] dark:text-emerald-200',
+  },
+  {
+    bar: '#f59e0b',
+    badge:
+      'border border-amber-500/30 bg-amber-500/[0.12] text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/[0.14] dark:text-amber-200',
+  },
+] as const;
+
 export default function TimelineScrubber() {
   const activeSampleId = useAcademy((s) => s.activeSampleId);
   const isPlaying = useAcademy((s) => s.isPlaying);
@@ -41,6 +63,19 @@ export default function TimelineScrubber() {
   const progress = currentTime / sample.duration;
   const step = getStepAtTime(sample, currentTime);
   const chapter = getChapterAtTime(sample, currentTime);
+
+  const chapterIndexForTime = useCallback(
+    (t: number) => {
+      let idx = 0;
+      for (let i = 0; i < sample.chapters.length; i++) {
+        if (t >= sample.chapters[i].t) idx = i;
+      }
+      return idx % CHAPTER_THEMES.length;
+    },
+    [sample.chapters]
+  );
+
+  const activeChapterTheme = CHAPTER_THEMES[chapterIndexForTime(currentTime)];
 
   const seekFromEvent = useCallback(
     (clientX: number) => {
@@ -69,27 +104,23 @@ export default function TimelineScrubber() {
     draggingRef.current = false;
   };
 
-  const chapterColorFor = (barIdx: number) => {
-    const t = (barIdx / BARS) * sample.duration;
-    return getChapterAtTime(sample, t).color;
-  };
-
   return (
     <section
       aria-label="Lesson timeline"
-      className="relative shrink-0 border-t border-slate-200 bg-white/90 backdrop-blur-xl dark:border-white/[0.07] dark:bg-black/45"
+      className="relative shrink-0 border-t border-slate-900/[0.08] bg-white/75 backdrop-blur-xl dark:border-white/[0.09] dark:bg-[#0d1220]/80"
     >
-      <div className="pointer-events-none absolute inset-x-0 -top-px hidden h-px bg-gradient-to-r from-transparent via-[#00F0FF]/40 to-transparent dark:block" />
+      <div
+        className="pointer-events-none absolute inset-x-0 -top-px h-px opacity-60"
+        style={{
+          background:
+            'linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%)',
+        }}
+      />
 
-      <div className="space-y-2 px-3 py-2.5 sm:px-4">
+      <div className="space-y-2.5 px-3.5 py-3 sm:px-4">
         <div className="flex min-h-6 items-center gap-2 text-[11px]">
           <span
-            className="shrink-0 rounded-md border px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider"
-            style={{
-              borderColor: `${chapter.color}55`,
-              color: chapter.color,
-              background: `${chapter.color}14`,
-            }}
+            className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider ${activeChapterTheme.badge}`}
           >
             {chapter.label}
           </span>
@@ -98,20 +129,20 @@ export default function TimelineScrubber() {
             initial={{ opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2 }}
-            className="min-w-0 flex-1 truncate text-slate-600 dark:text-slate-400"
+            className="min-w-0 flex-1 truncate text-slate-600 dark:text-slate-300"
           >
             {step.copy}
           </motion.span>
 
           {hijacked && (
-            <span className="hidden items-center gap-1 rounded-md border border-amber-400/35 bg-amber-400/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-700 sm:flex dark:text-amber-200">
-              <Zap className="h-3 w-3" />
+            <span className="hidden items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/[0.12] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-800 sm:flex dark:border-amber-400/30 dark:text-amber-200">
+              <Zap className="h-3 w-3" aria-hidden="true" />
               Manual edit
             </span>
           )}
 
-          <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-500">
-            <span className="font-semibold text-[#0284c7] dark:text-[#7DEBFF]">
+          <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
+            <span className="glass-accent-text font-semibold">
               {formatTime(currentTime)}
             </span>
             {' / '}
@@ -138,15 +169,15 @@ export default function TimelineScrubber() {
           {bars.map((v, i) => {
             const barT = (i / BARS) * sample.duration;
             const played = barT <= currentTime;
-            const color = chapterColorFor(i);
+            const barColor = CHAPTER_THEMES[chapterIndexForTime(barT)].bar;
             return (
               <div
                 key={i}
-                className="flex-1 rounded-[1px] transition-[height,background-color] duration-150"
+                className="flex-1 rounded-full transition-[height,background-color] duration-150"
                 style={{
-                  height: `${Math.max(12, v * 100)}%`,
-                  background: played ? color : 'rgba(148,163,184,0.22)',
-                  opacity: played ? 0.95 : 1,
+                  height: `${Math.max(14, v * 100)}%`,
+                  background: played ? barColor : 'rgba(148,163,184,0.26)',
+                  opacity: played ? 0.92 : 0.85,
                 }}
               />
             );
@@ -155,7 +186,7 @@ export default function TimelineScrubber() {
           {sample.chapters.slice(1).map((c) => (
             <div
               key={c.t}
-              className="pointer-events-none absolute -top-0.5 h-1.5 w-1.5 -translate-x-1/2 rotate-45 border border-slate-400 bg-white dark:border-white/40 dark:bg-[#0B0D14]"
+              className="pointer-events-none absolute -top-0.5 h-1.5 w-1.5 -translate-x-1/2 rotate-45 border border-slate-400 bg-white dark:border-white/40 dark:bg-[#0d1220]"
               style={{ left: `${(c.t / sample.duration) * 100}%` }}
               title={c.label}
             />
@@ -166,12 +197,20 @@ export default function TimelineScrubber() {
             style={{ left: `${progress * 100}%` }}
           >
             <div
-              className={`h-[calc(100%+6px)] w-[2px] -translate-x-1/2 rounded-full ${isPlaying ? 'nl-playhead' : ''}`}
-              style={{ background: '#00F0FF', boxShadow: '0 0 10px rgba(0,240,255,0.6)' }}
+              className={`h-[calc(100%+6px)] w-[2px] -translate-x-1/2 rounded-full ${
+                isPlaying ? 'nl-playhead' : ''
+              }`}
+              style={{
+                background: 'var(--accent)',
+                boxShadow: '0 0 10px var(--accent-ring)',
+              }}
             />
             <div
-              className="absolute -top-1 left-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-white bg-[#00F0FF] dark:border-[#0B0D14]"
-              style={{ boxShadow: '0 0 12px rgba(0,240,255,0.8)' }}
+              className="absolute -top-1 left-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-white dark:border-[#0d1220]"
+              style={{
+                background: 'var(--accent)',
+                boxShadow: '0 0 10px var(--accent-ring)',
+              }}
             />
           </div>
         </div>
@@ -183,12 +222,12 @@ export default function TimelineScrubber() {
             whileTap={{ scale: 0.92 }}
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause walkthrough' : 'Play walkthrough'}
-            className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#0284c7]/40 bg-[#0284c7]/15 text-[#0284c7] transition-all hover:bg-[#0284c7]/25 dark:border-[#00F0FF]/40 dark:bg-[#00F0FF]/15 dark:text-[#7DEBFF]"
+            className="liquid-glass-btn-primary relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
           >
             {isPlaying ? (
-              <Pause className="h-3.5 w-3.5 fill-current" />
+              <Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
             ) : (
-              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
             )}
           </motion.button>
 
@@ -196,9 +235,9 @@ export default function TimelineScrubber() {
             type="button"
             onClick={() => seek(currentTime - 5)}
             aria-label="Back 5 seconds"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-white/20 dark:hover:text-slate-200"
+            className="liquid-glass-pill flex h-7 w-7 cursor-pointer items-center justify-center text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
           >
-            <SkipBack className="h-3.5 w-3.5" />
+            <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
 
           <button
@@ -208,30 +247,30 @@ export default function TimelineScrubber() {
               play();
             }}
             aria-label="Forward 5 seconds"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-white/20 dark:hover:text-slate-200"
+            className="liquid-glass-pill flex h-7 w-7 cursor-pointer items-center justify-center text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
           >
-            <SkipForward className="h-3.5 w-3.5" />
+            <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={cycleSpeed}
             aria-label={`Playback speed ${speed}x`}
-            className="flex h-7 items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 font-mono text-[11px] font-semibold text-slate-700 transition-colors hover:border-[#0284c7]/40 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-[#00F0FF]/40"
+            className="liquid-glass-pill flex h-7 cursor-pointer items-center gap-1 px-2.5 font-mono text-[11px] font-semibold text-slate-700 hover:text-[var(--accent)] dark:text-slate-200"
           >
-            <Gauge className="h-3 w-3" />
+            <Gauge className="h-3 w-3" aria-hidden="true" />
             {speed}x
           </button>
 
-          <div className="mx-1 h-4 w-px bg-slate-200 dark:bg-white/[0.07]" />
+          <div className="mx-1 h-4 w-px bg-slate-900/[0.1] dark:bg-white/[0.1]" />
 
-          <span className="hidden min-w-0 truncate text-[11px] text-slate-500 sm:block">
-            <span className="font-medium text-slate-700 dark:text-slate-300">{step.title}</span>
-            <span className="mx-1.5 text-slate-400 dark:text-slate-700">·</span>
+          <span className="hidden min-w-0 truncate text-[11px] text-slate-500 sm:block dark:text-slate-400">
+            <span className="font-semibold text-slate-800 dark:text-slate-200">{step.title}</span>
+            <span className="mx-1.5 opacity-50">·</span>
             {sample.id}
           </span>
 
-          <span className="ml-auto hidden font-mono text-[9px] uppercase tracking-[0.16em] text-slate-400 md:inline dark:text-slate-600">
+          <span className="ml-auto hidden font-mono text-[9px] uppercase tracking-[0.16em] text-slate-500 md:inline dark:text-slate-500">
             Space play · [ / ] sample
           </span>
         </div>

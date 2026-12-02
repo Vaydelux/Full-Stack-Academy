@@ -1,17 +1,38 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Clock,
+  ExternalLink,
+  Layers,
+  Play,
+  Sparkles,
+} from 'lucide-react';
 import { AUTHORED_LESSONS } from '@/lib/academy/authored-content';
 import { lessonsByModule, lessonMap, moduleMap } from '@/lib/academy/curriculum';
-import { CodeBlock, DocNotice, DocSection, DocShell } from '@/components/course/DocShell';
+import { DocNotice, DocSection, DocShell } from '@/components/course/DocShell';
+import { InlineCodePlayground } from '@/components/course/InlineCodePlayground';
+import { LessonExperienceShell } from '@/components/course/LessonExperienceShell';
+import { TrackConceptLab } from '@/components/course/TrackConceptLab';
 import { lessonNeighbors } from '@/lib/academy/lesson-neighbors.mjs';
 import { getPublicOrigin } from '@/lib/academy/site';
 import { LessonArticle } from '@/content/lesson-registry';
 import { MDX_METADATA, PUBLISHED_LESSON_IDS, lessonRubric } from '@/lib/academy/published';
 import { LocalLessonCompletion } from '@/components/course/LocalLessonCompletion';
 import { LessonNotebook } from '@/components/course/LessonNotebook';
-import { readCourseProgress, readReadingIds, readReadingLesson, readCurriculumAccess } from '@/lib/academy/course-progress-server';
-import { CurriculumContext, CurriculumContinuation } from '@/components/course/CurriculumContinuation';
+import {
+  readCourseProgress,
+  readReadingIds,
+  readReadingLesson,
+  readCurriculumAccess,
+} from '@/lib/academy/course-progress-server';
+import {
+  CurriculumContext,
+  CurriculumContinuation,
+} from '@/components/course/CurriculumContinuation';
 import { ReadingEditionArticle } from '@/components/course/ReadingEditionArticle';
 import { ReadingStudyProgress } from '@/components/course/ReadingStudyProgress';
 import { CapstoneBuildBrief } from '@/components/course/AppliedLearningWorkbook';
@@ -30,12 +51,23 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
   const authored = AUTHORED_LESSONS[lessonId];
   const mdxMeta = MDX_METADATA.get(lessonId);
   if (!lesson) return { title: 'Lesson not found', robots: { index: false } };
-  if (!authored && !mdxMeta && readReadingLesson(lessonId)) return { title: lesson.title + ' — Reading Edition | Full-Stack Engineering Academy', description: 'Read the lesson, work through examples and practice independently. Personal study marks are not formal course credit.', robots: { index: false, follow: true } };
+  if (!authored && !mdxMeta && readReadingLesson(lessonId)) {
+    return {
+      title: lesson.title + ' — Reading Edition | Full-Stack Engineering Academy',
+      description:
+        'Read the lesson, work through examples and practice independently. Personal study marks are not formal course credit.',
+      robots: { index: false, follow: true },
+    };
+  }
   return {
     title: `${mdxMeta?.title ?? authored?.headline ?? lesson.title} | Full-Stack Engineering Academy`,
-    description: mdxMeta?.description ?? authored?.subtitle ?? `Planned lesson: ${lesson.title}. This topic has not yet been authored or reviewed.`,
+    description:
+      mdxMeta?.description ??
+      authored?.subtitle ??
+      `Planned lesson: ${lesson.title}. This topic has not yet been authored or reviewed.`,
     robots: { index: Boolean(authored || mdxMeta), follow: true },
-    alternates: (authored || mdxMeta) && getPublicOrigin() ? { canonical: `/learn/${lessonId}` } : undefined,
+    alternates:
+      (authored || mdxMeta) && getPublicOrigin() ? { canonical: `/learn/${lessonId}` } : undefined,
   };
 }
 
@@ -46,178 +78,532 @@ export default async function LessonPage({ params }: LessonPageProps) {
   const authored = AUTHORED_LESSONS[lessonId];
   const mdxMeta = MDX_METADATA.get(lessonId);
   const localRubric = mdxMeta ? lessonRubric(lessonId) : undefined;
-  const neighbors = lessonNeighbors(lessonsByModule.get(lesson.moduleId) ?? [], PUBLISHED_LESSON_IDS, lessonId);
+  const neighbors = lessonNeighbors(
+    lessonsByModule.get(lesson.moduleId) ?? [],
+    PUBLISHED_LESSON_IDS,
+    lessonId
+  );
   const reading = !authored && !mdxMeta ? readReadingLesson(lessonId) : undefined;
   const accessCatalog = readCurriculumAccess();
+
   if (reading) {
     const readingIds = readReadingIds();
-    const moduleNavigation = readingModuleNavigation(lessonsByModule.get(lesson.moduleId) ?? [], PUBLISHED_LESSON_IDS, readingIds, lessonId);
-    const sourceUrl = 'https://github.com/Vaydelux/Full-Stack-Academy/blob/main/drafts/' + reading.group + '/lessons/' + reading.id + '.mdx';
-    return <DocShell active={lessonId} catalog={accessCatalog}>
-      <nav aria-label="Breadcrumb" className="mb-5 text-xs text-slate-500 dark:text-slate-400"><Link href="/learn">Curriculum</Link> / <Link href={'/learn/track/' + lesson.trackId}>{lesson.track}</Link> / Reading edition</nav>
-      <p className="text-xs font-bold uppercase tracking-widest text-cyan-700 dark:text-cyan-300">{lesson.id} · {lesson.level} · Reading edition</p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{lesson.title}</h1>
-      <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Independent study · Learn at your own pace</p>
-      <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-cyan-700 dark:text-cyan-300"><Link href="/learn/reading" className="underline underline-offset-2">Browse study topics</Link><a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Inspect original manuscript</a></div>
-      <nav aria-label="Lesson quick links" className="mt-4 flex flex-wrap gap-3 text-sm font-semibold text-cyan-700 dark:text-cyan-300">
-        <a href="#supplementary-practice" className="underline underline-offset-2">Jump to exercise</a>
-        <a href="#study-progress" className="underline underline-offset-2">Study progress</a>
-      </nav>
-      {moduleNavigation.length > 0 && <details className="mt-5 rounded-xl border border-slate-200 p-4 dark:border-white/10">
-        <summary className="cursor-pointer text-sm font-semibold">{moduleMap.get(lesson.moduleId)?.title ?? lesson.module} · {moduleNavigation.length} readable topics</summary>
-        <nav aria-label="Reading module lessons" className="mt-3"><ol className="space-y-1">
-          {moduleNavigation.map(item => <li key={item.id}><Link href={'/learn/' + item.id} aria-current={item.active ? 'page' : undefined} className={'flex flex-wrap items-baseline gap-x-2 rounded-lg px-2 py-2 text-sm hover:bg-slate-100 dark:hover:bg-white/5 ' + (item.active ? 'font-bold text-cyan-700 dark:text-cyan-300' : '')}><span className="font-mono text-xs">{item.id}</span><span className="min-w-0 flex-1">{item.title}</span><span className="text-xs text-slate-500">{item.edition === 'published' ? 'Published' : 'Reading'}</span></Link></li>)}
-        </ol></nav>
-      </details>}
-      <CurriculumContext lesson={lesson} catalog={accessCatalog} manuscriptPrerequisites={reading.prerequisites} />
-      <ReadingEditionArticle source={reading.source} title={lesson.title} />
-      <CapstoneBuildBrief lessonId={lesson.id} />
-      <ReadingPracticePanel lessonId={lesson.id} group={reading.group} source={reading.source} />
-      <ReadingStudyProgress lessonId={lesson.id} />
-      <CurriculumContinuation lesson={lesson} catalog={accessCatalog} />
-    </DocShell>;
+    const moduleNavigation = readingModuleNavigation(
+      lessonsByModule.get(lesson.moduleId) ?? [],
+      PUBLISHED_LESSON_IDS,
+      readingIds,
+      lessonId
+    );
+    const sourceUrl =
+      'https://github.com/Vaydelux/Full-Stack-Academy/blob/main/drafts/' +
+      reading.group +
+      '/lessons/' +
+      reading.id +
+      '.mdx';
+
+    return (
+      <DocShell active={lessonId} catalog={accessCatalog}>
+        <header className="liquid-glass-elevated rounded-[28px] p-5 sm:p-7">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400"
+          >
+            <Link href="/learn" className="hover:underline">
+              Curriculum
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href={'/learn/track/' + lesson.trackId} className="hover:underline">
+              {lesson.track}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-slate-900 dark:text-slate-200">Reading edition</span>
+          </nav>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="glass-accent-pill px-3 py-1 font-mono text-[11px] font-bold">
+              {lesson.id}
+            </span>
+            <span className="liquid-glass-pill px-3 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+              {lesson.level}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/12 px-3 py-1 text-[11px] font-semibold text-amber-800 dark:border-amber-400/30 dark:text-amber-200">
+              <BookOpen size={11} aria-hidden="true" />
+              Reading edition
+            </span>
+            {lesson.estimatedMinutes ? (
+              <span className="liquid-glass-pill inline-flex items-center gap-1 px-3 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                <Clock size={11} aria-hidden="true" className="glass-accent-text" />~
+                {lesson.estimatedMinutes} min
+              </span>
+            ) : null}
+          </div>
+
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
+            {lesson.title}
+          </h1>
+          <p className="mt-2.5 text-sm leading-7 text-slate-600 dark:text-slate-300">
+            Independent study · Learn at your own pace
+          </p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <nav aria-label="Lesson quick links" className="flex flex-wrap items-center gap-2">
+              <a
+                href="#supplementary-practice"
+                className="liquid-glass-btn-primary inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold"
+              >
+                <Sparkles size={12} aria-hidden="true" />
+                Jump to exercise
+              </a>
+              <a
+                href="#study-progress"
+                className="liquid-glass-btn-secondary inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
+              >
+                Study progress
+              </a>
+            </nav>
+
+            <Link
+              href="/learn/reading"
+              className="liquid-glass-pill inline-flex min-h-9 items-center px-3.5 py-1.5 text-xs font-semibold glass-accent-text"
+            >
+              Browse study topics
+            </Link>
+            <a
+              href={sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="liquid-glass-pill inline-flex min-h-9 items-center gap-1 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+            >
+              <span>Inspect original manuscript</span>
+              <ExternalLink size={11} aria-hidden="true" />
+            </a>
+          </div>
+        </header>
+
+        {moduleNavigation.length > 0 && (
+          <details className="liquid-glass-card mt-5 rounded-[20px] p-4">
+            <summary className="flex cursor-pointer list-item items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+              <Layers size={15} aria-hidden="true" className="mr-1.5 inline-block glass-accent-text" />
+              {moduleMap.get(lesson.moduleId)?.title ?? lesson.module} · {moduleNavigation.length}{' '}
+              readable topics
+            </summary>
+            <nav aria-label="Reading module lessons" className="mt-3">
+              <ol className="space-y-1">
+                {moduleNavigation.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={'/learn/' + item.id}
+                      aria-current={item.active ? 'page' : undefined}
+                      className={
+                        'flex flex-wrap items-baseline gap-x-2 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.06] ' +
+                        (item.active ? 'glass-accent-pill rounded-xl font-bold' : '')
+                      }
+                    >
+                      <span className="font-mono text-xs">{item.id}</span>
+                      <span className="min-w-0 flex-1">{item.title}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        {item.edition === 'published' ? 'Published' : 'Reading'}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </details>
+        )}
+
+        <CurriculumContext
+          lesson={lesson}
+          catalog={accessCatalog}
+          manuscriptPrerequisites={reading.prerequisites}
+        />
+
+        <TrackConceptLab trackId={lesson.trackId} lessonId={lesson.id} />
+
+        <LessonExperienceShell
+          lessonId={lesson.id}
+          lessonTitle={lesson.title}
+          estimatedMinutes={lesson.estimatedMinutes}
+          edition="reading"
+        >
+          <ReadingEditionArticle source={reading.source} title={lesson.title} />
+          <CapstoneBuildBrief lessonId={lesson.id} />
+          <ReadingPracticePanel
+            lessonId={lesson.id}
+            group={reading.group}
+            source={reading.source}
+          />
+          <ReadingStudyProgress lessonId={lesson.id} />
+        </LessonExperienceShell>
+
+        <CurriculumContinuation lesson={lesson} catalog={accessCatalog} />
+      </DocShell>
+    );
   }
+
   const staged = !authored && !mdxMeta && readCourseProgress().draftIds.includes(lessonId);
+  const heroTitle = mdxMeta?.title ?? authored?.headline ?? lesson.title;
+  const heroSubtitle =
+    mdxMeta?.description ?? authored?.subtitle ?? moduleMap.get(lesson.moduleId)?.outcome;
+  const estMinutes = mdxMeta?.estimatedMinutes ?? authored?.estMinutes ?? lesson.estimatedMinutes;
+
   return (
     <DocShell active={lessonId} catalog={accessCatalog}>
-      <nav aria-label="Breadcrumb" className="mb-5 text-xs text-slate-500 dark:text-slate-400">
-        <Link href="/learn" className="hover:underline">Curriculum</Link>
-        {' / '}
-        <Link href={`/learn/track/${lesson.trackId}`} className="hover:underline">{lesson.track}</Link>
-        {' / '}{lesson.module}
-      </nav>
-      <p className="text-xs font-bold uppercase tracking-[.2em] text-cyan-700 dark:text-[#7DEBFF]">{lesson.id} · {lesson.level}</p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{mdxMeta?.title ?? authored?.headline ?? lesson.title}</h1>
-      <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">{mdxMeta?.description ?? authored?.subtitle ?? moduleMap.get(lesson.moduleId)?.outcome}</p>
-      {(authored || mdxMeta) && <CurriculumContext lesson={lesson} catalog={accessCatalog} />}
-      {(authored || mdxMeta) && <LessonNotebook key={lessonId} lessonId={lessonId} />}
-      {!authored && !mdxMeta ? (
-        <div className="mt-7 space-y-5">
-          <DocNotice><strong>{staged ? 'Authored draft — not published.' : 'Planned lesson — not published.'}</strong> {staged
-            ? 'The tutorial and its practice sources have been written, but their full runtime, editorial and accessibility qualification is still pending. This lesson is not yet available or completable.'
-            : 'This topic is part of the planned curriculum and does not yet have a reviewed tutorial or runnable release-qualified lab.'}</DocNotice>
-          <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{staged
-            ? 'The manuscript is tracked in the course development roadmap. Until release checks pass, use the official documentation below and choose an available lesson from the published curriculum.'
-            : 'For now, use the module context and the official documentation. This topic will be updated once its examples, exercises and editorial checks are complete.'}</p>
-          <a href={lesson.referenceUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-cyan-700 hover:underline dark:text-[#7DEBFF]">Read official documentation</a>
+      <header className="liquid-glass-elevated rounded-[28px] p-5 sm:p-7">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400"
+        >
+          <Link href="/learn" className="hover:underline">
+            Curriculum
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`/learn/track/${lesson.trackId}`} className="hover:underline">
+            {lesson.track}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="text-slate-900 dark:text-slate-200">{lesson.module}</span>
+        </nav>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="glass-accent-pill px-3 py-1 font-mono text-[11px] font-bold">
+            {lesson.id}
+          </span>
+          <span className="liquid-glass-pill px-3 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+            {lesson.level}
+          </span>
+          {mdxMeta ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300">
+              <Sparkles size={11} aria-hidden="true" />
+              Guided lesson
+            </span>
+          ) : authored ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300">
+              Authored sample
+            </span>
+          ) : null}
+          {estMinutes ? (
+            <span className="liquid-glass-pill inline-flex items-center gap-1 px-3 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+              <Clock size={11} aria-hidden="true" className="glass-accent-text" />~{estMinutes} min
+            </span>
+          ) : null}
         </div>
-      ) : mdxMeta ? (
-        <div className="mt-6">
-          <p className="mb-5 text-xs text-slate-500 dark:text-slate-400">
-            {Object.entries(mdxMeta.stack).map(([tech,version])=>`${tech} ${version}`).join(' · ')} · {mdxMeta.reviewedAt === null ? 'Automated-qualified · Human review pending' : `Last reviewed ${mdxMeta.reviewedAt}`} · ~{mdxMeta.estimatedMinutes} min
+
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
+          {heroTitle}
+        </h1>
+        {heroSubtitle && (
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
+            {heroSubtitle}
           </p>
-          {mdxMeta.reviewedAt === null && <div className="mb-5"><DocNotice><strong>Automated-qualified release.</strong> Instructor runtime, build and browser checks passed for this release candidate. Independent human editorial and accessibility review, including screen-reader review, is pending. Course completion is self-assessed, not a certification.</DocNotice></div>}
-          <article aria-label="Guided lesson" className="max-w-none">
-            <LessonArticle lessonId={lessonId} />
-            {localRubric && <LocalLessonCompletion lessonId={lessonId} rubric={localRubric} /> }
-          </article>
-        </div>
-      ) : authored ? (
-        <>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">Authored sample · ~{authored.estMinutes} min</span>
-            <Link href={`/workspace?lesson=${encodeURIComponent(lessonId)}&mode=practice`} className="rounded-lg bg-cyan-700 px-4 py-2 text-xs font-bold text-white hover:bg-cyan-600 dark:bg-[#00F0FF] dark:text-[#090A0F]">
+        )}
+
+        {mdxMeta && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-900/[0.08] pt-4 text-xs text-slate-600 dark:border-white/[0.1] dark:text-slate-300">
+            {Object.entries(mdxMeta.stack).map(([tech, version]) => (
+              <span
+                key={tech}
+                className="liquid-glass-pill px-2.5 py-0.5 font-mono text-[11px] text-slate-700 dark:text-slate-200"
+              >
+                {tech} {version}
+              </span>
+            ))}
+            <span className="ml-auto text-[11px] text-slate-500 dark:text-slate-400">
+              {mdxMeta.reviewedAt === null
+                ? 'Automated-qualified · Human review pending'
+                : `Last reviewed ${mdxMeta.reviewedAt}`}
+            </span>
+          </div>
+        )}
+
+        {!mdxMeta && authored && (
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link
+              href={`/workspace?lesson=${encodeURIComponent(lessonId)}&mode=practice`}
+              className="liquid-glass-btn-primary inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold"
+            >
+              <Play size={13} aria-hidden="true" />
               Open interactive lab
             </Link>
           </div>
-          <DocSection id="problem" title="The problem we are solving"><p>{authored.problem}</p></DocSection>
-          <DocSection id="objectives" title="What you will learn">
-            <ul className="list-disc space-y-1 pl-6">{authored.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul>
-          </DocSection>
-          <DocSection id="mental-model" title="Build the mental model">
-            <p>{authored.mentalSummary}</p>
-            <ol className="grid gap-3 sm:grid-cols-2">
-              {authored.mentalFlow.map((step, idx) => (
-                <li key={idx} className="rounded-xl border border-slate-200 bg-white p-3 dark:border-white/10 dark:bg-white/[0.03]">
-                  <span className="text-xs font-mono text-cyan-700 dark:text-[#7DEBFF]">Step {idx + 1}</span>
-                  <h3 className="font-bold">{step.label}</h3><p className="text-xs">{step.caption}</p>
-                </li>
+        )}
+      </header>
+
+      {(authored || mdxMeta) && <CurriculumContext lesson={lesson} catalog={accessCatalog} />}
+      {(authored || mdxMeta) && <LessonNotebook key={lessonId} lessonId={lessonId} />}
+      {(authored || mdxMeta) && <TrackConceptLab trackId={lesson.trackId} lessonId={lesson.id} />}
+
+      {!authored && !mdxMeta ? (
+        <div className="liquid-glass-card mt-7 space-y-5 rounded-[24px] p-6">
+          <DocNotice>
+            <strong>
+              {staged ? 'Authored draft — not published.' : 'Planned lesson — not published.'}
+            </strong>{' '}
+            {staged
+              ? 'The tutorial and its practice sources have been written, but their full runtime, editorial and accessibility qualification is still pending. This lesson is not yet available or completable.'
+              : 'This topic is part of the planned curriculum and does not yet have a reviewed tutorial or runnable release-qualified lab.'}
+          </DocNotice>
+          <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
+            {staged
+              ? 'The manuscript is tracked in the course development roadmap. Until release checks pass, use the official documentation below and choose an available lesson from the published curriculum.'
+              : 'For now, use the module context and the official documentation. This topic will be updated once its examples, exercises and editorial checks are complete.'}
+          </p>
+          <a
+            href={lesson.referenceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="liquid-glass-btn-secondary inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold glass-accent-text"
+          >
+            <span>Read official documentation</span>
+            <ExternalLink size={14} aria-hidden="true" />
+          </a>
+        </div>
+      ) : mdxMeta ? (
+        <LessonExperienceShell
+          lessonId={lessonId}
+          lessonTitle={mdxMeta.title}
+          estimatedMinutes={mdxMeta.estimatedMinutes}
+          edition="guided"
+        >
+          {mdxMeta.reviewedAt === null && (
+            <div className="mb-5">
+              <DocNotice>
+                <strong>Automated-qualified release.</strong> Instructor runtime, build and browser checks passed for this release candidate. Independent human editorial and accessibility review, including screen-reader review, is pending. Course completion is self-assessed, not a certification.
+              </DocNotice>
+            </div>
+          )}
+          <article aria-label="Guided lesson" className="max-w-none">
+            <LessonArticle lessonId={lessonId} />
+            {localRubric && <LocalLessonCompletion lessonId={lessonId} rubric={localRubric} />}
+          </article>
+        </LessonExperienceShell>
+      ) : authored ? (
+        <LessonExperienceShell
+          lessonId={lessonId}
+          lessonTitle={authored.headline}
+          estimatedMinutes={authored.estMinutes}
+          edition="guided"
+        >
+          <div data-lesson-flow className="min-w-0">
+            <DocSection id="problem" title="The problem we are solving">
+              <p>{authored.problem}</p>
+            </DocSection>
+
+            <DocSection id="objectives" title="What you will learn">
+              <ul className="list-disc space-y-2 pl-6 marker:text-[var(--accent)]">
+                {authored.objectives.map((objective) => (
+                  <li key={objective}>{objective}</li>
+                ))}
+              </ul>
+            </DocSection>
+
+            <DocSection id="mental-model" title="Build the mental model">
+              <p>{authored.mentalSummary}</p>
+              <ol className="grid gap-3 sm:grid-cols-2">
+                {authored.mentalFlow.map((step, idx) => (
+                  <li key={idx} className="liquid-glass-card rounded-[20px] p-4">
+                    <span className="glass-accent-pill px-2.5 py-0.5 font-mono text-[11px] font-bold">
+                      Step {idx + 1}
+                    </span>
+                    <h3 className="mt-2 font-bold text-slate-900 dark:text-slate-100">
+                      {step.label}
+                    </h3>
+                    <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
+                      {step.caption}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </DocSection>
+
+            <DocSection id="predict" title="Predict before you run">
+              <p>{authored.predictFirst.prompt}</p>
+              <details className="liquid-glass-card rounded-[20px] p-4">
+                <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                  Reveal and explain the answer
+                </summary>
+                <p className="mt-3 text-sm leading-7">{authored.predictFirst.answer}</p>
+              </details>
+            </DocSection>
+
+            <DocSection id="steps" title="Guided implementation: step by step">
+              <p>
+                Each step specifies a real file, an action and an expected outcome. Open the interactive lab to execute browser-supported code; server and database examples require their corresponding local environments.
+              </p>
+              {authored.steps.map((step, index) => (
+                <article
+                  key={step.id}
+                  className="liquid-glass-card rounded-[22px] p-4 sm:p-5"
+                >
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                    {index + 1}. {step.title}
+                  </h3>
+                  <p className="mt-2">{step.copy}</p>
+                  <InlineCodePlayground code={step.code} file={step.file} />
+                  <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] px-3.5 py-2 text-xs leading-6 text-slate-800 dark:border-emerald-400/25 dark:text-slate-200">
+                    <strong>Expected result:</strong> {step.expected}
+                  </p>
+                </article>
               ))}
-            </ol>
-          </DocSection>
-          <DocSection id="predict" title="Predict before you run">
-            <p>{authored.predictFirst.prompt}</p>
-            <details className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
-              <summary className="cursor-pointer font-semibold">Reveal and explain the answer</summary>
-              <p className="mt-3">{authored.predictFirst.answer}</p>
-            </details>
-          </DocSection>
-          <DocSection id="steps" title="Guided implementation: step by step">
-            <p>Each step specifies a real file, an action and an expected outcome. Open the interactive lab to execute browser-supported code; server and database examples require their corresponding local environments.</p>
-            {authored.steps.map((step, index) => (
-              <article key={step.id} className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                <h3 className="font-bold">{index + 1}. {step.title}</h3>
-                <p className="mt-2">{step.copy}</p>
-                <CodeBlock code={step.code} file={step.file} />
-                <p className="text-xs"><strong>Expected result:</strong> {step.expected}</p>
-              </article>
-            ))}
-          </DocSection>
-          <DocSection id="quiz" title="Knowledge check">
-            <p className="font-semibold">{authored.quiz.question}</p>
-            <ol type="A" className="list-[upper-alpha] space-y-1 pl-6">
-              {authored.quiz.choices.map((option) => <li key={option}>{option}</li>)}
-            </ol>
-            <details className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
-              <summary className="cursor-pointer font-semibold">Reveal the correct answer and explanation</summary>
-              <p className="mt-3"><strong>Correct option:</strong> {String.fromCharCode(65 + authored.quiz.answer)}. {authored.quiz.explanation}</p>
-              <p className="mt-2"><strong>Misconception:</strong> {authored.quiz.misconception.claim}</p>
-              <p className="mt-1">{authored.quiz.misconception.correction}</p>
-            </details>
-          </DocSection>
-          <DocSection id="challenge" title={`Hands-on challenge: ${authored.challenge.title}`}>
-            <p>{authored.challenge.description}</p>
-            <CodeBlock code={authored.challenge.starterCode} file="challenge-starter.tsx" />
-            <p className="font-semibold">Completion rubric</p>
-            <ul className="list-disc space-y-1 pl-6">
-              {authored.challenge.rubric.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-            <details className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
-              <summary className="cursor-pointer font-semibold">Show hint</summary><p className="mt-3">{authored.challenge.hint}</p>
-            </details>
-            <details className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
-              <summary className="cursor-pointer font-semibold">Show worked solution</summary>
-              <CodeBlock code={authored.challenge.solution} />
-            </details>
-            <p className="text-xs">This article does not automatically grade code. Use the interactive workspace for the current self-assessed lesson completion gate.</p>
-          </DocSection>
-          <DocSection id="bug-hunt" title={`Bug hunt: ${authored.bugHunt.title}`}>
-            <p><strong>Symptom:</strong> {authored.bugHunt.symptom}</p>
-            <CodeBlock code={authored.bugHunt.buggyCode} file="buggy-example.ts" />
-            <details className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
-              <summary className="cursor-pointer font-semibold">Show diagnosis and repair</summary>
-              <p className="mt-3">{authored.bugHunt.diagnosis}</p><p>{authored.bugHunt.fixNote}</p>
-            </details>
-          </DocSection>
-          <DocSection id="reflect" title="Reflect and review"><p>{authored.reflection}</p></DocSection>
-          <DocSection id="resources" title="Related references and official documentation">
-            <ul className="list-disc space-y-2 pl-6">
-              {authored.relatedReferenceIds.map((id) => (
-                <li key={id}><Link href={`/reference/${id}`} className="text-cyan-700 hover:underline dark:text-[#7DEBFF]">Reference: {id}</Link></li>
-              ))}
-              {authored.sources.map((source) => (
-                <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer" className="text-cyan-700 hover:underline dark:text-[#7DEBFF]">{source.label} (official)</a></li>
-              ))}
-            </ul>
-          </DocSection>
-          <div className="mt-8">
-            <Link href={`/workspace?lesson=${encodeURIComponent(lessonId)}&mode=practice`} className="rounded-lg bg-cyan-700 px-4 py-2 text-sm font-bold text-white hover:bg-cyan-600 dark:bg-[#00F0FF] dark:text-[#090A0F]">Practice in the interactive workspace</Link>
+            </DocSection>
+
+            <DocSection id="quiz" title="Knowledge check">
+              <p className="font-semibold text-slate-900 dark:text-slate-100">
+                {authored.quiz.question}
+              </p>
+              <ol type="A" className="list-[upper-alpha] space-y-1.5 pl-6">
+                {authored.quiz.choices.map((option) => (
+                  <li key={option}>{option}</li>
+                ))}
+              </ol>
+              <details className="liquid-glass-card rounded-[20px] p-4">
+                <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                  Reveal the correct answer and explanation
+                </summary>
+                <p className="mt-3">
+                  <strong>Correct option:</strong> {String.fromCharCode(65 + authored.quiz.answer)}.{' '}
+                  {authored.quiz.explanation}
+                </p>
+                <p className="mt-2">
+                  <strong>Misconception:</strong> {authored.quiz.misconception.claim}
+                </p>
+                <p className="mt-1">{authored.quiz.misconception.correction}</p>
+              </details>
+            </DocSection>
+
+            <DocSection
+              id="challenge"
+              title={`Hands-on challenge: ${authored.challenge.title}`}
+            >
+              <p>{authored.challenge.description}</p>
+              <InlineCodePlayground
+                code={authored.challenge.starterCode}
+                file="challenge-starter.tsx"
+              />
+              <p className="font-semibold text-slate-900 dark:text-slate-100">
+                Completion rubric
+              </p>
+              <ul className="list-disc space-y-1.5 pl-6 marker:text-[var(--accent)]">
+                {authored.challenge.rubric.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <details className="liquid-glass-card rounded-[20px] p-4">
+                <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                  Show hint
+                </summary>
+                <p className="mt-3">{authored.challenge.hint}</p>
+              </details>
+              <details className="liquid-glass-card rounded-[20px] p-4">
+                <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                  Show worked solution
+                </summary>
+                <InlineCodePlayground code={authored.challenge.solution} file="solution.tsx" />
+              </details>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                This article does not automatically grade code. Use the interactive workspace for the current self-assessed lesson completion gate.
+              </p>
+            </DocSection>
+
+            <DocSection id="bug-hunt" title={`Bug hunt: ${authored.bugHunt.title}`}>
+              <p>
+                <strong>Symptom:</strong> {authored.bugHunt.symptom}
+              </p>
+              <InlineCodePlayground
+                code={authored.bugHunt.buggyCode}
+                file="buggy-example.ts"
+              />
+              <details className="liquid-glass-card rounded-[20px] p-4">
+                <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                  Show diagnosis and repair
+                </summary>
+                <p className="mt-3">{authored.bugHunt.diagnosis}</p>
+                <p className="mt-2">{authored.bugHunt.fixNote}</p>
+              </details>
+            </DocSection>
+
+            <DocSection id="reflect" title="Reflect and review">
+              <p>{authored.reflection}</p>
+            </DocSection>
+
+            <DocSection id="resources" title="Related references and official documentation">
+              <ul className="list-disc space-y-2 pl-6">
+                {authored.relatedReferenceIds.map((id) => (
+                  <li key={id}>
+                    <Link href={`/reference/${id}`} className="glass-accent-text hover:underline">
+                      Reference: {id}
+                    </Link>
+                  </li>
+                ))}
+                {authored.sources.map((source) => (
+                  <li key={source.url}>
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="glass-accent-text hover:underline"
+                    >
+                      {source.label} (official)
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </DocSection>
+
+            <div className="mt-8">
+              <Link
+                href={`/workspace?lesson=${encodeURIComponent(lessonId)}&mode=practice`}
+                className="liquid-glass-btn-primary inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2 text-sm font-bold"
+              >
+                <Play size={14} aria-hidden="true" />
+                Practice in the interactive workspace
+              </Link>
+            </div>
           </div>
-        </>
+        </LessonExperienceShell>
       ) : null}
+
       {(authored || mdxMeta) && (neighbors.previous || neighbors.next) && (
-        <nav aria-label="Adjacent published lessons" className="mt-10 grid gap-3 border-t border-slate-200 pt-6 sm:grid-cols-2 dark:border-white/10">
-          {neighbors.previous && <Link rel="prev" href={`/learn/${neighbors.previous.id}`} className="min-w-0 break-words rounded-xl border border-slate-200 p-4 hover:border-cyan-500 dark:border-white/15">
-            <span className="block text-xs font-semibold text-cyan-700 dark:text-cyan-300">Previous available lesson</span>
-            <span className="mt-2 block text-sm font-bold">{neighbors.previous.title}</span>
-          </Link>}
-          {neighbors.next && <Link rel="next" href={`/learn/${neighbors.next.id}`} className="min-w-0 break-words rounded-xl border border-slate-200 p-4 hover:border-cyan-500 sm:col-start-2 dark:border-white/15">
-            <span className="block text-xs font-semibold text-cyan-700 dark:text-cyan-300">Next available lesson</span>
-            <span className="mt-2 block text-sm font-bold">{neighbors.next.title}</span>
-          </Link>}
+        <nav
+          aria-label="Adjacent published lessons"
+          className="mt-10 grid gap-3 border-t border-slate-900/[0.09] pt-6 sm:grid-cols-2 dark:border-white/[0.11]"
+        >
+          {neighbors.previous && (
+            <Link
+              rel="prev"
+              href={`/learn/${neighbors.previous.id}`}
+              className="liquid-glass-card group min-w-0 break-words rounded-[22px] p-4 hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)]"
+            >
+              <span className="inline-flex items-center gap-1 text-xs font-semibold glass-accent-text">
+                <ArrowLeft size={13} aria-hidden="true" />
+                Previous available lesson
+              </span>
+              <span className="mt-2 block text-sm font-bold text-slate-900 dark:text-slate-100">
+                {neighbors.previous.title}
+              </span>
+            </Link>
+          )}
+          {neighbors.next && (
+            <Link
+              rel="next"
+              href={`/learn/${neighbors.next.id}`}
+              className="liquid-glass-card group min-w-0 break-words rounded-[22px] p-4 hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)] sm:col-start-2 sm:text-right"
+            >
+              <span className="inline-flex items-center gap-1 text-xs font-semibold glass-accent-text sm:flex-row-reverse">
+                <ArrowRight size={13} aria-hidden="true" />
+                Next available lesson
+              </span>
+              <span className="mt-2 block text-sm font-bold text-slate-900 dark:text-slate-100">
+                {neighbors.next.title}
+              </span>
+            </Link>
+          )}
         </nav>
       )}
-      {(authored || mdxMeta) && <CurriculumContinuation lesson={lesson} catalog={accessCatalog} boundaryOnly />}
+
+      {(authored || mdxMeta) && (
+        <CurriculumContinuation lesson={lesson} catalog={accessCatalog} boundaryOnly />
+      )}
     </DocShell>
   );
 }

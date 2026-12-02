@@ -4,37 +4,28 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Minus, Plus, Workflow } from 'lucide-react';
 
-type AccentKey = 'cyan' | 'violet' | 'emerald';
+type AccentKey = 'accent' | 'indigo' | 'emerald';
 
 interface AccentStyle {
-  border: string;
-  bg: string;
-  text: string;
-  shadow: string;
+  active: string;
   dot: string;
 }
 
 const ACCENTS: Record<AccentKey, AccentStyle> = {
-  cyan: {
-    border: 'border-[#00F0FF]/60',
-    bg: 'bg-[#00F0FF]/10',
-    text: 'text-[#0284c7] dark:text-[#7DEBFF]',
-    shadow: 'shadow-[0_0_20px_rgba(0,240,255,0.25)]',
-    dot: '#00F0FF',
+  accent: {
+    active:
+      'border-[var(--accent-soft-border)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_6px_20px_var(--accent-soft)]',
+    dot: 'var(--accent)',
   },
-  violet: {
-    border: 'border-[#8A2BE2]/60',
-    bg: 'bg-[#8A2BE2]/10',
-    text: 'text-[#6d28d9] dark:text-[#B388FF]',
-    shadow: 'shadow-[0_0_20px_rgba(138,43,226,0.3)]',
-    dot: '#B388FF',
+  indigo: {
+    active:
+      'border-indigo-500/45 bg-indigo-500/[0.12] text-indigo-700 shadow-[0_6px_20px_rgba(99,102,241,0.18)] dark:border-indigo-400/45 dark:bg-indigo-400/[0.15] dark:text-indigo-200',
+    dot: '#6366f1',
   },
   emerald: {
-    border: 'border-[#10B981]/60',
-    bg: 'bg-[#10B981]/10',
-    text: 'text-[#047857] dark:text-[#34D399]',
-    shadow: 'shadow-[0_0_20px_rgba(16,185,129,0.25)]',
-    dot: '#34D399',
+    active:
+      'border-emerald-500/45 bg-emerald-500/[0.12] text-emerald-700 shadow-[0_6px_20px_rgba(16,185,129,0.18)] dark:border-emerald-400/45 dark:bg-emerald-400/[0.15] dark:text-emerald-300',
+    dot: '#10b981',
   },
 };
 
@@ -44,10 +35,10 @@ interface FlowNode {
 }
 
 const NODES: FlowNode[] = [
-  { label: 'Event', accent: 'cyan' },
-  { label: 'setCount()', accent: 'violet' },
-  { label: 'Render', accent: 'violet' },
-  { label: 'Commit', accent: 'cyan' },
+  { label: 'Event', accent: 'accent' },
+  { label: 'setCount()', accent: 'indigo' },
+  { label: 'Render', accent: 'indigo' },
+  { label: 'Commit', accent: 'accent' },
   { label: 'DOM', accent: 'emerald' },
 ];
 
@@ -66,10 +57,10 @@ const RESET_DELAY_MS = 1600;
 const TIMES: number[] = NODES.map((_, i) => i / (NODES.length - 1));
 
 const MICRO_LABEL =
-  'text-[10px] uppercase tracking-[0.18em] text-slate-500 font-semibold';
+  'text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400';
 
 const TRACE_BUTTON =
-  'flex h-8 items-center gap-1 rounded-lg border border-[#0284c7]/35 bg-[#0284c7]/10 px-3 py-1.5 text-xs font-medium text-[#0284c7] transition-all hover:bg-[#0284c7]/20 active:scale-95 dark:border-[#00F0FF]/30 dark:bg-[#00F0FF]/10 dark:text-[#7DEBFF] dark:hover:bg-[#00F0FF]/20 dark:hover:shadow-[0_0_18px_rgba(0,240,255,0.25)]';
+  'glass-accent-pill flex h-9 w-9 cursor-pointer items-center justify-center transition-all hover:brightness-105 active:scale-95';
 
 function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');
@@ -116,12 +107,10 @@ export default function StateFlowVisualizer({ className }: { className?: string 
     setPulse({ id: Date.now(), centers });
 
     NODES.forEach((_, i) => {
-      timers.current.push(
-        setTimeout(() => setActivePhase(i), i * STEP_MS),
-      );
+      timers.current.push(setTimeout(() => setActivePhase(i), i * STEP_MS));
     });
     timers.current.push(
-      setTimeout(() => setActivePhase(null), HOLD_MS + RESET_DELAY_MS),
+      setTimeout(() => setActivePhase(null), HOLD_MS + RESET_DELAY_MS)
     );
   };
 
@@ -135,18 +124,13 @@ export default function StateFlowVisualizer({ className }: { className?: string 
   const validPulse = pulse !== null && pulse.centers.length === NODES.length;
 
   return (
-    <div
-      className={cx(
-        'rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.03] dark:shadow-none',
-        className,
-      )}
-    >
+    <div className={cx('liquid-glass-card rounded-[24px] p-5', className)}>
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#00F0FF]/25 bg-[#00F0FF]/10">
-            <Workflow size={16} className="text-[#0284c7] dark:text-[#00F0FF]" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft)]">
+            <Workflow size={16} className="text-[var(--accent)]" aria-hidden="true" />
           </div>
-          <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             How a state update flows
           </h3>
         </div>
@@ -154,7 +138,7 @@ export default function StateFlowVisualizer({ className }: { className?: string 
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-4">
-        <div className="flex h-14 min-w-[76px] items-center justify-center rounded-xl border border-slate-200 bg-slate-900 px-4 dark:border-white/[0.08] dark:bg-black/30">
+        <div className="liquid-glass-inset flex h-14 min-w-[78px] items-center justify-center rounded-2xl px-4">
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={count}
@@ -162,8 +146,7 @@ export default function StateFlowVisualizer({ className }: { className?: string 
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -6, opacity: 0 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
-              className="text-3xl font-mono text-[#00F0FF]"
-              style={{ textShadow: '0 0 18px rgba(0,240,255,0.45)' }}
+              className="glass-accent-text font-mono text-3xl font-extrabold tabular-nums"
             >
               {count}
             </motion.span>
@@ -176,7 +159,7 @@ export default function StateFlowVisualizer({ className }: { className?: string 
             className={TRACE_BUTTON}
             aria-label="Decrement count"
           >
-            <Minus size={14} />
+            <Minus size={14} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -184,10 +167,10 @@ export default function StateFlowVisualizer({ className }: { className?: string 
             className={TRACE_BUTTON}
             aria-label="Increment count"
           >
-            <Plus size={14} />
+            <Plus size={14} aria-hidden="true" />
           </button>
         </div>
-        <span className="ml-auto hidden font-mono text-[11px] text-slate-500 sm:block">
+        <span className="ml-auto hidden font-mono text-[11px] text-slate-500 sm:block dark:text-slate-400">
           {'// click to trace the flow'}
         </span>
       </div>
@@ -201,7 +184,7 @@ export default function StateFlowVisualizer({ className }: { className?: string 
               return (
                 <Fragment key={node.label}>
                   {i > 0 && (
-                    <div className="h-px min-w-[10px] flex-1 bg-gradient-to-r from-slate-200 via-slate-300 to-slate-200 dark:from-white/[0.05] dark:via-white/[0.14] dark:to-white/[0.05]" />
+                    <div className="h-px min-w-[10px] flex-1 bg-gradient-to-r from-slate-900/[0.08] via-slate-900/[0.2] to-slate-900/[0.08] dark:from-white/[0.06] dark:via-white/[0.18] dark:to-white/[0.06]" />
                   )}
                   <motion.div
                     ref={(el) => {
@@ -210,10 +193,10 @@ export default function StateFlowVisualizer({ className }: { className?: string 
                     animate={{ scale: active ? 1.05 : 1 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 26 }}
                     className={cx(
-                      'relative z-10 shrink-0 rounded-xl border px-2 py-2 font-mono text-[11px] whitespace-nowrap transition-[border-color,background-color,color,box-shadow] duration-300',
+                      'relative z-10 shrink-0 rounded-xl border px-2.5 py-2 font-mono text-[11px] font-semibold whitespace-nowrap transition-[border-color,background-color,color,box-shadow] duration-300',
                       active
-                        ? cx(accent.border, accent.bg, accent.text, accent.shadow)
-                        : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-slate-400',
+                        ? accent.active
+                        : 'border-slate-900/[0.08] bg-slate-900/[0.03] text-slate-600 dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-slate-300'
                     )}
                   >
                     {node.label}
@@ -226,12 +209,12 @@ export default function StateFlowVisualizer({ className }: { className?: string 
           {validPulse && pulse && (
             <motion.div
               key={pulse.id}
-              className="pointer-events-none absolute left-0 top-1/2 z-20 h-2 w-2 rounded-full bg-[#7DEBFF]"
+              className="pointer-events-none absolute left-0 top-1/2 z-20 h-2.5 w-2.5 rounded-full"
               style={{
                 x: '-50%',
                 y: '-50%',
-                boxShadow:
-                  '0 0 10px rgba(125,235,255,0.9), 0 0 26px rgba(0,240,255,0.45)',
+                background: 'var(--accent)',
+                boxShadow: '0 0 12px var(--accent-ring)',
               }}
               initial={{ left: pulse.centers[0], opacity: 1 }}
               animate={{ left: pulse.centers, opacity: [1, 1, 0] }}
@@ -260,7 +243,7 @@ export default function StateFlowVisualizer({ className }: { className?: string 
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.18 }}
-                className="font-mono text-[11px] text-slate-500"
+                className="font-mono text-[11px] text-slate-500 dark:text-slate-400"
               >
                 Trigger +1 or -1 to trace the update path
               </motion.span>
@@ -280,7 +263,7 @@ export default function StateFlowVisualizer({ className }: { className?: string 
                     boxShadow: `0 0 8px ${ACCENTS[NODES[activePhase].accent].dot}`,
                   }}
                 />
-                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-200">
                   {CAPTIONS[activePhase]}
                 </span>
               </motion.div>

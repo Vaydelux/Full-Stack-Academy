@@ -2,9 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { MDX_METADATA } from '@/lib/academy/published';
-import { useWorkspaceCatalog,useWorkspaceCourse,useWorkspaceLessonNavigation } from './WorkspaceCourseContext';
 import {
+  ArrowRight,
   ArrowUpRight,
   BookOpen,
   Bug,
@@ -38,8 +37,15 @@ import {
   summary,
   trackMap,
 } from '@/lib/academy/curriculum';
+import { MDX_METADATA } from '@/lib/academy/published';
 import { useAcademy } from '@/lib/academy/store';
+import { useAcademyUI } from '@/lib/academy/ui-store';
 import type { AuthoredLesson, CurriculumLesson, ReferenceSubject } from '@/lib/academy/types';
+import {
+  useWorkspaceCatalog,
+  useWorkspaceCourse,
+  useWorkspaceLessonNavigation,
+} from './WorkspaceCourseContext';
 import {
   LifecycleVisualizer,
   PipelineVisualizer,
@@ -47,7 +53,7 @@ import {
 } from './visualizers';
 
 /* ------------------------------------------------------------------ */
-/* Shared UI primitives                                                */
+/* Shared Liquid Glass UI primitives                                   */
 /* ------------------------------------------------------------------ */
 
 function CodeCard({
@@ -76,36 +82,40 @@ function CodeCard({
   };
 
   return (
-    <div className="my-3 overflow-hidden rounded-xl border border-slate-700/80 bg-[#0B0D14] shadow-md">
-      <div className="flex items-center gap-2 border-b border-white/[0.08] bg-white/[0.03] px-3 py-2">
-        <span className="font-mono text-[11px] text-slate-300">{file}</span>
-        <div className="ml-auto flex items-center gap-1.5">
+    <div className="liquid-glass-code my-3 overflow-hidden rounded-2xl">
+      <div className="flex items-center gap-2 border-b border-white/[0.08] bg-white/[0.03] px-3.5 py-2">
+        <span className="truncate font-mono text-[11px] font-medium text-slate-300">{file}</span>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           {onJumpStep && (
             <button
               type="button"
               onClick={onJumpStep}
-              className="flex items-center gap-1 rounded-md border border-[#8A2BE2]/40 bg-[#8A2BE2]/15 px-2 py-0.5 text-[10px] font-semibold text-[#C9A0FF] hover:bg-[#8A2BE2]/25"
+              className="flex cursor-pointer items-center gap-1 rounded-full border border-indigo-400/35 bg-indigo-400/15 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-200 transition-colors hover:bg-indigo-400/25"
             >
-              <Play className="h-2.5 w-2.5" />
+              <Play className="h-2.5 w-2.5" aria-hidden="true" />
               Step
             </button>
           )}
           {loadLessonId && (
-          <button
-            type="button"
-            onClick={() => loadSnippet(code, file, loadLessonId)}
-            className="flex items-center gap-1 rounded-md border border-[#00F0FF]/30 bg-[#00F0FF]/10 px-2 py-0.5 text-[10px] font-semibold text-[#7DEBFF] hover:bg-[#00F0FF]/20"
-          >
-            Load in Editor
-            <ArrowUpRight className="h-2.5 w-2.5" />
-          </button>
+            <button
+              type="button"
+              onClick={() => loadSnippet(code, file, loadLessonId)}
+              className="flex cursor-pointer items-center gap-1 rounded-full border border-sky-400/35 bg-sky-400/15 px-2.5 py-0.5 text-[10px] font-semibold text-sky-200 transition-colors hover:bg-sky-400/25"
+            >
+              Load in Editor
+              <ArrowUpRight className="h-2.5 w-2.5" aria-hidden="true" />
+            </button>
           )}
           <button
             type="button"
             onClick={copy}
-            className="flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-slate-300 hover:bg-white/10"
+            className="flex cursor-pointer items-center gap-1 rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-0.5 text-[10px] font-medium text-slate-200 transition-colors hover:bg-white/[0.12]"
           >
-            {copied ? <Check className="h-2.5 w-2.5 text-emerald-400" /> : <Copy className="h-2.5 w-2.5" />}
+            {copied ? (
+              <Check className="h-2.5 w-2.5 text-emerald-400" aria-hidden="true" />
+            ) : (
+              <Copy className="h-2.5 w-2.5" aria-hidden="true" />
+            )}
             {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
@@ -128,15 +138,23 @@ function Callout({
 }) {
   const styles =
     tone === 'warn'
-      ? 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-100'
+      ? 'border-amber-500/30 bg-amber-500/[0.09] text-amber-950 dark:border-amber-400/30 dark:bg-amber-400/[0.1] dark:text-amber-100'
       : tone === 'tip'
-        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100'
-        : 'border-[#0284c7]/35 bg-[#0284c7]/[0.08] text-slate-800 dark:border-[#00F0FF]/30 dark:bg-[#00F0FF]/[0.06] dark:text-slate-200';
+        ? 'border-emerald-500/30 bg-emerald-500/[0.09] text-emerald-950 dark:border-emerald-400/30 dark:bg-emerald-400/[0.1] dark:text-emerald-100'
+        : 'border-[var(--accent-soft-border)] bg-[var(--accent-soft)] text-slate-800 dark:text-slate-100';
+  const iconTone =
+    tone === 'warn'
+      ? 'text-amber-600 dark:text-amber-400'
+      : tone === 'tip'
+        ? 'text-emerald-600 dark:text-emerald-400'
+        : 'text-[var(--accent)]';
   const Icon = tone === 'warn' ? TriangleAlert : tone === 'tip' ? Lightbulb : Sparkles;
 
   return (
-    <div className={`my-4 flex gap-3 rounded-xl border p-3.5 text-xs leading-relaxed ${styles}`}>
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" />
+    <div
+      className={`my-4 flex gap-3 rounded-2xl border p-4 text-xs leading-relaxed backdrop-blur-md ${styles}`}
+    >
+      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconTone}`} aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <div className="font-bold">{title}</div>
         <div className="mt-1 opacity-90">{children}</div>
@@ -151,7 +169,7 @@ function Callout({
 
 function OverviewView() {
   const selectLesson = useWorkspaceLessonNavigation();
-  const {coverage}=useWorkspaceCourse();
+  const { coverage } = useWorkspaceCourse();
   const selectReference = useAcademy((s) => s.selectReference);
   const setActiveView = useAcademy((s) => s.setActiveView);
   const setSidebarTab = useAcademy((s) => s.setSidebarTab);
@@ -159,13 +177,13 @@ function OverviewView() {
   return (
     <div className="space-y-6 pb-16">
       <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#0284c7] dark:text-[#00F0FF]">
+        <div className="glass-accent-text text-[10px] font-bold uppercase tracking-[0.2em]">
           FULL-STACK ENGINEERING ACADEMY · COURSE V1
         </div>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
           Full-stack engineering learning path
         </h1>
-        <p className="mt-2 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="mt-2 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
           A content-first, decision-driven engineering academy modeled around explicit mental models, runnable labs, bug hunts, and a separate API reference encyclopedia.
         </p>
       </div>
@@ -178,20 +196,27 @@ function OverviewView() {
           { value: coverage.available, label: 'Available lesson topics' },
           { value: summary.referenceSubjects, label: 'Indexed reference subjects' },
         ].map((item) => (
-          <div
-            key={item.label}
-            className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-white/[0.08] dark:bg-white/[0.03]"
-          >
-            <div className="font-mono text-2xl font-extrabold text-slate-900 dark:text-[#7DEBFF]">
+          <div key={item.label} className="liquid-glass-card rounded-2xl p-4">
+            <div className="glass-accent-text font-mono text-2xl font-extrabold tabular-nums">
               {item.value}
             </div>
-            <div className="mt-0.5 text-[11px] text-slate-500">{item.label}</div>
+            <div className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {item.label}
+            </div>
           </div>
         ))}
       </div>
 
       <Callout tone="info" title="All course topics available">
-        {coverage.guided} guided lessons and {coverage.reading} independent-study lessons. Guided completion requires the existing assessment checks; independent-study marks record personal learning. <Link href="/learn" className="font-semibold underline">Browse the complete course</Link> or <Link href="/learn/reading/supplements" className="font-semibold underline">open supplementary practice</Link>.
+        {coverage.guided} guided lessons and {coverage.reading} independent-study lessons. Guided completion requires the existing assessment checks; independent-study marks record personal learning.{' '}
+        <Link href="/learn" className="glass-accent-text font-semibold underline">
+          Browse the complete course
+        </Link>{' '}
+        or{' '}
+        <Link href="/learn/reading/supplements" className="glass-accent-text font-semibold underline">
+          open supplementary practice
+        </Link>
+        .
       </Callout>
 
       {/* 8 Track Groups */}
@@ -199,24 +224,26 @@ function OverviewView() {
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
           How the course is organized
         </h2>
-        <div className="mt-2.5 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.02]">
+        <div className="liquid-glass-card mt-2.5 overflow-hidden rounded-2xl">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 dark:border-white/[0.08] dark:bg-white/[0.03]">
+            <thead className="border-b border-slate-900/[0.08] bg-slate-900/[0.03] text-[10px] uppercase tracking-wider text-slate-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-400">
               <tr>
-                <th className="px-3 py-2">Track group</th>
-                <th className="px-3 py-2">Main subjects</th>
+                <th className="px-3.5 py-2.5">Track group</th>
+                <th className="px-3.5 py-2.5">Main subjects</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+            <tbody className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
               {TRACK_GROUPS.map((grp) => (
                 <tr key={grp.id}>
-                  <td className="px-3 py-2 align-top font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="px-3.5 py-2.5 align-top font-semibold text-slate-800 dark:text-slate-100">
                     {grp.name}
-                    <div className="mt-0.5 font-mono text-[10px] text-slate-400">
+                    <div className="mt-0.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
                       Tracks {grp.trackIds[0]}–{grp.trackIds[grp.trackIds.length - 1]}
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{grp.subjects}</td>
+                  <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300">
+                    {grp.subjects}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -226,14 +253,14 @@ function OverviewView() {
 
       {/* 4 Sample Lessons */}
       <section>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
             Interactive practice workspace
           </h2>
           <button
             type="button"
             onClick={() => setActiveView('arena')}
-            className="text-[11px] font-semibold text-[#6d28d9] hover:underline dark:text-[#C9A0FF]"
+            className="cursor-pointer text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-300"
           >
             Open Bug Hunt Arena →
           </button>
@@ -246,42 +273,44 @@ function OverviewView() {
                 key={id}
                 type="button"
                 onClick={() => selectLesson(id)}
-                className="rounded-xl border border-slate-200 bg-white p-3.5 text-left transition-colors hover:border-[#0284c7]/50 dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-[#00F0FF]/40"
+                className="liquid-glass-card group cursor-pointer rounded-2xl p-4 text-left hover:-translate-y-0.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-bold text-[#0284c7] dark:text-[#7DEBFF]">
+                  <span className="glass-accent-text font-mono text-[10px] font-bold">
                     {lesson.id} · {lesson.level}
                   </span>
-                  <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 dark:text-[#6EE7B7]">
+                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/[0.11] px-2 py-0.5 text-[9px] font-bold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/[0.12] dark:text-emerald-300">
                     Interactive sample
                   </span>
                 </div>
-                <div className="mt-1 text-xs font-bold text-slate-900 dark:text-slate-100">
+                <div className="mt-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
                   {lesson.headline}
                 </div>
-                <div className="mt-0.5 text-[11px] text-slate-500">{lesson.subtitle}</div>
+                <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  {lesson.subtitle}
+                </div>
               </button>
             );
           })}
         </div>
       </section>
 
-      {/* 4 Reference Drafts */}
+      {/* Reference Highlights */}
       <section>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
             Reference library highlights
           </h2>
           <button
             type="button"
             onClick={() => setSidebarTab('reference')}
-            className="text-[11px] font-semibold text-[#0284c7] hover:underline dark:text-[#7DEBFF]"
+            className="glass-accent-text cursor-pointer text-[11px] font-semibold hover:underline"
           >
             Browse 303 subjects →
           </button>
         </div>
-        <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-          {AUTHORED_REFERENCES.slice(0,8).map((ref) => {
+        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+          {AUTHORED_REFERENCES.slice(0, 8).map((ref) => {
             const indexEntry = referenceMap.get(ref.id) ?? {
               id: ref.id,
               category: ref.matchCategories[0],
@@ -292,9 +321,9 @@ function OverviewView() {
                 key={ref.id}
                 type="button"
                 onClick={() => selectReference(indexEntry.id)}
-                className="rounded-xl border border-slate-200 bg-white p-3 text-left transition-colors hover:border-[#8A2BE2]/50 dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-[#8A2BE2]/50"
+                className="liquid-glass-card cursor-pointer rounded-2xl p-3.5 text-left hover:-translate-y-0.5"
               >
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#6d28d9] dark:text-[#C9A0FF]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">
                   {ref.category}
                 </div>
                 <div className="mt-1 text-xs font-bold text-slate-900 dark:text-slate-100">
@@ -308,37 +337,34 @@ function OverviewView() {
 
       {/* Master Documents */}
       <section>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
             Additional specification documents
           </h2>
           <button
             type="button"
             onClick={() => setActiveView('capstone')}
-            className="text-[11px] font-semibold text-emerald-700 hover:underline dark:text-[#6EE7B7]"
+            className="cursor-pointer text-[11px] font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
           >
             View 13 Capstone Milestones →
           </button>
         </div>
         <div className="mt-2.5 grid gap-2.5">
           {MASTER_DOCUMENTS.map((doc) => (
-            <div
-              key={doc.id}
-              className="rounded-xl border border-slate-200 bg-white p-3 dark:border-white/[0.08] dark:bg-white/[0.02]"
-            >
+            <div key={doc.id} className="liquid-glass-card rounded-2xl p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-                  <FileText className="h-3.5 w-3.5 text-[#0284c7] dark:text-[#00F0FF]" />
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100">
+                  <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                   {doc.title}
                 </div>
-                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-white/5 dark:text-slate-400">
+                <code className="liquid-glass-inset shrink-0 rounded-lg px-2 py-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-300">
                   {doc.fileName}
                 </code>
               </div>
-              <div className="mt-1 text-[10px] font-semibold text-[#6d28d9] dark:text-[#C9A0FF]">
+              <div className="mt-1 text-[10px] font-semibold text-indigo-600 dark:text-indigo-300">
                 {doc.scope}
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
                 {doc.summary}
               </p>
             </div>
@@ -379,31 +405,32 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
   const completed = Boolean(progress.complete[lesson.id]);
 
   const idx = AUTHORED_LESSON_IDS.indexOf(lesson.id as (typeof AUTHORED_LESSON_IDS)[number]);
-  const prevId = AUTHORED_LESSON_IDS[(idx + AUTHORED_LESSON_IDS.length - 1) % AUTHORED_LESSON_IDS.length];
+  const prevId =
+    AUTHORED_LESSON_IDS[(idx + AUTHORED_LESSON_IDS.length - 1) % AUTHORED_LESSON_IDS.length];
   const nextId = AUTHORED_LESSON_IDS[(idx + 1) % AUTHORED_LESSON_IDS.length];
 
   return (
     <div className="space-y-6 pb-16">
       {/* Hero */}
-      <div className="border-b border-slate-200 pb-5 dark:border-white/[0.06]">
-        <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#0284c7] dark:text-[#00F0FF]">
-          <span>{catalogEntry?.track}</span>
+      <div className="border-b border-slate-900/[0.08] pb-5 dark:border-white/[0.08]">
+        <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em]">
+          <span className="glass-accent-text">{catalogEntry?.track}</span>
           <span className="text-slate-400">/</span>
-          <span className="text-slate-500">{catalogEntry?.module}</span>
+          <span className="text-slate-500 dark:text-slate-400">{catalogEntry?.module}</span>
         </div>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
           {lesson.headline}
         </h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
           {lesson.subtitle}
         </p>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
           <span>{lesson.estMinutes} min estimate</span>
           <span>·</span>
           <span>{lesson.level}</span>
           <span>·</span>
-          <span className="rounded border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-[#6EE7B7]">
+          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/[0.11] px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/[0.12] dark:text-emerald-300">
             {lesson.stackBadge}
           </span>
         </div>
@@ -416,23 +443,29 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
               useAcademy.getState().setMobileTab('editor');
               play();
             }}
-            className="flex items-center gap-1.5 rounded-lg border border-[#0284c7]/40 bg-[#0284c7]/12 px-3 py-1.5 text-xs font-semibold text-[#0284c7] hover:bg-[#0284c7]/20 dark:border-[#00F0FF]/35 dark:bg-[#00F0FF]/12 dark:text-[#7DEBFF]"
+            className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
           >
-            <Play className="h-3.5 w-3.5" />
+            <Play className="h-3.5 w-3.5" aria-hidden="true" />
             Play timeline walkthrough
           </button>
         </div>
       </div>
 
       {/* Learning outcomes */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.02]">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+      <section className="liquid-glass-card rounded-2xl p-4">
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
           What you&apos;ll learn
         </h2>
-        <ul className="mt-2.5 space-y-1.5">
+        <ul className="mt-2.5 space-y-2">
           {lesson.objectives.map((obj) => (
-            <li key={obj} className="flex items-start gap-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+            <li
+              key={obj}
+              className="flex items-start gap-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200"
+            >
+              <CheckCircle2
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400"
+                aria-hidden="true"
+              />
               <span>{obj}</span>
             </li>
           ))}
@@ -450,7 +483,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
       </section>
 
       {/* 2. Mental model + visualizers */}
-      <section className="space-y-3">
+      <section className="space-y-3.5">
         <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
           The mental model
         </h2>
@@ -463,25 +496,25 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
       </section>
 
       {/* 3. Predict first */}
-      <section className="rounded-xl border border-[#8A2BE2]/30 bg-[#8A2BE2]/[0.06] p-4">
+      <section className="rounded-2xl border border-indigo-500/25 bg-indigo-500/[0.07] p-4 backdrop-blur-md dark:border-indigo-400/25 dark:bg-indigo-400/[0.09]">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#6d28d9] dark:text-[#C9A0FF]">
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-700 dark:text-indigo-300">
             Predict first
           </span>
           <button
             type="button"
             onClick={() => setPredictOpen(!predictOpen)}
-            className="flex items-center gap-1 rounded-md border border-[#8A2BE2]/35 px-2 py-0.5 text-[11px] font-semibold text-[#6d28d9] dark:text-[#C9A0FF]"
+            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/[0.1] px-2.5 py-1 text-[11px] font-semibold text-indigo-700 transition-colors hover:bg-indigo-500/[0.18] dark:border-indigo-400/30 dark:bg-indigo-400/[0.12] dark:text-indigo-200"
           >
-            <Eye className="h-3 w-3" />
+            <Eye className="h-3 w-3" aria-hidden="true" />
             {predictOpen ? 'Hide reasoning' : 'Check prediction'}
           </button>
         </div>
-        <p className="mt-2 text-xs font-medium leading-relaxed text-slate-800 dark:text-slate-200">
+        <p className="mt-2 text-xs font-medium leading-relaxed text-slate-800 dark:text-slate-100">
           {lesson.predictFirst.prompt}
         </p>
         {predictOpen && (
-          <p className="mt-2 border-t border-[#8A2BE2]/20 pt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+          <p className="mt-2.5 border-t border-indigo-500/20 pt-2.5 text-xs leading-relaxed text-slate-700 dark:border-indigo-400/20 dark:text-slate-200">
             {lesson.predictFirst.answer}
           </p>
         )}
@@ -492,23 +525,27 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
         <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
           Step-by-step implementation
         </h2>
-        <div className="mt-3 space-y-5 border-l-2 border-slate-200 pl-4 dark:border-white/[0.1]">
+        <div className="mt-3 space-y-5 border-l-2 border-[var(--accent-soft-border)] pl-4">
           {lesson.steps.map((step, i) => (
             <div key={step.id} className="relative">
               <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
                 Step {i + 1} · {step.title}
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 {step.copy}
               </p>
               <CodeCard
                 code={step.code}
                 file={step.file}
                 loadLessonId={lesson.id}
-                onJumpStep={() => { applyStep(step.id); useAcademy.getState().setMobileTab('editor'); }}
+                onJumpStep={() => {
+                  applyStep(step.id);
+                  useAcademy.getState().setMobileTab('editor');
+                }}
               />
-              <p className="text-[11px] text-slate-500">
-                <strong className="text-slate-700 dark:text-slate-300">Expected:</strong> {step.expected}
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <strong className="text-slate-700 dark:text-slate-200">Expected:</strong>{' '}
+                {step.expected}
               </p>
             </div>
           ))}
@@ -516,8 +553,8 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
       </section>
 
       {/* 5. Knowledge check */}
-      <section className="rounded-xl border border-[#8A2BE2]/30 bg-white p-4 dark:bg-[#8A2BE2]/[0.05]">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-[#6d28d9] dark:text-[#C9A0FF]">
+      <section className="liquid-glass-card rounded-2xl p-4">
+        <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600 dark:text-indigo-300">
           Knowledge check
         </div>
         <h3 className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -533,32 +570,42 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
                 type="button"
                 onClick={() => {
                   setPickedQuiz(i);
-                  if (i === lesson.quiz.answer) markQuizPassed(lesson.id);
+                  if (i === lesson.quiz.answer) {
+                    const alreadyPassed = Boolean(useAcademy.getState().progress.quizzes[lesson.id]);
+                    markQuizPassed(lesson.id);
+                    if (!alreadyPassed) {
+                      useAcademyUI.getState().recordStudyAction('Knowledge check passed');
+                    }
+                  }
                 }}
-                className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
+                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all ${
                   isPicked && isCorrect
-                    ? 'border-emerald-500/60 bg-emerald-500/12 text-emerald-800 dark:text-[#6EE7B7]'
+                    ? 'border-emerald-500/45 bg-emerald-500/[0.12] text-emerald-900 dark:border-emerald-400/45 dark:bg-emerald-400/[0.14] dark:text-emerald-200'
                     : isPicked && !isCorrect
-                      ? 'border-rose-500/60 bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-[#8A2BE2]/40 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-slate-300'
+                      ? 'border-rose-500/45 bg-rose-500/[0.11] text-rose-800 dark:border-rose-400/45 dark:bg-rose-400/[0.14] dark:text-rose-200'
+                      : 'border-slate-900/[0.08] bg-slate-900/[0.03] text-slate-700 hover:border-indigo-500/35 hover:bg-indigo-500/[0.05] dark:border-white/[0.09] dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-indigo-400/35'
                 }`}
               >
                 <span className="font-mono text-[10px] font-bold">
                   {String.fromCharCode(65 + i)}
                 </span>
                 <span className="flex-1">{choice}</span>
-                {isPicked && isCorrect && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
-                {isPicked && !isCorrect && <XCircle className="h-4 w-4 text-rose-500" />}
+                {isPicked && isCorrect && (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
+                )}
+                {isPicked && !isCorrect && (
+                  <XCircle className="h-4 w-4 shrink-0 text-rose-500" aria-hidden="true" />
+                )}
               </button>
             );
           })}
         </div>
 
         {(quizPassed || pickedQuiz !== null) && (
-          <div className="mt-3 border-t border-slate-200 pt-2.5 text-xs leading-relaxed text-slate-600 dark:border-white/[0.08] dark:text-slate-300">
+          <div className="mt-3 border-t border-slate-900/[0.08] pt-2.5 text-xs leading-relaxed text-slate-600 dark:border-white/[0.08] dark:text-slate-300">
             {quizPassed || pickedQuiz === lesson.quiz.answer ? (
               <p>
-                <strong className="text-emerald-600 dark:text-[#6EE7B7]">Correct. </strong>
+                <strong className="text-emerald-600 dark:text-emerald-300">Correct. </strong>
                 {lesson.quiz.explanation}
               </p>
             ) : (
@@ -569,47 +616,49 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
           </div>
         )}
 
-        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px] dark:border-white/[0.06] dark:bg-black/25">
-          <div className="font-bold text-slate-700 dark:text-slate-200">
+        <div className="liquid-glass-inset mt-3 rounded-xl p-3 text-[11px]">
+          <div className="font-bold text-slate-800 dark:text-slate-100">
             Common misconception: {lesson.quiz.misconception.claim}
           </div>
-          <p className="mt-1 text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-slate-600 dark:text-slate-300">
             {lesson.quiz.misconception.correction}
           </p>
         </div>
       </section>
 
       {/* 6. Guided challenge */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.02]">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-[#0284c7] dark:text-[#7DEBFF]">
+      <section className="liquid-glass-card rounded-2xl p-4">
+        <div className="glass-accent-text text-[10px] font-bold uppercase tracking-[0.16em]">
           Guided challenge (self-assessed)
         </div>
         <h3 className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
           {lesson.challenge.title}
         </h3>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
           {lesson.challenge.description}
         </p>
 
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => loadSnippet(lesson.challenge.starterCode, `${lesson.id} starter`, lesson.id)}
-            className="rounded-lg border border-[#0284c7]/35 bg-[#0284c7]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#0284c7] dark:border-[#00F0FF]/35 dark:bg-[#00F0FF]/10 dark:text-[#7DEBFF]"
+            onClick={() =>
+              loadSnippet(lesson.challenge.starterCode, `${lesson.id} starter`, lesson.id)
+            }
+            className="glass-accent-pill cursor-pointer px-3 py-1.5 text-[11px] font-semibold transition-transform active:scale-95"
           >
             Load starter into editor
           </button>
           <button
             type="button"
             onClick={() => setHintOpen(!hintOpen)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300"
+            className="liquid-glass-btn-secondary cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold"
           >
             {hintOpen ? 'Hide hint' : 'Show hint'}
           </button>
           <button
             type="button"
             onClick={() => setSolutionOpen(!solutionOpen)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300"
+            className="liquid-glass-btn-secondary cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold"
           >
             {solutionOpen ? 'Hide model solution' : 'Show model solution'}
           </button>
@@ -622,24 +671,31 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
         )}
 
         {solutionOpen && (
-          <CodeCard code={lesson.challenge.solution} file="model-solution.tsx" loadLessonId={lesson.id} />
+          <CodeCard
+            code={lesson.challenge.solution}
+            file="model-solution.tsx"
+            loadLessonId={lesson.id}
+          />
         )}
 
         <div className="mt-4">
-          <div className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+          <div className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
             Self-assessed rubric
           </div>
-          <p className="mt-0.5 text-[10px] text-slate-500">
+          <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
             Honest self-check only; automated CLI grading will run in downloadable starter repos.
           </p>
-          <div className="mt-2 space-y-2">
+          <div className="mt-2.5 space-y-2">
             {lesson.challenge.rubric.map((item, i) => (
-              <label key={item} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
+              <label
+                key={item}
+                className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-700 dark:text-slate-200"
+              >
                 <input
                   type="checkbox"
                   checked={checkedIndices.includes(i)}
                   onChange={() => toggleRubricItem(lesson.id, i)}
-                  className="mt-0.5 accent-[#00F0FF]"
+                  className="mt-0.5 h-3.5 w-3.5 rounded accent-[var(--accent)]"
                 />
                 <span>{item}</span>
               </label>
@@ -649,40 +705,42 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
       </section>
 
       {/* 7. Bug Hunt */}
-      <section className="rounded-xl border border-amber-500/35 bg-amber-500/[0.07] p-4">
-        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-          <Bug className="h-3.5 w-3.5" />
+      <section className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] p-4 backdrop-blur-md dark:border-amber-400/25 dark:bg-amber-400/[0.09]">
+        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-800 dark:text-amber-300">
+          <Bug className="h-3.5 w-3.5" aria-hidden="true" />
           Bug Hunt
         </div>
         <h3 className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
           {lesson.bugHunt.title}
         </h3>
-        <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+        <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
           {lesson.bugHunt.symptom}
         </p>
 
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => loadSnippet(lesson.bugHunt.buggyCode, `${lesson.id} bug hunt`, lesson.id)}
-            className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200"
+            onClick={() =>
+              loadSnippet(lesson.bugHunt.buggyCode, `${lesson.id} bug hunt`, lesson.id)
+            }
+            className="cursor-pointer rounded-full border border-amber-500/35 bg-amber-500/[0.15] px-3 py-1.5 text-[11px] font-semibold text-amber-900 transition-colors hover:bg-amber-500/[0.24] dark:border-amber-400/35 dark:bg-amber-400/[0.16] dark:text-amber-200"
           >
             Load defect into editor
           </button>
           <button
             type="button"
             onClick={() => setBugOpen(!bugOpen)}
-            className="rounded-lg border border-slate-300 bg-white/80 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 dark:border-white/15 dark:bg-black/30 dark:text-slate-200"
+            className="liquid-glass-btn-secondary cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold"
           >
             {bugOpen ? 'Hide diagnosis' : 'Reveal diagnosis'}
           </button>
         </div>
 
         {bugOpen && (
-          <div className="mt-3 border-t border-amber-500/25 pt-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+          <div className="mt-3 border-t border-amber-500/25 pt-2.5 text-xs leading-relaxed text-slate-800 dark:border-amber-400/25 dark:text-slate-200">
             <strong>What went wrong: </strong>
             {lesson.bugHunt.diagnosis}
-            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
               {lesson.bugHunt.fixNote}
             </p>
           </div>
@@ -692,7 +750,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
       {/* 8. Reflection */}
       <section>
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Reflection</h2>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
           {lesson.reflection}
         </p>
         <textarea
@@ -701,12 +759,12 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
           onChange={(e) => setReflection(lesson.id, e.target.value)}
           placeholder="Write your reasoning—what changed, why it is safer, and when you wouldn't use it..."
           aria-label="Lesson reflection"
-          className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-800 outline-none focus:border-[#0284c7] dark:border-white/[0.1] dark:bg-black/30 dark:text-slate-200"
+          className="liquid-glass-input mt-2.5 w-full rounded-2xl p-3 text-xs leading-relaxed"
         />
       </section>
 
       {/* 9. Official references */}
-      <section className="space-y-2">
+      <section className="space-y-2.5">
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
           References &amp; related encyclopedia entries
         </h2>
@@ -717,10 +775,10 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
               href={src.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-[#0284c7]/50 dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-slate-200"
+              className="liquid-glass-card flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-800 dark:text-slate-100"
             >
               <span>{src.label}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
             </a>
           ))}
         </div>
@@ -735,9 +793,9 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
                   key={refId}
                   type="button"
                   onClick={() => selectReference(refId)}
-                  className="flex items-center gap-1 rounded-md border border-[#8A2BE2]/35 bg-[#8A2BE2]/10 px-2 py-1 text-[11px] font-medium text-[#6d28d9] dark:text-[#C9A0FF]"
+                  className="flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/[0.1] px-3 py-1 text-[11px] font-semibold text-indigo-700 transition-colors hover:bg-indigo-500/[0.18] dark:border-indigo-400/30 dark:bg-indigo-400/[0.12] dark:text-indigo-200"
                 >
-                  <BookOpen className="h-3 w-3" />
+                  <BookOpen className="h-3 w-3" aria-hidden="true" />
                   Ref: {r.title}
                 </button>
               );
@@ -747,23 +805,26 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
       </section>
 
       {/* 10. Completion gate */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.03]">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+      <section className="liquid-glass-card rounded-2xl p-4">
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
           Completion gate
         </h3>
-        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
           {completed
             ? 'Marked complete in this browser preview.'
             : quizPassed && allRubricChecked
               ? 'Knowledge check passed and rubric self-assessed. Ready to mark this sample complete.'
               : 'Pass the knowledge check and check every rubric item before marking complete.'}
         </p>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             disabled={!quizPassed || !allRubricChecked || completed}
-            onClick={() => markLessonComplete(lesson.id)}
-            className="rounded-lg bg-[#0284c7] px-3.5 py-2 text-xs font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#00F0FF] dark:text-[#090A0F]"
+            onClick={() => {
+              markLessonComplete(lesson.id);
+              useAcademyUI.getState().recordStudyAction(`Completed ${lesson.id}`);
+            }}
+            className="liquid-glass-btn-primary cursor-pointer rounded-full px-4 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40"
           >
             {completed ? '✓ Sample lesson complete' : 'Mark sample lesson complete'}
           </button>
@@ -772,14 +833,14 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
             <button
               type="button"
               onClick={() => selectLesson(prevId)}
-              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-white/[0.1] dark:text-slate-300 dark:hover:bg-white/[0.05]"
+              className="liquid-glass-btn-secondary cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold"
             >
               ← Prev sample
             </button>
             <button
               type="button"
               onClick={() => selectLesson(nextId)}
-              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-white/[0.1] dark:text-slate-300 dark:hover:bg-white/[0.05]"
+              className="liquid-glass-btn-secondary cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold"
             >
               Next sample →
             </button>
@@ -791,30 +852,89 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* View 3: Planned Topic (Honest non-authored state)                   */
+/* View 3: Reading / Published / Planned Topic                         */
 /* ------------------------------------------------------------------ */
 
 function PlannedLessonView({ entry }: { entry: CurriculumLesson }) {
-  const {access}=useWorkspaceCatalog();
+  const { access } = useWorkspaceCatalog();
   const selectLesson = useWorkspaceLessonNavigation();
   const setActiveView = useAcademy((s) => s.setActiveView);
   const mod = moduleMap.get(entry.moduleId);
   const track = trackMap.get(entry.trackId);
   const published = MDX_METADATA.get(entry.id);
-  if(access.get(entry.id)==='reading')return <article className="space-y-5 pb-16"><p className="text-sm text-slate-500">{entry.track} / {entry.module} · Independent study</p><h1 className="text-3xl font-bold">{entry.title}</h1><p>Read the complete authored article, try the supplementary exercise, review the written assessment and mark it studied.</p><Link href={'/learn/'+entry.id} className="inline-flex rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white">Open full reading lesson</Link></article>;
-  if (published) return <article className="space-y-5 pb-16"><p className="text-sm text-slate-500">{entry.track} / {entry.module}</p><h1 className="text-3xl font-bold">{published.title}</h1><p>{published.description}</p><p>{published.estimatedMinutes} min · Local hands-on lab</p><Link href={`/learn/${entry.id}`} className="inline-flex rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white">Open full lesson</Link><p className="text-sm text-slate-500">Read the guided article, run the Node.js exercise locally and record your progress there.</p></article>;
+
+  if (access.get(entry.id) === 'reading') {
+    return (
+      <article className="space-y-5 pb-16">
+        <div className="liquid-glass-card rounded-[24px] p-6">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-300">
+            {entry.track} / {entry.module} · Independent study
+          </p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
+            {entry.title}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Read the complete authored article, try the supplementary exercise, review the written assessment and mark it studied.
+          </p>
+          <div className="mt-5">
+            <Link
+              href={`/learn/${entry.id}`}
+              className="liquid-glass-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
+            >
+              Open full reading lesson
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  if (published) {
+    return (
+      <article className="space-y-5 pb-16">
+        <div className="liquid-glass-card rounded-[24px] p-6">
+          <p className="glass-accent-text text-[11px] font-bold uppercase tracking-[0.14em]">
+            {entry.track} / {entry.module}
+          </p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
+            {published.title}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {published.description}
+          </p>
+          <p className="mt-2 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {published.estimatedMinutes} min · Local hands-on lab
+          </p>
+          <div className="mt-5">
+            <Link
+              href={`/learn/${entry.id}`}
+              className="liquid-glass-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
+            >
+              Open full lesson
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
+            Read the guided article, run the Node.js exercise locally and record your progress there.
+          </p>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <div className="space-y-5 pb-16">
       <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0284c7] dark:text-[#00F0FF]">
+        <div className="glass-accent-text text-[10px] font-bold uppercase tracking-[0.18em]">
           {entry.track} / {entry.module}
         </div>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
           {entry.title}
         </h1>
-        <p className="mt-1 text-xs text-slate-500">
-          Syllabus ID {entry.id} · Type: {entry.type} · Target {entry.estimatedMinutes} min · Level: {entry.level}
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Syllabus ID {entry.id} · Type: {entry.type} · Target {entry.estimatedMinutes} min · Level:{' '}
+          {entry.level}
         </p>
       </div>
 
@@ -822,20 +942,20 @@ function PlannedLessonView({ entry }: { entry: CurriculumLesson }) {
         This topic is locked into the v1.1 curriculum catalog ({summary.plannedLessons} topics across {summary.tracks} tracks), but its full tutorial body, runnable lab fixtures, quizzes, and tests have not been authored yet. Planned topics cannot be marked complete.
       </Callout>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.03]">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="liquid-glass-card rounded-2xl p-4">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Module &amp; track outcome
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+        <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
           {mod?.outcome ?? track?.outcome}
         </p>
         <a
           href={entry.referenceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0284c7] hover:underline dark:text-[#7DEBFF]"
+          className="glass-accent-text mt-3 inline-flex items-center gap-1 text-xs font-semibold hover:underline"
         >
-          Canonical documentation <ArrowUpRight className="h-3.5 w-3.5" />
+          Canonical documentation <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>
 
@@ -843,14 +963,14 @@ function PlannedLessonView({ entry }: { entry: CurriculumLesson }) {
         <button
           type="button"
           onClick={() => selectLesson('06.01.01')}
-          className="rounded-lg bg-[#0284c7] px-3 py-2 text-xs font-semibold text-white dark:bg-[#00F0FF] dark:text-[#090A0F]"
+          className="liquid-glass-btn-primary cursor-pointer rounded-full px-4 py-2 text-xs font-semibold"
         >
           Open authored JSX sample (06.01.01)
         </button>
         <button
           type="button"
           onClick={() => setActiveView('overview')}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-white/[0.03] dark:text-slate-300"
+          className="liquid-glass-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-semibold"
         >
           Curriculum overview
         </button>
@@ -871,22 +991,27 @@ function ReferenceView({ subject }: { subject: ReferenceSubject }) {
   return (
     <div className="space-y-5 pb-16">
       <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6d28d9] dark:text-[#C9A0FF]">
+        <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">
           REFERENCE ENCYCLOPEDIA / {subject.category}
         </div>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
           {authored ? authored.heading : subject.title}
         </h1>
-        <p className="mt-1 text-xs text-slate-500">
-          Subject ID: <code>{subject.id}</code> · {authored ? `${authored.majorVersion} · ${authored.status}` : 'Indexed subject (body not yet authored)'}
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          Subject ID: <code>{subject.id}</code> ·{' '}
+          {authored
+            ? `${authored.majorVersion} · ${authored.status}`
+            : 'Indexed subject (body not yet authored)'}
         </p>
       </div>
 
       {authored ? (
         <>
-          <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.03]">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">At a glance</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+          <section className="liquid-glass-card rounded-2xl p-4">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              At a glance
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
               {authored.summary}
             </p>
           </section>
@@ -896,7 +1021,7 @@ function ReferenceView({ subject }: { subject: ReferenceSubject }) {
             <CodeCard code={authored.syntax} file={`${subject.slug}.${authored.lang}`} />
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-4 text-xs leading-relaxed dark:border-white/[0.08] dark:bg-white/[0.02]">
+          <section className="liquid-glass-card rounded-2xl p-4 text-xs leading-relaxed">
             <div>
               <strong className="text-slate-900 dark:text-slate-100">Parameters: </strong>
               <span className="text-slate-600 dark:text-slate-300">{authored.parameters}</span>
@@ -908,9 +1033,13 @@ function ReferenceView({ subject }: { subject: ReferenceSubject }) {
           </section>
 
           <section>
-            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Minimal example</h2>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Minimal example
+            </h2>
             <CodeCard code={authored.minimalExample} file={`minimal.${authored.lang}`} />
-            <h2 className="mt-4 text-sm font-bold text-slate-900 dark:text-slate-100">Production example</h2>
+            <h2 className="mt-4 text-sm font-bold text-slate-900 dark:text-slate-100">
+              Production example
+            </h2>
             <CodeCard code={authored.productionExample} file={`production.${authored.lang}`} />
           </section>
 
@@ -922,7 +1051,7 @@ function ReferenceView({ subject }: { subject: ReferenceSubject }) {
             </ul>
           </Callout>
 
-          <Callout tone="info" title="Security &amp; performance notes">
+          <Callout tone="info" title="Security & performance notes">
             <ul className="list-disc space-y-1 pl-4">
               {authored.securityPerformanceNotes.map((n) => (
                 <li key={n}>{n}</li>
@@ -932,14 +1061,16 @@ function ReferenceView({ subject }: { subject: ReferenceSubject }) {
 
           {authored.relatedLessonIds.length > 0 && (
             <section>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Related tutorials</h2>
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                Related tutorials
+              </h2>
               <div className="mt-2 flex flex-wrap gap-2">
                 {authored.relatedLessonIds.map((id) => (
                   <button
                     key={id}
                     type="button"
                     onClick={() => selectLesson(id)}
-                    className="rounded-lg border border-[#0284c7]/35 bg-[#0284c7]/10 px-3 py-1.5 text-xs font-semibold text-[#0284c7] dark:border-[#00F0FF]/35 dark:bg-[#00F0FF]/10 dark:text-[#7DEBFF]"
+                    className="glass-accent-pill cursor-pointer px-3.5 py-1.5 text-xs font-semibold transition-transform active:scale-95"
                   >
                     Open Lesson {id} →
                   </button>
@@ -952,10 +1083,10 @@ function ReferenceView({ subject }: { subject: ReferenceSubject }) {
             href={authored.canonicalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-800 hover:border-[#0284c7]/50 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-200"
+            className="liquid-glass-card flex items-center justify-between rounded-2xl px-4 py-3 text-xs font-semibold text-slate-800 dark:text-slate-100"
           >
             <span>Official documentation</span>
-            <ArrowUpRight className="h-4 w-4 text-slate-400" />
+            <ArrowUpRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
           </a>
         </>
       ) : (
@@ -963,11 +1094,11 @@ function ReferenceView({ subject }: { subject: ReferenceSubject }) {
           <Callout tone="warn" title="Indexed reference subject — body not yet authored">
             <strong>{subject.title}</strong> has a reserved permanent identifier in the 303-subject reference encyclopedia, but its full reference page still needs authoring and verification.
           </Callout>
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.02]">
+          <div className="liquid-glass-card rounded-2xl p-4">
             <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
               Required 9-part reference format
             </div>
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-slate-600 dark:text-slate-400">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-slate-600 dark:text-slate-300">
               <li>Syntax &amp; version status</li>
               <li>Parameters &amp; defaults</li>
               <li>Return values &amp; errors</li>
@@ -982,7 +1113,7 @@ function ReferenceView({ subject }: { subject: ReferenceSubject }) {
           <button
             type="button"
             onClick={() => setActiveView('overview')}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-white/[0.03] dark:text-slate-300"
+            className="liquid-glass-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-semibold"
           >
             ← Back to overview
           </button>
@@ -1003,13 +1134,13 @@ function ArenaView() {
   return (
     <div className="space-y-5 pb-16">
       <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6d28d9] dark:text-[#C9A0FF]">
+        <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">
           DEBUG PRACTICE ZONE
         </div>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
           Bug Hunt Arena
         </h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
           Reading docs teaches the rule. Diagnosing a failing symptom teaches when the rule matters. Four authored bug hunts are ready to inspect.
         </p>
       </div>
@@ -1018,34 +1149,31 @@ function ArenaView() {
         {AUTHORED_LESSON_IDS.map((id) => {
           const l = AUTHORED_LESSONS[id];
           return (
-            <article
-              key={id}
-              className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.03]"
-            >
+            <article key={id} className="liquid-glass-card rounded-2xl p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] font-bold text-[#0284c7] dark:text-[#7DEBFF]">
+                <span className="glass-accent-text font-mono text-[10px] font-bold">
                   {id} · {l.level}
                 </span>
-                <ShieldAlert className="h-4 w-4 text-amber-500" />
+                <ShieldAlert className="h-4 w-4 text-amber-500" aria-hidden="true" />
               </div>
               <h2 className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
                 {l.bugHunt.title}
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 {l.bugHunt.symptom}
               </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3.5 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => loadSnippet(l.bugHunt.buggyCode, `${id} bug`, id)}
-                  className="rounded-lg border border-amber-500/40 bg-amber-500/12 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200"
+                  className="cursor-pointer rounded-full border border-amber-500/35 bg-amber-500/[0.14] px-3 py-1.5 text-[11px] font-semibold text-amber-900 transition-colors hover:bg-amber-500/[0.22] dark:border-amber-400/35 dark:bg-amber-400/[0.15] dark:text-amber-200"
                 >
                   Load defect into editor
                 </button>
                 <button
                   type="button"
                   onClick={() => selectLesson(id)}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-slate-200"
+                  className="liquid-glass-btn-secondary cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold"
                 >
                   Investigate in lesson →
                 </button>
@@ -1066,41 +1194,40 @@ function CapstoneView() {
   return (
     <div className="space-y-5 pb-16">
       <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-600 dark:text-[#6EE7B7]">
+        <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">
           PROGRESSIVE CAPSTONE PATH · COLLABSPACE
         </div>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
           13 Milestones to a Production Platform
         </h1>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
           Every milestone reinforces the tracks just studied—from requirements and ADR-001 through NestJS, Prisma, Supabase Auth, Redis/BullMQ, CI/CD, observability, load profiling, and enterprise readiness.
         </p>
       </div>
 
       <div className="space-y-3">
         {CAPSTONE_MILESTONES.map((m) => (
-          <div
-            key={m.number}
-            className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.03]"
-          >
-            <div className="flex items-center gap-2">
-              <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-[#6EE7B7]">
+          <div key={m.number} className="liquid-glass-card rounded-2xl p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/[0.12] px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/[0.12] dark:text-emerald-300">
                 Milestone {m.number}
               </span>
-              <span className="text-[11px] text-slate-500">{m.learningAreas}</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {m.learningAreas}
+              </span>
             </div>
             <h2 className="mt-1.5 text-sm font-bold text-slate-900 dark:text-slate-100">
               {m.title}
             </h2>
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              <strong className="text-slate-800 dark:text-slate-200">Build: </strong>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              <strong className="text-slate-800 dark:text-slate-100">Build: </strong>
               {m.build}
             </p>
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              <strong className="text-slate-800 dark:text-slate-200">Verify: </strong>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              <strong className="text-slate-800 dark:text-slate-100">Verify: </strong>
               {m.verify}
             </p>
-            <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+            <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">
               <strong>Bug hunt: </strong>
               {m.bugHunt}
             </p>
@@ -1128,7 +1255,7 @@ export default function DocsPane() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Quick view switcher */}
-      <div className="flex shrink-0 items-center gap-1 border-b border-slate-200 bg-white/60 px-4 py-1.5 dark:border-white/[0.06] dark:bg-black/20">
+      <div className="flex shrink-0 items-center gap-1 border-b border-slate-900/[0.08] bg-white/40 px-4 py-2 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.02]">
         {(
           [
             { id: 'overview', label: 'Overview', icon: Compass },
@@ -1144,13 +1271,13 @@ export default function DocsPane() {
               key={item.id}
               type="button"
               onClick={() => setActiveView(item.id)}
-              className={`flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
                 active
-                  ? 'bg-[#0284c7]/12 text-[#0284c7] dark:bg-[#00F0FF]/12 dark:text-[#7DEBFF]'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                  ? 'glass-accent-pill'
+                  : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-slate-100'
               }`}
             >
-              <Icon className="h-3 w-3" />
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               {item.label}
             </button>
           );
@@ -1158,20 +1285,24 @@ export default function DocsPane() {
       </div>
 
       {/* Scrollable reading column */}
-      <div key={`${activeView}:${selectedLessonId}:${selectedReferenceId}`} className="min-h-0 flex-1 overflow-y-auto px-5 pt-7 sm:px-8">
+      <div
+        key={`${activeView}:${selectedLessonId}:${selectedReferenceId}`}
+        className="min-h-0 flex-1 overflow-y-auto px-5 pt-7 sm:px-8"
+      >
         <div className="academy-reading mx-auto max-w-[760px]">
-        {activeView === 'overview' && <OverviewView />}
-        {activeView === 'arena' && <ArenaView />}
-        {activeView === 'capstone' && <CapstoneView />}
-        {activeView === 'reference' && (refSubject ? <ReferenceView subject={refSubject} /> : <OverviewView />)}
-        {activeView === 'lesson' &&
-          (authoredLesson ? (
-            <AuthoredLessonView key={authoredLesson.id} lesson={authoredLesson} />
-          ) : plannedLesson ? (
-            <PlannedLessonView key={plannedLesson.id} entry={plannedLesson} />
-          ) : (
-            <OverviewView />
-          ))}
+          {activeView === 'overview' && <OverviewView />}
+          {activeView === 'arena' && <ArenaView />}
+          {activeView === 'capstone' && <CapstoneView />}
+          {activeView === 'reference' &&
+            (refSubject ? <ReferenceView subject={refSubject} /> : <OverviewView />)}
+          {activeView === 'lesson' &&
+            (authoredLesson ? (
+              <AuthoredLessonView key={authoredLesson.id} lesson={authoredLesson} />
+            ) : plannedLesson ? (
+              <PlannedLessonView key={plannedLesson.id} entry={plannedLesson} />
+            ) : (
+              <OverviewView />
+            ))}
         </div>
       </div>
     </div>

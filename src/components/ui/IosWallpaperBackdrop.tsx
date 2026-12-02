@@ -1,0 +1,22 @@
+/**
+ * Full-bleed iOS 28 Liquid Glass ambient mesh wallpaper.
+ * Driven purely by `[data-wallpaper]` and `.light`/`.dark` CSS custom properties
+ * on `document.documentElement` for zero layout shift and instant pre-paint accuracy.
+ */
+export function IosWallpaperBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      data-ios-wallpaper-backdrop=""
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none"
+    >
+      <div className="ios-wallpaper-base absolute inset-0" />
+      <div className="ios-wallpaper-orb ios-wallpaper-orb-1" />
+      <div className="ios-wallpaper-orb ios-wallpaper-orb-2" />
+      <div className="ios-wallpaper-orb ios-wallpaper-orb-3" />
+      <div className="ios-wallpaper-orb ios-wallpaper-orb-4" />
+      <div className="ios-wallpaper-sheen absolute inset-0" />
+      <div className="ios-wallpaper-grain absolute inset-0 opacity-70" />
+    </div>
+  );
+}

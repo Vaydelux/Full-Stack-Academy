@@ -48,21 +48,21 @@ export default function ConsoleNotesDrawer() {
 
   const levelColor: Record<string, string> = {
     log: 'text-slate-700 dark:text-slate-300',
-    info: 'text-[#0284c7] dark:text-[#7DEBFF]',
-    warn: 'text-amber-600 dark:text-amber-300',
-    error: 'text-rose-600 dark:text-rose-300',
+    info: 'glass-accent-text',
+    warn: 'text-amber-700 dark:text-amber-300',
+    error: 'text-rose-700 dark:text-rose-300',
   };
   const levelDot: Record<string, string> = {
     log: 'bg-slate-400 dark:bg-slate-500',
-    info: 'bg-[#0284c7] dark:bg-[#00F0FF]',
-    warn: 'bg-amber-400',
+    info: 'bg-[var(--accent)]',
+    warn: 'bg-amber-500 dark:bg-amber-400',
     error: 'bg-rose-500 dark:bg-rose-400',
   };
 
   return (
     <div
-      className="relative flex shrink-0 flex-col border-t border-slate-200 bg-white/85 backdrop-blur-xl dark:border-white/[0.07] dark:bg-black/40"
-      style={{ height: drawerOpen ? drawerHeight : 37 }}
+      className="relative flex shrink-0 flex-col border-t border-slate-900/[0.08] bg-white/75 backdrop-blur-xl dark:border-white/[0.09] dark:bg-[#0d1220]/80"
+      style={{ height: drawerOpen ? drawerHeight : 41 }}
     >
       {drawerOpen && (
         <div
@@ -76,20 +76,20 @@ export default function ConsoleNotesDrawer() {
       )}
 
       {/* Header */}
-      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-slate-200 px-2 dark:border-white/[0.06]">
+      <div className="flex h-10 shrink-0 items-center gap-1.5 border-b border-slate-900/[0.08] px-2.5 dark:border-white/[0.08]">
         <button
           type="button"
           onClick={() => setDrawerTab('console')}
-          className={`relative flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+          className={`relative flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
             drawerTab === 'console'
-              ? 'bg-slate-100 text-slate-900 dark:bg-white/[0.07] dark:text-slate-100'
-              : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+              ? 'glass-accent-pill'
+              : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-slate-100'
           }`}
         >
-          <Terminal className="h-3.5 w-3.5" />
+          <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
           Console
           {consoleBadge > 0 && (
-            <span className="flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[8px] font-bold text-white">
+            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold text-white">
               {consoleBadge}
             </span>
           )}
@@ -98,13 +98,16 @@ export default function ConsoleNotesDrawer() {
         <button
           type="button"
           onClick={() => setDrawerTab('notes')}
-          className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+          className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
             drawerTab === 'notes'
-              ? 'bg-slate-100 text-slate-900 dark:bg-white/[0.07] dark:text-slate-100'
-              : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-300'
+              ? 'border border-indigo-500/30 bg-indigo-500/[0.12] text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-400/[0.14] dark:text-indigo-200'
+              : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-slate-100'
           }`}
         >
-          <StickyNote className="h-3.5 w-3.5 text-[#6d28d9] dark:text-[#C9A0FF]" />
+          <StickyNote
+            className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300"
+            aria-hidden="true"
+          />
           Private Notes
         </button>
 
@@ -114,18 +117,23 @@ export default function ConsoleNotesDrawer() {
               type="button"
               onClick={clearConsole}
               title="Clear console"
-              className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-white/[0.06] dark:hover:text-slate-200"
+              aria-label="Clear console"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
             >
-              <Eraser className="h-3.5 w-3.5" />
+              <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
           <button
             type="button"
             onClick={toggleDrawer}
             aria-label={drawerOpen ? 'Collapse drawer' : 'Expand drawer'}
-            className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-white/[0.06] dark:hover:text-slate-200"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
           >
-            {drawerOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+            {drawerOpen ? (
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -134,21 +142,37 @@ export default function ConsoleNotesDrawer() {
       {drawerOpen && (
         <>
           {drawerTab === 'console' ? (
-            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2" aria-label="Sandbox console output">
+            <div
+              className="min-h-0 flex-1 overflow-y-auto px-3.5 py-2.5"
+              aria-label="Sandbox console output"
+            >
               {consoleLogs.length === 0 ? (
                 <div className="flex h-full min-h-16 flex-col items-center justify-center gap-1.5 text-center">
-                  <Terminal className="h-4 w-4 text-slate-400 dark:text-slate-600" />
-                  <p className="text-[11px] text-slate-500">
+                  <Terminal
+                    className="h-4 w-4 text-slate-400 dark:text-slate-500"
+                    aria-hidden="true"
+                  />
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Sandbox and simulator output appears here.
                   </p>
                 </div>
               ) : (
-                <ul className="space-y-1">
+                <ul className="space-y-1.5">
                   {consoleLogs.map((e) => (
-                    <li key={e.id} className="flex items-start gap-2 font-mono text-[11px] leading-relaxed">
-                      <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${levelDot[e.level]}`} />
-                      <span className="shrink-0 text-slate-400 dark:text-slate-600">{e.time}</span>
-                      <span className={`min-w-0 break-words ${levelColor[e.level]}`}>{e.text}</span>
+                    <li
+                      key={e.id}
+                      className="flex items-start gap-2 font-mono text-[11px] leading-relaxed"
+                    >
+                      <span
+                        className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${levelDot[e.level]}`}
+                        aria-hidden="true"
+                      />
+                      <span className="shrink-0 text-slate-400 dark:text-slate-500">
+                        {e.time}
+                      </span>
+                      <span className={`min-w-0 break-words ${levelColor[e.level]}`}>
+                        {e.text}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -156,11 +180,11 @@ export default function ConsoleNotesDrawer() {
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
-              <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                 <span className="truncate">
                   {selectedLessonId} · {currentLesson?.title ?? 'Lesson note'}
                 </span>
-                <span className="shrink-0 text-emerald-600 dark:text-[#6EE7B7]">
+                <span className="shrink-0 rounded-full bg-emerald-500/[0.12] px-2 py-0.5 text-emerald-700 dark:text-emerald-300">
                   Saved locally
                 </span>
               </div>
@@ -169,9 +193,9 @@ export default function ConsoleNotesDrawer() {
                 onChange={(e) => setNote(selectedLessonId, e.target.value)}
                 placeholder="Write what clicked, what broke, or what to revisit before shipping..."
                 aria-label="Private note for current topic"
-                className="min-h-0 flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-800 outline-none focus:border-[#8A2BE2]/50 dark:border-white/[0.08] dark:bg-black/30 dark:text-slate-200"
+                className="liquid-glass-input min-h-0 flex-1 resize-none rounded-2xl p-3 text-xs leading-relaxed"
               />
-              <div className="flex items-center justify-between text-[10px] text-slate-500">
+              <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
                 <span>Stored only in this browser. Export via Backup.</span>
                 <span>Shortcuts: / search · [ / ] samples</span>
               </div>
@@ -182,4 +206,3 @@ export default function ConsoleNotesDrawer() {
     </div>
   );
 }
-
