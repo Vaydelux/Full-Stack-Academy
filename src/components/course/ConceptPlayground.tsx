@@ -1,5 +1,6 @@
 'use client';
 import {useState} from 'react';
+import {SystemsPlayground} from './SystemsPlayground';
 import {ArrowRight,Check,Code2} from 'lucide-react';
 import {httpOutcome,accessOutcome,cacheOutcome,queueOutcome,percentile} from '../../../scripts/concept-models.mjs';
 
@@ -42,7 +43,7 @@ function LatencyDemo(){
  return <><p>Change a small group of slow requests. Compare the mean with the nearest-rank p95 from this synthetic 20-request sample.</p><div className="academy-demo-controls"><label className="academy-demo-control">Slow requests: {slow} / 20<input aria-label="Slow requests" type="range" min={0} max={6} value={slow} onChange={e=>setSlow(Number(e.target.value))}/></label><label className="academy-demo-control">Slow latency: {slowMs} ms<input aria-label="Slow latency" type="range" min={100} max={1000} step={50} value={slowMs} onChange={e=>setSlowMs(Number(e.target.value))}/></label></div><div className="academy-latency-chart" aria-label="Synthetic request durations">{sample.map((ms,i)=><div key={i} title={ms+' ms'} style={{height:Math.max(4,ms/Math.max(...sample)*100)+'%'}} className={i>=20-slow?'is-slow':''}/>)}</div><Result title={'p95 '+p95+' ms'}>Mean {avg} ms · {sample.length} synthetic requests. A few slow requests can dominate tail latency.</Result></>
 }
 export function ConceptPlayground({lessonId}:{lessonId:string}){
- if(!demoIds.some(id=>id===lessonId))return null;
+ if(!demoIds.some(id=>id===lessonId))return <SystemsPlayground key={lessonId} lessonId={lessonId}/>;
  const demo=lessonId==='00.01.05'?<HttpDemo/>:lessonId==='02.02.01'?<FlexDemo/>:lessonId.startsWith('15.')?<AccessDemo/>:lessonId==='16.01.03'?<CacheDemo/>:lessonId==='16.04.07'?<QueueDemo/>:<LatencyDemo/>;
  return <section data-concept-playground={lessonId} aria-label="Interactive concept playground" className="academy-interactive-card my-7"><div className="academy-activity-kicker"><Code2 size={18} aria-hidden="true"/> Try it · interactive model</div><h2 className="mt-2 text-xl font-bold">Make a prediction. Change something.</h2><div className="mt-3 space-y-4 text-sm leading-6">{demo}</div><p className="mt-4 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"><Check size={14} aria-hidden="true"/> Practice only — no completion or external service calls.</p></section>
 }

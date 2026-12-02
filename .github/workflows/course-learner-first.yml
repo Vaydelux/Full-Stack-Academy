@@ -25,7 +25,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run "${{ matrix.suite }}"
       - if: matrix.suite == 'test'
-        run: node --test tests/independent-study.test.mjs
+        run: node --test tests/independent-study.test.mjs tests/active-learning-studio.test.mjs
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

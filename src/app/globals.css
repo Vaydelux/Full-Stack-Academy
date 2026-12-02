@@ -289,3 +289,14 @@ html.light .academy-subtle {
 .academy-doc-shell:has([data-lesson-focus="true"]) .academy-doc-grid>aside {display:none;}
 .academy-doc-shell:has([data-lesson-focus="true"]) .academy-doc-main {padding-inline:clamp(18px,4vw,50px);}
 .academy-doc-shell .academy-doc-prose {max-width:78ch;}
+
+/* Active learning studio: strong hierarchy, restrained glass and live results. */
+.academy-studio {background:linear-gradient(135deg,#8fa6f51f,transparent 60%),var(--glass-fill);}
+.academy-studio-grid {display:grid;gap:14px;grid-template-columns:minmax(0,1fr);}
+@media(min-width:800px){.academy-studio-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;}}
+.academy-studio-result {min-height:126px;min-width:0;border-radius:18px;background:#dce8ff99;color:#20365f;padding:18px;border:1px solid var(--glass-border);}
+.dark .academy-studio-result {background:#293d6390;color:#dfebff;}
+.academy-studio-result strong {display:block;font-size:clamp(1.4rem,3vw,2rem);letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.2;}
+.academy-studio-result ol {list-style:decimal;margin:10px 0 0 20px;}
+.academy-studio-result li {padding:3px 0;}
+.academy-studio input[type="range"] {accent-color:var(--glass-accent);}
