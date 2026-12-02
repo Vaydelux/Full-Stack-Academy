@@ -45,7 +45,7 @@ export function Misconception({ claim, correction }: { claim: string; correction
 
 export function LabGate({ lessonId, labId, commands, interactive = true, hosted = false }: { lessonId: string; labId: string; commands: string[]; interactive?: boolean; hosted?: boolean }) {
   return (
-    <section className="my-7 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-5">
+    <section data-learning-practice className="my-7 scroll-mt-32 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-5">
       <h2 className="text-base font-bold">{hosted ? 'Hosted instructor acceptance' : 'Try it yourself — verified lab path'}</h2>
       <p className="mt-2 text-sm leading-7 text-slate-700 dark:text-slate-300">
         Lab <code>{labId}</code> has starter and solution files in the repository.

@@ -6,8 +6,8 @@ export function DocNavigation({ title, children }: { title: string; children: Re
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   return (
-    <aside aria-label={title} className="min-w-0 self-start lg:sticky lg:top-20">
-      <div className="rounded-xl border border-slate-200 bg-white p-3 text-slate-900 lg:p-4 dark:text-slate-100 dark:border-white/10 dark:bg-[#111827]">
+    <aside aria-label={title} className="min-w-0 self-start lg:sticky lg:top-24">
+      <div className="academy-glass-panel p-3 lg:p-4">
         <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(value => !value)}
           className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm font-bold lg:hidden">
           {title}<span aria-hidden="true">{expanded ? '−' : '+'}</span>

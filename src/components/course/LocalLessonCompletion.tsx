@@ -19,7 +19,7 @@ export function LocalLessonCompletion({ lessonId, rubric }: {lessonId:string; ru
   const done = Boolean(progress.complete[lessonId]);
   const next = PUBLISHED_LESSON_IDS[PUBLISHED_LESSON_IDS.indexOf(lessonId)+1];
   return (
-    <section className="my-8 rounded-2xl border border-slate-200 p-5 dark:border-white/10" aria-label="Lesson completion">
+    <section id="lesson-finish" className="my-8 scroll-mt-32 rounded-2xl border border-slate-200 p-5 dark:border-white/10" aria-label="Lesson completion">
       <h2 className="text-lg font-bold">Complete your lesson</h2>
       <p className="my-3 text-sm text-slate-500">{written ? 'Compare your written responses with the marking guide and explicitly confirm your local review.' : 'Answer the knowledge check correctly and confirm local practice.'} This is self-assessment, not independently verified grading.</p>
       {rubric.map((item,index)=><label key={item} className="mb-3 flex items-start gap-2 text-sm"><input type="checkbox" disabled={!hydrated} checked={checked.includes(index)} onChange={()=>toggle(lessonId,index)} className="mt-1"/>{item}</label>)}

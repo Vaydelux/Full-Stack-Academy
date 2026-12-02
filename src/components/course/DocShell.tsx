@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { BookOpenText, Search } from 'lucide-react';
 import { DocNavigation } from './DocNavigation';
+import { StudyIsland, ThemeToggle } from './StudyIsland';
 import { CopyCodeButton } from './CopyCodeButton';
 import { lessonMap, referenceCategories, TRACK_GROUPS, trackMap } from '@/lib/academy/curriculum';
 import type { CurriculumLesson } from '@/lib/academy/types';
@@ -39,25 +40,25 @@ export function DocShell({ children, active, section = 'learn', activeCategory, 
   );
   const navigationTitle = section === 'reference' ? 'Reference categories' : 'Curriculum navigation';
   return (
-    <div data-doc-shell className="academy-doc-shell h-dvh overflow-y-auto bg-slate-50 text-slate-900 dark:bg-[#090A0F] dark:text-slate-100">
+    <div data-doc-shell className="academy-doc-shell h-dvh overflow-y-auto">
       <a href="#doc-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-cyan-500 focus:px-4 focus:py-2 focus:text-slate-950">
         Skip to article
       </a>
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md dark:border-white/10 dark:bg-[#090A0F]/95">
-        <nav aria-label="Documentation navigation" className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 text-sm font-extrabold tracking-tight hover:text-cyan-600 dark:hover:text-[#7DEBFF]">
-            <BookOpenText aria-hidden="true" size={18} /> Full-Stack Academy
+      <header className="academy-glass-header sticky top-0 z-30">
+        <nav aria-label="Documentation navigation" className="academy-global-nav mx-auto max-w-[1440px] px-4 sm:px-6">
+          <Link href="/" className="academy-brand flex min-w-0 items-center gap-2 text-sm font-extrabold tracking-tight">
+            <span className="academy-brand-icon"><BookOpenText aria-hidden="true" size={19}/></span><span className="truncate">Full-Stack Academy</span>
           </Link>
-          <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold sm:ml-auto sm:w-auto">
+          <StudyIsland lesson={active}/><div className="academy-nav-links">
             <Link href="/learn" className="inline-flex min-h-9 items-center hover:underline">Learn</Link>
             <Link href="/learn/projects" className="inline-flex min-h-9 items-center hover:underline">Practice</Link>
             <Link href="/learn/dashboard" className="inline-flex min-h-9 items-center hover:underline">Progress</Link>
             <Link href="/reference" className="inline-flex min-h-9 items-center hover:underline">Reference</Link>
-            <Link href="/search" aria-label="Search academy" className="inline-flex min-h-9 items-center gap-1 hover:underline"><Search size={16} aria-hidden="true"/><span className="hidden sm:inline">Search</span></Link>
-          </div>
+            <Link href="/search" aria-label="Search academy" className="academy-search-link"><Search size={18} aria-hidden="true"/></Link>
+          </div><ThemeToggle/>
         </nav>
       </header>
-      <div className={showNavigation?"mx-auto grid max-w-[1440px] gap-5 px-4 py-5 lg:gap-8 lg:py-8 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)]":"mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:py-10"}>
+      <div className={showNavigation?"academy-doc-grid mx-auto grid max-w-[1440px] gap-5 px-4 py-5 lg:gap-8 lg:py-8 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)]":"mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:py-10"}>
         {showNavigation&&<DocNavigation key={`${section}:${active ?? activeCategory ?? ''}`} title={navigationTitle}>{navigation}</DocNavigation>}
         <main id="doc-main" tabIndex={-1} className="academy-doc-main min-w-0 scroll-mt-32 break-words pb-20">
           {children}
