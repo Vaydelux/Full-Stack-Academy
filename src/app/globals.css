@@ -252,3 +252,34 @@ html.light .academy-subtle {
 }
 @supports not (backdrop-filter: blur(1px)){.academy-glass-header{background:var(--background);}}
 @media(prefers-contrast:more){.academy-glass-panel,.academy-glass-header,.academy-doc-main:not(:has([data-course-home])){background:var(--background);border:1px solid var(--glass-text);}.academy-hero{background:var(--background);}}
+
+
+/* Active learning controls: source-backed practice, not decorative scores. */
+.academy-interactive-card {border:1px solid var(--glass-border);border-radius:24px;background:var(--glass-fill);box-shadow:var(--glass-shadow);padding:clamp(17px,3vw,28px);}
+.academy-activity-kicker {display:flex;align-items:center;gap:9px;color:var(--glass-accent);font-size:12px;font-weight:750;letter-spacing:.025em;}
+.academy-demo-controls {display:grid;gap:8px;}
+.academy-demo-control {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;min-width:0;border:1px solid var(--glass-border);padding:9px 12px;border-radius:14px;background:var(--glass-fill);font-size:13px;font-weight:600;}
+.academy-demo-control select {max-width:55%;min-height:34px;border:1px solid var(--glass-border);border-radius:9px;padding:4px 8px;background:var(--background);color:var(--glass-text);}
+.academy-demo-control input[type="range"] {width:min(45%,160px);min-width:65px;accent-color:var(--glass-accent);}
+.academy-demo-result {padding:16px;border:1px solid var(--glass-border);border-radius:16px;background:#dbe8ff88;color:#203d74;}
+.dark .academy-demo-result {background:#233a5d99;color:#dbeafe;}
+.academy-model-code {max-width:100%;overflow:auto;border-radius:12px;padding:12px;background:#0e1728;color:#e5efff;font-size:12px;line-height:1.6;white-space:pre-wrap;}
+.academy-demo-note {font-size:12px;color:var(--glass-muted);}
+.academy-model-flow {display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;}
+.academy-model-flow li {display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--glass-border);border-radius:10px;font-size:12px;}
+.academy-model-flow li span {font-size:10px;font-weight:700;color:var(--glass-accent);}
+.academy-flex-preview {min-height:190px;padding:12px;border:1px dashed var(--glass-accent);border-radius:16px;background:var(--path-tint,#6289ff15);align-items:flex-start;}
+.academy-flex-item {display:grid;place-items:center;min-width:38px;min-height:38px;padding:8px;border-radius:10px;background:#4168c6;color:white;font-weight:700;}
+.academy-latency-chart {height:125px;display:flex;align-items:flex-end;gap:3px;padding:10px 8px;border-bottom:1px solid var(--glass-border);}
+.academy-latency-chart>div {flex:1;min-width:0;border-radius:5px 5px 0 0;background:#769af4;transition:height .16s ease;}
+.academy-latency-chart>div.is-slow {background:#b276e7;}
+.academy-choice {display:flex;align-items:flex-start;gap:10px;padding:12px;min-height:44px;border:1px solid var(--glass-border);border-radius:13px;cursor:pointer;font-size:14px;line-height:1.6;}
+.academy-choice input {margin-top:4px;accent-color:var(--glass-accent);}
+.academy-choice.is-selected {border-color:var(--glass-accent);background:#7ba1ff17;}
+.academy-secondary-action {display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--glass-border);background:var(--glass-fill);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:650;}
+.academy-rhythm-step {display:flex;min-height:80px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:4px;padding:12px;border:1px solid var(--glass-border);border-radius:15px;background:var(--glass-fill);color:var(--glass-accent);text-align:left;}
+.academy-rhythm-step span {font-weight:700;font-size:13px;color:var(--glass-text);}
+.academy-rhythm-step small {font-size:10px;color:var(--glass-muted);}
+.academy-rhythm-step:hover,.academy-secondary-action:hover {border-color:var(--glass-accent);}
+[data-learning-practice],#lesson-content,#lesson-finish,#independent-practice,#study-progress {scroll-margin-top:8rem;}
+@media(max-width:420px){.academy-rhythm-step{padding:10px;min-height:74px;}.academy-demo-control{flex-wrap:wrap;}.academy-demo-control select{max-width:100%;}}

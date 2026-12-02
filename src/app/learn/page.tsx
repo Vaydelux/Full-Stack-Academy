@@ -19,7 +19,7 @@ export default function CourseIndex(){
  return <DocShell showNavigation={false}>
   <div data-course-home className="academy-course-home mx-auto max-w-5xl space-y-9">
    <section className="academy-hero"><div className="academy-hero-content"><p className="academy-kicker"><span className="academy-kicker-dot" aria-hidden="true"/> THE ENGINEERING COURSE</p>
-    <h1 className="academy-hero-title">Build what you imagine.</h1>
+    <h1 className="academy-hero-title">Build full-stack applications.</h1>
     <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">Learn full-stack engineering from the first line of code to your own production application.</p>
     <p className="academy-hero-meta">{available} available topics · {summary.tracks} tracks · {summary.modules} modules</p></div><div className="academy-orbit" aria-hidden="true"><div className="orbit-ring orbit-one"/><div className="orbit-ring orbit-two"/><div className="orbit-core"><span>⌘</span></div><span className="orbit-node orbit-node-one">&lt;/&gt;</span><span className="orbit-node orbit-node-two">#</span></div></section>
    <CourseStart catalog={access.map(({id,access})=>({id,access}))}/>

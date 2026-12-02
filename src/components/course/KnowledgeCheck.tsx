@@ -21,7 +21,7 @@ export function KnowledgeCheck({
   const passed = submitted && selected === correctIndex;
 
   return (
-    <section aria-label="Practice knowledge check" className="my-7 rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-white/[0.03]">
+    <section data-learning-practice aria-label="Practice knowledge check" className="academy-interactive-card my-7 scroll-mt-32">
       <h2 className="text-base font-bold">Knowledge check</h2>
       <fieldset className="mt-3">
         <legend className="text-sm font-semibold leading-7 text-slate-800 dark:text-slate-100">{question}</legend>

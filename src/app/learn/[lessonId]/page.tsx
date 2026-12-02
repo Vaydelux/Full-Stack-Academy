@@ -16,6 +16,9 @@ import { ReadingEditionArticle } from '@/components/course/ReadingEditionArticle
 import { ReadingStudyProgress } from '@/components/course/ReadingStudyProgress';
 import { CapstoneBuildBrief } from '@/components/course/AppliedLearningWorkbook';
 import { ReadingPracticePanel } from '@/components/course/ReadingPracticePanel';
+import { LessonRhythm } from '@/components/course/LessonRhythm';
+import { ConceptPlayground } from '@/components/course/ConceptPlayground';
+import { RecallChoice } from '@/components/course/RecallChoice';
 import { readingModuleNavigation } from '../../../../scripts/reading-navigation.mjs';
 
 type LessonPageProps = { params: Promise<{ lessonId: string }> };
@@ -58,6 +61,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       <p className="text-xs font-bold uppercase tracking-widest text-cyan-700 dark:text-cyan-300">{lesson.id} · {lesson.level} · Reading edition</p>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{lesson.title}</h1>
       <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Independent study · Learn at your own pace</p>
+      <LessonRhythm key={lessonId} format="reading" minutes={lesson.estimatedMinutes}/>
       <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-cyan-700 dark:text-cyan-300"><Link href="/learn/reading" className="underline underline-offset-2">Browse study topics</Link><a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Inspect original manuscript</a></div>
       <nav aria-label="Lesson quick links" className="mt-4 flex flex-wrap gap-3 text-sm font-semibold text-cyan-700 dark:text-cyan-300">
         <a href="#supplementary-practice" className="underline underline-offset-2">Jump to exercise</a>
@@ -71,6 +75,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       </details>}
       <CurriculumContext lesson={lesson} catalog={accessCatalog} manuscriptPrerequisites={reading.prerequisites} />
       <ReadingEditionArticle source={reading.source} title={lesson.title} />
+      <ConceptPlayground key={lessonId} lessonId={lessonId}/>
       <CapstoneBuildBrief lessonId={lesson.id} />
       <ReadingPracticePanel lessonId={lesson.id} group={reading.group} source={reading.source} />
       <ReadingStudyProgress lessonId={lesson.id} />
@@ -89,6 +94,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       <p className="text-xs font-bold uppercase tracking-[.2em] text-cyan-700 dark:text-[#7DEBFF]">{lesson.id} · {lesson.level}</p>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{mdxMeta?.title ?? authored?.headline ?? lesson.title}</h1>
       <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">{mdxMeta?.description ?? authored?.subtitle ?? moduleMap.get(lesson.moduleId)?.outcome}</p>
+      {(authored || mdxMeta) && <LessonRhythm key={lessonId} format={mdxMeta?'guided':'interactive'} minutes={mdxMeta?.estimatedMinutes??authored?.estMinutes??lesson.estimatedMinutes}/>}
       {(authored || mdxMeta) && <CurriculumContext lesson={lesson} catalog={accessCatalog} />}
       {(authored || mdxMeta) && <LessonNotebook key={lessonId} lessonId={lessonId} />}
       {!authored && !mdxMeta ? (
@@ -107,7 +113,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
             {Object.entries(mdxMeta.stack).map(([tech,version])=>`${tech} ${version}`).join(' · ')} · {mdxMeta.reviewedAt === null ? 'Automated-qualified · Human review pending' : `Last reviewed ${mdxMeta.reviewedAt}`} · ~{mdxMeta.estimatedMinutes} min
           </p>
           {mdxMeta.reviewedAt === null && <div className="mb-5"><DocNotice><strong>Automated-qualified release.</strong> Instructor runtime, build and browser checks passed for this release candidate. Independent human editorial and accessibility review, including screen-reader review, is pending. Course completion is self-assessed, not a certification.</DocNotice></div>}
-          <article aria-label="Guided lesson" className="max-w-none">
+          <article id="lesson-content" aria-label="Guided lesson" className="max-w-none scroll-mt-32">
+            <ConceptPlayground key={lessonId} lessonId={lessonId}/>
             <LessonArticle lessonId={lessonId} />
             {localRubric && <LocalLessonCompletion lessonId={lessonId} rubric={localRubric} /> }
           </article>
@@ -154,16 +161,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
             ))}
           </DocSection>
           <DocSection id="quiz" title="Knowledge check">
-            <p className="font-semibold">{authored.quiz.question}</p>
-            <ol type="A" className="list-[upper-alpha] space-y-1 pl-6">
-              {authored.quiz.choices.map((option) => <li key={option}>{option}</li>)}
-            </ol>
-            <details className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
-              <summary className="cursor-pointer font-semibold">Reveal the correct answer and explanation</summary>
-              <p className="mt-3"><strong>Correct option:</strong> {String.fromCharCode(65 + authored.quiz.answer)}. {authored.quiz.explanation}</p>
-              <p className="mt-2"><strong>Misconception:</strong> {authored.quiz.misconception.claim}</p>
-              <p className="mt-1">{authored.quiz.misconception.correction}</p>
-            </details>
+            <RecallChoice key={lessonId} question={authored.quiz.question} choices={authored.quiz.choices} answer={authored.quiz.answer} explanation={authored.quiz.explanation} misconception={authored.quiz.misconception.claim+' — '+authored.quiz.misconception.correction}/>
           </DocSection>
           <DocSection id="challenge" title={`Hands-on challenge: ${authored.challenge.title}`}>
             <p>{authored.challenge.description}</p>
