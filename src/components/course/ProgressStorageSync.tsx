@@ -19,6 +19,8 @@ export function ProgressStorageSync() {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
     root.classList.toggle('light', theme === 'light');
+    root.style.colorScheme=theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#10152b':'#e8edf9');
   }, [theme]);
 
   useEffect(() => {
