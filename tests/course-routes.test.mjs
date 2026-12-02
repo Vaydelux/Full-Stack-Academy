@@ -86,3 +86,26 @@ test('default home is course-first and existing practice deep links remain compa
  assert.match(course,/data-course-home/);assert.match(course,/<CourseStart/);assert.match(course,/showNavigation=\{false\}/);assert.match(course,/data-course-track/);
  assert.match(read('src/app/learn/[lessonId]/page.tsx'),/\/workspace\?lesson=/);
 });
+
+test('focus deadline uses wall-clock seconds and never goes negative',async()=>{
+ const {remainingSeconds,clockLabel}=await import('../scripts/focus-clock.mjs');
+ assert.equal(remainingSeconds(5000,0),5);assert.equal(remainingSeconds(5000,4999),1);assert.equal(remainingSeconds(5000,5000),0);assert.equal(remainingSeconds(5000,7000),0);
+ assert.equal(clockLabel(1500),'25:00');assert.equal(clockLabel(59),'00:59');
+});
+test('concept models demonstrate real deterministic branch outcomes',async()=>{
+ const {httpOutcome,accessOutcome,cacheOutcome,queueOutcome,percentile}=await import('../scripts/concept-models.mjs');
+ assert.equal(httpOutcome('GET','/tasks',true).status,200);assert.equal(httpOutcome('POST','/tasks',true).status,201);assert.equal(httpOutcome('POST','/tasks',false).status,422);assert.equal(httpOutcome('GET','/missing',true).status,404);
+ assert.equal(accessOutcome(false,'editor',true).status,401);assert.equal(accessOutcome(true,'viewer',true).status,403);assert.equal(accessOutcome(true,'editor',false).status,404);assert.equal(accessOutcome(true,'editor',true).status,200);
+ assert.equal(cacheOutcome(true,false).reads,0);assert.equal(cacheOutcome(true,true).reads,1);assert.equal(cacheOutcome(false,false).reads,1);
+ assert.deepEqual(queueOutcome(2,3).states,['Failed','Failed','Delivered']);assert.equal(queueOutcome(3,3).delivered,false);assert.equal(queueOutcome(0,1).delivered,true);
+ assert.equal(percentile([9,1,3,5,7],80),7);assert.equal(percentile(Array.from({length:20},(_,i)=>i>=18?500:40+i*3),95),500);assert.equal(percentile([],95),null);
+ const ids=['00.01.05','02.02.01','15.01.02','15.02.03','16.01.03','16.04.07','19.04.02'];
+ assert.ok(ids.every(id=>data.lessons.some(l=>l.id===id)));assert.doesNotMatch(read('src/components/course/ConceptPlayground.tsx'),/markLessonComplete|markQuizPassed|fetch\(|eval\(/);
+});
+test('glass learning interactions do not change learner assessment boundaries',()=>{
+ assert.match(read('src/components/course/DocShell.tsx'),/<StudyIsland/);
+ assert.match(read('src/components/course/DocShell.tsx'),/<ThemeToggle/);
+ assert.match(read('src/app/learn/[lessonId]/page.tsx'),/<LessonRhythm/);
+ assert.match(read('src/components/course/OpenResponsePractice.tsx'),/Focus one question/);
+ assert.doesNotMatch(read('src/components/course/RecallChoice.tsx'),/useAcademy|markLessonComplete|markQuizPassed/);
+});

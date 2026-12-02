@@ -283,3 +283,9 @@ html.light .academy-subtle {
 .academy-rhythm-step:hover,.academy-secondary-action:hover {border-color:var(--glass-accent);}
 [data-learning-practice],#lesson-content,#lesson-finish,#independent-practice,#study-progress {scroll-margin-top:8rem;}
 @media(max-width:420px){.academy-rhythm-step{padding:10px;min-height:74px;}.academy-demo-control{flex-wrap:wrap;}.academy-demo-control select{max-width:100%;}}
+
+.academy-doc-shell .text-slate-500 {color:var(--glass-muted);}
+.academy-doc-shell:has([data-lesson-focus="true"]) .academy-doc-grid {grid-template-columns:minmax(0,1fr);max-width:920px;}
+.academy-doc-shell:has([data-lesson-focus="true"]) .academy-doc-grid>aside {display:none;}
+.academy-doc-shell:has([data-lesson-focus="true"]) .academy-doc-main {padding-inline:clamp(18px,4vw,50px);}
+.academy-doc-shell .academy-doc-prose {max-width:78ch;}

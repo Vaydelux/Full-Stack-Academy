@@ -58,7 +58,7 @@ export function DocShell({ children, active, section = 'learn', activeCategory, 
           </div><ThemeToggle/>
         </nav>
       </header>
-      <div className={showNavigation?"mx-auto grid max-w-[1440px] gap-5 px-4 py-5 lg:gap-8 lg:py-8 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)]":"mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:py-10"}>
+      <div className={showNavigation?"academy-doc-grid mx-auto grid max-w-[1440px] gap-5 px-4 py-5 lg:gap-8 lg:py-8 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)]":"mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:py-10"}>
         {showNavigation&&<DocNavigation key={`${section}:${active ?? activeCategory ?? ''}`} title={navigationTitle}>{navigation}</DocNavigation>}
         <main id="doc-main" tabIndex={-1} className="academy-doc-main min-w-0 scroll-mt-32 break-words pb-20">
           {children}
