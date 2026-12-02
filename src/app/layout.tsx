@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { ProgressStorageSync } from '@/components/course/ProgressStorageSync';
 import { IosWallpaperBackdrop } from '@/components/ui/IosWallpaperBackdrop';
 import { getPublicOrigin } from '@/lib/academy/site';
 
-const appSans = Plus_Jakarta_Sans({
+const appSans = Geist({
   variable: '--font-app-sans',
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
 });
 
-const appMono = JetBrains_Mono({
+const appMono = Geist_Mono({
   variable: '--font-app-mono',
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],

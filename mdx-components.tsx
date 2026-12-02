@@ -1,22 +1,50 @@
 import type { MDXComponents } from 'mdx/types';
-import { isValidElement, type ComponentProps } from 'react';
+import { isValidElement, type ComponentProps, type ReactNode } from 'react';
 import { InlineCodePlayground } from './src/components/course/InlineCodePlayground';
 
-function HeadingTwo(props: ComponentProps<'h2'>) {
+function extractHeadingText(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractHeadingText).join('');
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return extractHeadingText(node.props.children);
+  }
+  return '';
+}
+
+function slugifyHeading(children: ReactNode): string | undefined {
+  const slug = extractHeadingText(children)
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64);
+  return slug || undefined;
+}
+
+function HeadingTwo({ id, children, ...props }: ComponentProps<'h2'>) {
+  const resolvedId = id ?? slugifyHeading(children);
   return (
     <h2
       {...props}
-      className="mb-4 mt-10 scroll-mt-32 border-t border-slate-900/[0.09] pt-7 text-xl font-extrabold tracking-tight text-slate-950 dark:border-white/[0.11] dark:text-white"
-    />
+      id={resolvedId}
+      className="mb-4 mt-10 scroll-mt-28 border-t border-slate-900/[0.08] pt-7 text-[1.35rem] font-bold tracking-[-0.02em] leading-[1.35] text-slate-950 dark:border-white/[0.10] dark:text-white"
+    >
+      {children}
+    </h2>
   );
 }
 
-function HeadingThree(props: ComponentProps<'h3'>) {
+function HeadingThree({ id, children, ...props }: ComponentProps<'h3'>) {
+  const resolvedId = id ?? slugifyHeading(children);
   return (
     <h3
       {...props}
-      className="mb-2 mt-6 scroll-mt-32 text-base font-bold tracking-tight text-slate-900 dark:text-slate-100"
-    />
+      id={resolvedId}
+      className="mb-2.5 mt-7 scroll-mt-28 text-[1.0625rem] font-bold tracking-[-0.015em] text-slate-900 dark:text-slate-100"
+    >
+      {children}
+    </h3>
   );
 }
 
@@ -24,7 +52,7 @@ function Paragraph(props: ComponentProps<'p'>) {
   return (
     <p
       {...props}
-      className="my-4 text-[15px] leading-8 text-slate-700 dark:text-slate-300"
+      className="my-4 text-base leading-[1.72] text-slate-800 dark:text-slate-200"
     />
   );
 }
@@ -33,7 +61,7 @@ function List(props: ComponentProps<'ul'>) {
   return (
     <ul
       {...props}
-      className="my-4 list-disc space-y-2 pl-6 text-[15px] leading-8 text-slate-700 marker:text-[var(--accent)] dark:text-slate-300"
+      className="my-4 list-disc space-y-2.5 pl-6 text-base leading-[1.72] text-slate-800 marker:text-[var(--accent)] dark:text-slate-200"
     />
   );
 }
@@ -42,7 +70,26 @@ function OrderedList(props: ComponentProps<'ol'>) {
   return (
     <ol
       {...props}
-      className="my-4 list-decimal space-y-2 pl-6 text-[15px] leading-8 text-slate-700 marker:font-semibold marker:text-[var(--accent)] dark:text-slate-300"
+      className="my-4 list-decimal space-y-2.5 pl-6 text-base leading-[1.72] text-slate-800 marker:font-semibold marker:text-[var(--accent)] dark:text-slate-200"
+    />
+  );
+}
+
+function InlineCode({ className, ...props }: ComponentProps<'code'>) {
+  const isCodeBlock = typeof className === 'string' && /\blanguage-/.test(className);
+  return (
+    <code
+      {...props}
+      className={
+        isCodeBlock
+          ? className
+          : [
+              'rounded-md bg-slate-900/[0.06] px-1.5 py-0.5 font-mono text-[13px] font-medium text-slate-900 dark:bg-white/[0.10] dark:text-sky-200',
+              className,
+            ]
+              .filter(Boolean)
+              .join(' ')
+      }
     />
   );
 }
@@ -73,7 +120,7 @@ function Pre(props: ComponentProps<'pre'>) {
           {...props}
           tabIndex={undefined}
           aria-label={undefined}
-          className="p-4 font-mono text-xs leading-6 sm:text-[13px]"
+          className="p-4 font-mono text-xs leading-6 sm:text-[13px] [&_code]:bg-transparent [&_code]:p-0 [&_code]:font-normal [&_code]:text-inherit"
         />
       </div>
     </figure>
@@ -90,7 +137,7 @@ function Table(props: ComponentProps<'table'>) {
     >
       <table
         {...props}
-        className="w-full border-collapse text-left text-sm text-slate-800 dark:text-slate-200 [&_td]:border-t [&_td]:border-slate-900/[0.08] [&_td]:p-3.5 dark:[&_td]:border-white/10 [&_th]:bg-slate-900/[0.03] [&_th]:p-3.5 [&_th]:font-bold dark:[&_th]:bg-white/[0.05]"
+        className="w-full border-collapse text-left text-sm leading-6 text-slate-800 sm:text-[15px] dark:text-slate-200 [&_td]:border-t [&_td]:border-slate-900/[0.08] [&_td]:p-3.5 dark:[&_td]:border-white/10 [&_th]:bg-slate-900/[0.03] [&_th]:p-3.5 [&_th]:font-bold dark:[&_th]:bg-white/[0.05]"
       />
     </div>
   );
@@ -100,7 +147,7 @@ function Blockquote(props: ComponentProps<'blockquote'>) {
   return (
     <blockquote
       {...props}
-      className="my-5 rounded-r-2xl border-l-4 border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3.5 text-sm leading-7 text-slate-800 dark:text-slate-200"
+      className="my-5 rounded-r-2xl border-l-4 border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3.5 text-base leading-[1.7] text-slate-800 dark:text-slate-200"
     />
   );
 }
@@ -113,6 +160,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     p: Paragraph,
     ul: List,
     ol: OrderedList,
+    code: InlineCode,
     pre: Pre,
     table: Table,
     blockquote: Blockquote,

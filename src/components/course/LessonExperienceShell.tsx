@@ -383,13 +383,13 @@ export function LessonExperienceShell({
   }
 
   return (
-    <div className="mt-6 min-w-0">
+    <div className="min-w-0">
       {/* Sticky Translucent Liquid Glass Lesson Control Strip */}
       <div
         data-deck-chrome
-        className="liquid-glass sticky top-14 z-20 mb-6 rounded-[22px] px-3.5 py-2.5 sm:px-4"
+        className="liquid-glass sticky top-14 z-20 mt-4 mb-5 rounded-2xl px-3 py-2 sm:px-3.5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <GlassSegmentedControl
               options={VIEW_OPTIONS}
@@ -404,13 +404,13 @@ export function LessonExperienceShell({
             />
 
             {estimatedMinutes ? (
-              <span className="liquid-glass-pill hidden items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-slate-700 sm:inline-flex dark:text-slate-200">
+              <span className="liquid-glass-pill hidden items-center gap-1 px-2.5 py-0.5 text-xs font-semibold text-slate-700 sm:inline-flex dark:text-slate-200">
                 <Clock size={11} aria-hidden="true" className="glass-accent-text" />
                 ~{estimatedMinutes} min
               </span>
             ) : null}
 
-            <span className="glass-accent-pill hidden items-center gap-1 px-2.5 py-1 text-[11px] font-semibold md:inline-flex">
+            <span className="glass-accent-pill hidden items-center gap-1 px-2.5 py-0.5 text-xs font-semibold md:inline-flex">
               <BookOpen size={11} aria-hidden="true" />
               {edition === 'guided' ? 'Guided' : 'Reading'}
             </span>
@@ -447,14 +447,14 @@ export function LessonExperienceShell({
                 >
                   <ListTree size={13} aria-hidden="true" className="glass-accent-text" />
                   <span>Chapters</span>
-                  <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                  <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
                     {chapterMeta.length}
                   </span>
                 </button>
 
                 {chaptersOpen && (
                   <div className="liquid-glass-elevated absolute right-0 top-10 z-30 w-72 max-w-[calc(100vw-2rem)] rounded-[20px] p-2">
-                    <p className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <p className="px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                       Jump to chapter
                     </p>
                     <ol className="max-h-64 space-y-0.5 overflow-y-auto">
@@ -471,7 +471,7 @@ export function LessonExperienceShell({
                                   : 'text-slate-700 hover:bg-slate-900/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.08]'
                               }`}
                             >
-                              <span className="font-mono text-[10px] opacity-70">
+                              <span className="font-mono text-xs opacity-75">
                                 {String(ch.index + 1).padStart(2, '0')}
                               </span>
                               <span className="min-w-0 flex-1 truncate">{ch.title}</span>

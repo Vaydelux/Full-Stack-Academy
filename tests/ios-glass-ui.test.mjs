@@ -142,3 +142,24 @@ test('Liquid Glass CSS defines all 5 wallpaper palettes and reduced-motion guard
   }
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+test('Geist typography, 3-column OnThisPageToc shell, and above-the-fold lesson flow stay wired', () => {
+  const layout = read('src/app/layout.tsx');
+  assert.match(layout, /import\s*\{\s*Geist\s*,\s*Geist_Mono\s*\}\s*from\s*'next\/font\/google'/);
+
+  const shell = read('src/components/course/DocShell.tsx');
+  assert.match(shell, /OnThisPageToc/);
+  assert.match(shell, /xl:grid-cols-\[272px_minmax\(0,740px\)_220px\]/);
+
+  const lab = read('src/components/course/TrackConceptLab.tsx');
+  assert.match(lab, /useState\(false\)/);
+
+  const page = read('src/app/learn/[lessonId]/page.tsx');
+  const guidedBranch = page.slice(page.indexOf('const staged ='));
+  const headerActionsPos = guidedBranch.indexOf('<LessonHeaderActions');
+  const experienceShellPos = guidedBranch.indexOf('<LessonExperienceShell');
+  const notebookPos = guidedBranch.indexOf('<LessonNotebook');
+  const adjacentNavPos = guidedBranch.indexOf('Adjacent published lessons');
+  assert.ok(headerActionsPos > 0 && headerActionsPos < experienceShellPos, 'LessonHeaderActions must appear in header before lesson content');
+  assert.ok(notebookPos > experienceShellPos && notebookPos < adjacentNavPos, 'LessonNotebook must appear below lesson content and before Next/Prev navigation');
+});

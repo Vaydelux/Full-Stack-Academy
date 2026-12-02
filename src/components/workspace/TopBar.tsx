@@ -195,7 +195,7 @@ export default function TopBar() {
           >
             <Ellipsis size={18} aria-hidden="true" />
           </summary>
-          <div className="liquid-glass-elevated absolute right-0 top-11 z-50 w-60 rounded-[22px] p-2">
+          <div className="liquid-glass-popover absolute right-0 top-11 z-50 w-60 rounded-[24px] p-2">
             <Link href="/learn" onClick={closeMenu} className={menuItem}>
               Course catalog
             </Link>

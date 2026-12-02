@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  ChevronDown,
   Clock,
   ExternalLink,
   Layers,
@@ -22,7 +23,7 @@ import { getPublicOrigin } from '@/lib/academy/site';
 import { LessonArticle } from '@/content/lesson-registry';
 import { MDX_METADATA, PUBLISHED_LESSON_IDS, lessonRubric } from '@/lib/academy/published';
 import { LocalLessonCompletion } from '@/components/course/LocalLessonCompletion';
-import { LessonNotebook } from '@/components/course/LessonNotebook';
+import { LessonHeaderActions, LessonNotebook } from '@/components/course/LessonNotebook';
 import {
   readCourseProgress,
   readReadingIds,
@@ -103,60 +104,63 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
     return (
       <DocShell active={lessonId} catalog={accessCatalog}>
-        <header className="liquid-glass-elevated rounded-[28px] p-5 sm:p-7">
+        <header className="border-b border-slate-900/[0.08] pb-5 dark:border-white/[0.10]">
           <nav
             aria-label="Breadcrumb"
-            className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400"
+            className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400"
           >
-            <Link href="/learn" className="hover:underline">
+            <Link href="/learn" className="hover:text-slate-950 hover:underline dark:hover:text-white">
               Curriculum
             </Link>
             <span aria-hidden="true">/</span>
-            <Link href={'/learn/track/' + lesson.trackId} className="hover:underline">
+            <Link
+              href={'/learn/track/' + lesson.trackId}
+              className="hover:text-slate-950 hover:underline dark:hover:text-white"
+            >
               {lesson.track}
             </Link>
             <span aria-hidden="true">/</span>
             <span className="text-slate-900 dark:text-slate-200">Reading edition</span>
           </nav>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="glass-accent-pill px-3 py-1 font-mono text-[11px] font-bold">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="glass-accent-pill px-2.5 py-0.5 font-mono text-xs font-semibold sm:text-[13px]">
               {lesson.id}
             </span>
-            <span className="liquid-glass-pill px-3 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+            <span className="liquid-glass-pill px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
               {lesson.level}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/12 px-3 py-1 text-[11px] font-semibold text-amber-800 dark:border-amber-400/30 dark:text-amber-200">
-              <BookOpen size={11} aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/12 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-400/30 dark:text-amber-200">
+              <BookOpen size={12} aria-hidden="true" />
               Reading edition
             </span>
             {lesson.estimatedMinutes ? (
-              <span className="liquid-glass-pill inline-flex items-center gap-1 px-3 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                <Clock size={11} aria-hidden="true" className="glass-accent-text" />~
+              <span className="liquid-glass-pill inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <Clock size={12} aria-hidden="true" className="glass-accent-text" />~
                 {lesson.estimatedMinutes} min
               </span>
             ) : null}
           </div>
 
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
+          <h1 className="mt-3 text-3xl font-extrabold leading-[1.15] tracking-[-0.03em] text-slate-950 sm:text-[2.35rem] dark:text-white">
             {lesson.title}
           </h1>
-          <p className="mt-2.5 text-sm leading-7 text-slate-600 dark:text-slate-300">
+          <p className="mt-3 max-w-[70ch] text-base leading-[1.6] text-slate-700 dark:text-slate-300">
             Independent study · Learn at your own pace
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <nav aria-label="Lesson quick links" className="flex flex-wrap items-center gap-2">
               <a
                 href="#supplementary-practice"
-                className="liquid-glass-btn-primary inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold"
+                className="liquid-glass-btn-primary inline-flex min-h-8 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold"
               >
                 <Sparkles size={12} aria-hidden="true" />
                 Jump to exercise
               </a>
               <a
                 href="#study-progress"
-                className="liquid-glass-btn-secondary inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
+                className="liquid-glass-btn-secondary inline-flex min-h-8 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold"
               >
                 Study progress
               </a>
@@ -164,7 +168,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
             <Link
               href="/learn/reading"
-              className="liquid-glass-pill inline-flex min-h-9 items-center px-3.5 py-1.5 text-xs font-semibold glass-accent-text"
+              className="liquid-glass-pill inline-flex min-h-8 items-center px-3 py-1 text-xs font-semibold glass-accent-text"
             >
               Browse study topics
             </Link>
@@ -172,7 +176,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
               href={sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="liquid-glass-pill inline-flex min-h-9 items-center gap-1 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+              className="liquid-glass-pill inline-flex min-h-8 items-center gap-1 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200"
             >
               <span>Inspect original manuscript</span>
               <ExternalLink size={11} aria-hidden="true" />
@@ -180,14 +184,32 @@ export default async function LessonPage({ params }: LessonPageProps) {
           </div>
         </header>
 
+        <CurriculumContext
+          lesson={lesson}
+          catalog={accessCatalog}
+          manuscriptPrerequisites={reading.prerequisites}
+        />
+
         {moduleNavigation.length > 0 && (
-          <details className="liquid-glass-card mt-5 rounded-[20px] p-4">
-            <summary className="flex cursor-pointer list-item items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
-              <Layers size={15} aria-hidden="true" className="mr-1.5 inline-block glass-accent-text" />
-              {moduleMap.get(lesson.moduleId)?.title ?? lesson.module} · {moduleNavigation.length}{' '}
-              readable topics
+          <details className="group mt-2.5 rounded-2xl border border-slate-900/[0.08] bg-white/40 px-3.5 py-2.5 text-[13px] transition-colors hover:bg-white/60 dark:border-white/[0.09] dark:bg-white/[0.03] dark:hover:bg-white/[0.055]">
+            <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-slate-800 select-none dark:text-slate-200 [&::-webkit-details-marker]:hidden">
+              <Layers size={14} aria-hidden="true" className="shrink-0 glass-accent-text" />
+              <span className="truncate">
+                {moduleMap.get(lesson.moduleId)?.title ?? lesson.module}
+              </span>
+              <span className="font-mono text-xs font-normal text-slate-600 dark:text-slate-400">
+                · {moduleNavigation.length} topics
+              </span>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                className="ml-auto shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180 dark:text-slate-400"
+              />
             </summary>
-            <nav aria-label="Reading module lessons" className="mt-3">
+            <nav
+              aria-label="Reading module lessons"
+              className="mt-3 border-t border-slate-900/[0.07] pt-3 dark:border-white/[0.08]"
+            >
               <ol className="space-y-1">
                 {moduleNavigation.map((item) => (
                   <li key={item.id}>
@@ -199,9 +221,9 @@ export default async function LessonPage({ params }: LessonPageProps) {
                         (item.active ? 'glass-accent-pill rounded-xl font-bold' : '')
                       }
                     >
-                      <span className="font-mono text-xs">{item.id}</span>
+                      <span className="font-mono text-xs sm:text-[13px]">{item.id}</span>
                       <span className="min-w-0 flex-1">{item.title}</span>
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                      <span className="text-xs text-slate-600 dark:text-slate-400">
                         {item.edition === 'published' ? 'Published' : 'Reading'}
                       </span>
                     </Link>
@@ -211,12 +233,6 @@ export default async function LessonPage({ params }: LessonPageProps) {
             </nav>
           </details>
         )}
-
-        <CurriculumContext
-          lesson={lesson}
-          catalog={accessCatalog}
-          manuscriptPrerequisites={reading.prerequisites}
-        />
 
         <TrackConceptLab trackId={lesson.trackId} lessonId={lesson.id} />
 
@@ -249,78 +265,83 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   return (
     <DocShell active={lessonId} catalog={accessCatalog}>
-      <header className="liquid-glass-elevated rounded-[28px] p-5 sm:p-7">
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400"
-        >
-          <Link href="/learn" className="hover:underline">
-            Curriculum
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link href={`/learn/track/${lesson.trackId}`} className="hover:underline">
-            {lesson.track}
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="text-slate-900 dark:text-slate-200">{lesson.module}</span>
-        </nav>
+      <header className="border-b border-slate-900/[0.08] pb-5 dark:border-white/[0.10]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400"
+          >
+            <Link href="/learn" className="hover:text-slate-950 hover:underline dark:hover:text-white">
+              Curriculum
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link
+              href={`/learn/track/${lesson.trackId}`}
+              className="hover:text-slate-950 hover:underline dark:hover:text-white"
+            >
+              {lesson.track}
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="truncate text-slate-900 dark:text-slate-200">{lesson.module}</span>
+          </nav>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="glass-accent-pill px-3 py-1 font-mono text-[11px] font-bold">
+          {(authored || mdxMeta) && <LessonHeaderActions lessonId={lessonId} />}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="glass-accent-pill px-2.5 py-0.5 font-mono text-xs font-semibold sm:text-[13px]">
             {lesson.id}
           </span>
-          <span className="liquid-glass-pill px-3 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+          <span className="liquid-glass-pill px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
             {lesson.level}
           </span>
           {mdxMeta ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300">
-              <Sparkles size={11} aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300">
+              <Sparkles size={12} aria-hidden="true" />
               Guided lesson
             </span>
           ) : authored ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-[11px] font-semibold text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300">
               Authored sample
             </span>
           ) : null}
           {estMinutes ? (
-            <span className="liquid-glass-pill inline-flex items-center gap-1 px-3 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-              <Clock size={11} aria-hidden="true" className="glass-accent-text" />~{estMinutes} min
+            <span className="liquid-glass-pill inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <Clock size={12} aria-hidden="true" className="glass-accent-text" />~{estMinutes} min
             </span>
           ) : null}
-        </div>
-
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
-          {heroTitle}
-        </h1>
-        {heroSubtitle && (
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">
-            {heroSubtitle}
-          </p>
-        )}
-
-        {mdxMeta && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-900/[0.08] pt-4 text-xs text-slate-600 dark:border-white/[0.1] dark:text-slate-300">
-            {Object.entries(mdxMeta.stack).map(([tech, version]) => (
+          {mdxMeta &&
+            Object.entries(mdxMeta.stack).map(([tech, version]) => (
               <span
                 key={tech}
-                className="liquid-glass-pill px-2.5 py-0.5 font-mono text-[11px] text-slate-700 dark:text-slate-200"
+                className="liquid-glass-pill px-2.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200"
               >
                 {tech} {version}
               </span>
             ))}
-            <span className="ml-auto text-[11px] text-slate-500 dark:text-slate-400">
+          {mdxMeta && (
+            <span className="text-xs text-slate-600 dark:text-slate-400">
               {mdxMeta.reviewedAt === null
                 ? 'Automated-qualified · Human review pending'
                 : `Last reviewed ${mdxMeta.reviewedAt}`}
             </span>
-          </div>
+          )}
+        </div>
+
+        <h1 className="mt-3 text-3xl font-extrabold leading-[1.15] tracking-[-0.03em] text-slate-950 sm:text-[2.35rem] dark:text-white">
+          {heroTitle}
+        </h1>
+        {heroSubtitle && (
+          <p className="mt-3 max-w-[70ch] text-base leading-[1.6] text-slate-700 dark:text-slate-300">
+            {heroSubtitle}
+          </p>
         )}
 
         {!mdxMeta && authored && (
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link
               href={`/workspace?lesson=${encodeURIComponent(lessonId)}&mode=practice`}
-              className="liquid-glass-btn-primary inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold"
+              className="liquid-glass-btn-primary inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold"
             >
               <Play size={13} aria-hidden="true" />
               Open interactive lab
@@ -330,11 +351,10 @@ export default async function LessonPage({ params }: LessonPageProps) {
       </header>
 
       {(authored || mdxMeta) && <CurriculumContext lesson={lesson} catalog={accessCatalog} />}
-      {(authored || mdxMeta) && <LessonNotebook key={lessonId} lessonId={lessonId} />}
       {(authored || mdxMeta) && <TrackConceptLab trackId={lesson.trackId} lessonId={lesson.id} />}
 
       {!authored && !mdxMeta ? (
-        <div className="liquid-glass-card mt-7 space-y-5 rounded-[24px] p-6">
+        <div className="liquid-glass-card mt-6 space-y-5 rounded-[24px] p-6">
           <DocNotice>
             <strong>
               {staged ? 'Authored draft — not published.' : 'Planned lesson — not published.'}
@@ -343,7 +363,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
               ? 'The tutorial and its practice sources have been written, but their full runtime, editorial and accessibility qualification is still pending. This lesson is not yet available or completable.'
               : 'This topic is part of the planned curriculum and does not yet have a reviewed tutorial or runnable release-qualified lab.'}
           </DocNotice>
-          <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">
+          <p className="text-base leading-[1.7] text-slate-700 dark:text-slate-300">
             {staged
               ? 'The manuscript is tracked in the course development roadmap. Until release checks pass, use the official documentation below and choose an available lesson from the published curriculum.'
               : 'For now, use the module context and the official documentation. This topic will be updated once its examples, exercises and editorial checks are complete.'}
@@ -386,11 +406,13 @@ export default async function LessonPage({ params }: LessonPageProps) {
         >
           <div data-lesson-flow className="min-w-0">
             <DocSection id="problem" title="The problem we are solving">
-              <p>{authored.problem}</p>
+              <p className="text-base leading-[1.72] text-slate-800 dark:text-slate-200">
+                {authored.problem}
+              </p>
             </DocSection>
 
             <DocSection id="objectives" title="What you will learn">
-              <ul className="list-disc space-y-2 pl-6 marker:text-[var(--accent)]">
+              <ul className="list-disc space-y-2.5 pl-6 text-base leading-[1.72] text-slate-800 marker:text-[var(--accent)] dark:text-slate-200">
                 {authored.objectives.map((objective) => (
                   <li key={objective}>{objective}</li>
                 ))}
@@ -398,17 +420,19 @@ export default async function LessonPage({ params }: LessonPageProps) {
             </DocSection>
 
             <DocSection id="mental-model" title="Build the mental model">
-              <p>{authored.mentalSummary}</p>
+              <p className="text-base leading-[1.72] text-slate-800 dark:text-slate-200">
+                {authored.mentalSummary}
+              </p>
               <ol className="grid gap-3 sm:grid-cols-2">
                 {authored.mentalFlow.map((step, idx) => (
                   <li key={idx} className="liquid-glass-card rounded-[20px] p-4">
-                    <span className="glass-accent-pill px-2.5 py-0.5 font-mono text-[11px] font-bold">
+                    <span className="glass-accent-pill px-2.5 py-0.5 font-mono text-xs font-bold">
                       Step {idx + 1}
                     </span>
-                    <h3 className="mt-2 font-bold text-slate-900 dark:text-slate-100">
+                    <h3 className="mt-2 text-base font-bold text-slate-950 dark:text-white">
                       {step.label}
                     </h3>
-                    <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
+                    <p className="mt-1.5 text-sm leading-6 text-slate-700 dark:text-slate-300">
                       {step.caption}
                     </p>
                   </li>
@@ -417,17 +441,21 @@ export default async function LessonPage({ params }: LessonPageProps) {
             </DocSection>
 
             <DocSection id="predict" title="Predict before you run">
-              <p>{authored.predictFirst.prompt}</p>
+              <p className="text-base leading-[1.72] text-slate-800 dark:text-slate-200">
+                {authored.predictFirst.prompt}
+              </p>
               <details className="liquid-glass-card rounded-[20px] p-4">
-                <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                <summary className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100">
                   Reveal and explain the answer
                 </summary>
-                <p className="mt-3 text-sm leading-7">{authored.predictFirst.answer}</p>
+                <p className="mt-3 text-base leading-[1.7] text-slate-800 dark:text-slate-200">
+                  {authored.predictFirst.answer}
+                </p>
               </details>
             </DocSection>
 
             <DocSection id="steps" title="Guided implementation: step by step">
-              <p>
+              <p className="text-base leading-[1.72] text-slate-800 dark:text-slate-200">
                 Each step specifies a real file, an action and an expected outcome. Open the interactive lab to execute browser-supported code; server and database examples require their corresponding local environments.
               </p>
               {authored.steps.map((step, index) => (
@@ -435,12 +463,14 @@ export default async function LessonPage({ params }: LessonPageProps) {
                   key={step.id}
                   className="liquid-glass-card rounded-[22px] p-4 sm:p-5"
                 >
-                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-lg font-bold tracking-[-0.015em] text-slate-950 dark:text-white">
                     {index + 1}. {step.title}
                   </h3>
-                  <p className="mt-2">{step.copy}</p>
+                  <p className="mt-2 text-base leading-[1.7] text-slate-800 dark:text-slate-200">
+                    {step.copy}
+                  </p>
                   <InlineCodePlayground code={step.code} file={step.file} />
-                  <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] px-3.5 py-2 text-xs leading-6 text-slate-800 dark:border-emerald-400/25 dark:text-slate-200">
+                  <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] px-3.5 py-2.5 text-sm leading-[1.65] text-slate-800 sm:text-[15px] dark:border-emerald-400/25 dark:text-slate-200">
                     <strong>Expected result:</strong> {step.expected}
                   </p>
                 </article>
@@ -448,26 +478,31 @@ export default async function LessonPage({ params }: LessonPageProps) {
             </DocSection>
 
             <DocSection id="quiz" title="Knowledge check">
-              <p className="font-semibold text-slate-900 dark:text-slate-100">
+              <p className="text-base font-semibold leading-[1.65] text-slate-950 dark:text-white">
                 {authored.quiz.question}
               </p>
-              <ol type="A" className="list-[upper-alpha] space-y-1.5 pl-6">
+              <ol
+                type="A"
+                className="list-[upper-alpha] space-y-2 pl-6 text-base leading-[1.7] text-slate-800 dark:text-slate-200"
+              >
                 {authored.quiz.choices.map((option) => (
                   <li key={option}>{option}</li>
                 ))}
               </ol>
               <details className="liquid-glass-card rounded-[20px] p-4">
-                <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                <summary className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100">
                   Reveal the correct answer and explanation
                 </summary>
-                <p className="mt-3">
+                <p className="mt-3 text-base leading-[1.7] text-slate-800 dark:text-slate-200">
                   <strong>Correct option:</strong> {String.fromCharCode(65 + authored.quiz.answer)}.{' '}
                   {authored.quiz.explanation}
                 </p>
-                <p className="mt-2">
+                <p className="mt-2 text-base leading-[1.7] text-slate-800 dark:text-slate-200">
                   <strong>Misconception:</strong> {authored.quiz.misconception.claim}
                 </p>
-                <p className="mt-1">{authored.quiz.misconception.correction}</p>
+                <p className="mt-1 text-base leading-[1.7] text-slate-800 dark:text-slate-200">
+                  {authored.quiz.misconception.correction}
+                </p>
               </details>
             </DocSection>
 
@@ -475,38 +510,42 @@ export default async function LessonPage({ params }: LessonPageProps) {
               id="challenge"
               title={`Hands-on challenge: ${authored.challenge.title}`}
             >
-              <p>{authored.challenge.description}</p>
+              <p className="text-base leading-[1.72] text-slate-800 dark:text-slate-200">
+                {authored.challenge.description}
+              </p>
               <InlineCodePlayground
                 code={authored.challenge.starterCode}
                 file="challenge-starter.tsx"
               />
-              <p className="font-semibold text-slate-900 dark:text-slate-100">
+              <p className="text-base font-semibold text-slate-950 dark:text-white">
                 Completion rubric
               </p>
-              <ul className="list-disc space-y-1.5 pl-6 marker:text-[var(--accent)]">
+              <ul className="list-disc space-y-2 pl-6 text-base leading-[1.7] text-slate-800 marker:text-[var(--accent)] dark:text-slate-200">
                 {authored.challenge.rubric.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
               <details className="liquid-glass-card rounded-[20px] p-4">
-                <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                <summary className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100">
                   Show hint
                 </summary>
-                <p className="mt-3">{authored.challenge.hint}</p>
+                <p className="mt-3 text-base leading-[1.7] text-slate-800 dark:text-slate-200">
+                  {authored.challenge.hint}
+                </p>
               </details>
               <details className="liquid-glass-card rounded-[20px] p-4">
-                <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                <summary className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100">
                   Show worked solution
                 </summary>
                 <InlineCodePlayground code={authored.challenge.solution} file="solution.tsx" />
               </details>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs leading-6 text-slate-600 sm:text-[13px] dark:text-slate-400">
                 This article does not automatically grade code. Use the interactive workspace for the current self-assessed lesson completion gate.
               </p>
             </DocSection>
 
             <DocSection id="bug-hunt" title={`Bug hunt: ${authored.bugHunt.title}`}>
-              <p>
+              <p className="text-base leading-[1.72] text-slate-800 dark:text-slate-200">
                 <strong>Symptom:</strong> {authored.bugHunt.symptom}
               </p>
               <InlineCodePlayground
@@ -514,20 +553,26 @@ export default async function LessonPage({ params }: LessonPageProps) {
                 file="buggy-example.ts"
               />
               <details className="liquid-glass-card rounded-[20px] p-4">
-                <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">
+                <summary className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100">
                   Show diagnosis and repair
                 </summary>
-                <p className="mt-3">{authored.bugHunt.diagnosis}</p>
-                <p className="mt-2">{authored.bugHunt.fixNote}</p>
+                <p className="mt-3 text-base leading-[1.7] text-slate-800 dark:text-slate-200">
+                  {authored.bugHunt.diagnosis}
+                </p>
+                <p className="mt-2 text-base leading-[1.7] text-slate-800 dark:text-slate-200">
+                  {authored.bugHunt.fixNote}
+                </p>
               </details>
             </DocSection>
 
             <DocSection id="reflect" title="Reflect and review">
-              <p>{authored.reflection}</p>
+              <p className="text-base leading-[1.72] text-slate-800 dark:text-slate-200">
+                {authored.reflection}
+              </p>
             </DocSection>
 
             <DocSection id="resources" title="Related references and official documentation">
-              <ul className="list-disc space-y-2 pl-6">
+              <ul className="list-disc space-y-2.5 pl-6 text-base leading-[1.7]">
                 {authored.relatedReferenceIds.map((id) => (
                   <li key={id}>
                     <Link href={`/reference/${id}`} className="glass-accent-text hover:underline">
@@ -563,6 +608,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
         </LessonExperienceShell>
       ) : null}
 
+      {(authored || mdxMeta) && <LessonNotebook key={lessonId} lessonId={lessonId} />}
+
       {(authored || mdxMeta) && (neighbors.previous || neighbors.next) && (
         <nav
           aria-label="Adjacent published lessons"
@@ -578,7 +625,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
                 <ArrowLeft size={13} aria-hidden="true" />
                 Previous available lesson
               </span>
-              <span className="mt-2 block text-sm font-bold text-slate-900 dark:text-slate-100">
+              <span className="mt-2 block text-[15px] font-bold text-slate-900 dark:text-slate-100">
                 {neighbors.previous.title}
               </span>
             </Link>
@@ -593,7 +640,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
                 <ArrowRight size={13} aria-hidden="true" />
                 Next available lesson
               </span>
-              <span className="mt-2 block text-sm font-bold text-slate-900 dark:text-slate-100">
+              <span className="mt-2 block text-[15px] font-bold text-slate-900 dark:text-slate-100">
                 {neighbors.next.title}
               </span>
             </Link>

@@ -47,21 +47,21 @@ export function LearningGoals({ items }: { items: string[] }) {
           <div>
             <h2
               id="learning-goals"
-              className="text-base font-bold text-slate-900 dark:text-slate-100"
+              className="text-lg font-bold tracking-[-0.015em] text-slate-950 dark:text-white"
             >
               What you will learn
             </h2>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Tap goals as you grasp them
             </p>
           </div>
         </div>
-        <span className="glass-accent-pill px-3 py-1 font-mono text-[11px] font-bold tabular-nums">
+        <span className="glass-accent-pill px-3 py-1 font-mono text-xs font-bold tabular-nums">
           {grasped.length} / {items.length} grasped
         </span>
       </div>
 
-      <ul className="mt-4 space-y-2 text-sm leading-7">
+      <ul className="mt-4 space-y-2 text-base leading-[1.68]">
         {items.map((item, idx) => {
           const checked = grasped.includes(idx);
           return (
@@ -72,13 +72,13 @@ export function LearningGoals({ items }: { items: string[] }) {
                 onClick={() => toggleGoal(idx)}
                 className={`flex w-full items-start gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                   checked
-                    ? 'border-emerald-500/35 bg-emerald-500/[0.09] text-slate-900 dark:border-emerald-400/35 dark:bg-emerald-400/[0.1] dark:text-slate-100'
-                    : 'border-slate-900/[0.07] bg-white/50 text-slate-700 hover:border-[var(--accent-soft-border)] hover:bg-white/75 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/[0.07]'
+                    ? 'border-emerald-500/35 bg-emerald-500/[0.09] text-slate-950 dark:border-emerald-400/35 dark:bg-emerald-400/[0.1] dark:text-white'
+                    : 'border-slate-900/[0.07] bg-white/50 text-slate-800 hover:border-[var(--accent-soft-border)] hover:bg-white/75 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-200 dark:hover:bg-white/[0.07]'
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                  className={`mt-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
                     checked
                       ? 'border-emerald-500 bg-emerald-500 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-slate-950'
                       : 'border-slate-400/60 bg-transparent dark:border-slate-500'
@@ -128,21 +128,21 @@ export function LessonStep({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider ${
                 done
-                  ? 'border border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  ? 'border border-emerald-500/35 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
                   : 'glass-accent-pill'
               }`}
             >
               {done ? <CheckCircle2 size={12} aria-hidden="true" /> : null}
               Step {number}
             </span>
-            <span className="inline-flex min-w-0 items-center gap-1 rounded-full border border-slate-900/[0.08] bg-slate-900/[0.04] px-2.5 py-0.5 font-mono text-[11px] text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300">
-              <FileCode2 size={11} aria-hidden="true" className="shrink-0" />
+            <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-slate-900/[0.08] bg-slate-900/[0.04] px-2.5 py-0.5 font-mono text-xs text-slate-700 sm:text-[13px] dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200">
+              <FileCode2 size={12} aria-hidden="true" className="shrink-0" />
               <span className="truncate">{file}</span>
             </span>
           </div>
-          <h3 className="mt-2.5 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h3 className="mt-2.5 text-lg font-bold tracking-[-0.015em] text-slate-950 dark:text-white">
             {title}
           </h3>
         </div>
@@ -180,14 +180,14 @@ export function LessonStep({
 
       {!collapsed && (
         <>
-          <div className="mt-4 space-y-4 text-sm leading-7 text-slate-700 dark:text-slate-300">
+          <div className="mt-4 space-y-4 text-base leading-[1.68] text-slate-800 dark:text-slate-200">
             {children}
           </div>
-          <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.07] px-4 py-3 text-xs leading-6 text-slate-800 dark:border-emerald-400/25 dark:bg-emerald-400/[0.08] dark:text-slate-200">
+          <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.07] px-4 py-3 text-sm leading-[1.65] text-slate-800 sm:text-[15px] dark:border-emerald-400/25 dark:bg-emerald-400/[0.08] dark:text-slate-200">
             <CheckCircle2
-              size={15}
+              size={16}
               aria-hidden="true"
-              className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+              className="mt-1 shrink-0 text-emerald-600 dark:text-emerald-400"
             />
             <div className="min-w-0">
               <strong className="text-slate-950 dark:text-white">Expected result:</strong>{' '}
@@ -212,20 +212,20 @@ export function Misconception({
 
   return (
     <aside
-      className="liquid-glass-card my-6 min-w-0 rounded-[22px] border-amber-500/30 bg-amber-500/[0.06] p-5 text-sm leading-7 dark:border-amber-400/30 dark:bg-amber-400/[0.07]"
+      className="liquid-glass-card my-6 min-w-0 rounded-[22px] border-amber-500/30 bg-amber-500/[0.06] p-5 text-base leading-[1.68] dark:border-amber-400/30 dark:bg-amber-400/[0.07]"
       aria-label="Common misconception"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-900 dark:border-amber-400/30 dark:text-amber-200">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/15 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-900 dark:border-amber-400/30 dark:text-amber-200">
           <AlertTriangle size={12} aria-hidden="true" />
           Test Your Instinct — Myth or Fact?
         </span>
-        <span className="text-[11px] font-semibold text-amber-800/80 dark:text-amber-300/80">
+        <span className="text-xs font-semibold text-amber-900/80 dark:text-amber-300">
           Common misconception
         </span>
       </div>
 
-      <p className="mt-3 text-base font-semibold leading-7 text-slate-900 dark:text-slate-100">
+      <p className="mt-3 text-base font-semibold leading-[1.65] text-slate-950 dark:text-white">
         &ldquo;{claim}&rdquo;
       </p>
 
@@ -260,7 +260,7 @@ export function Misconception({
         <div
           role="status"
           aria-live="polite"
-          className={`mt-4 rounded-2xl border p-4 text-sm leading-7 transition-all ${
+          className={`mt-4 rounded-2xl border p-4 text-base leading-[1.68] transition-all ${
             guess === 'myth'
               ? 'border-emerald-500/35 bg-emerald-500/[0.1] text-slate-900 dark:border-emerald-400/35 dark:bg-emerald-400/[0.11] dark:text-slate-100'
               : 'border-amber-500/35 bg-white/75 text-slate-900 dark:border-amber-400/30 dark:bg-black/25 dark:text-slate-100'
@@ -279,13 +279,13 @@ export function Misconception({
               <span className="text-amber-800 dark:text-amber-300">Correction</span>
             )}
           </p>
-          <p className="mt-1.5">
-            <strong>Correction:</strong> {correction}
+          <p className="mt-1.5 text-slate-800 dark:text-slate-200">
+            <strong className="text-slate-950 dark:text-white">Correction:</strong> {correction}
           </p>
           <button
             type="button"
             onClick={() => setGuess('none')}
-            className="mt-2 text-xs font-semibold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"
+            className="mt-2.5 text-xs font-semibold text-slate-600 underline-offset-2 hover:underline dark:text-slate-300"
           >
             Hide correction
           </button>
@@ -317,30 +317,32 @@ export function LabGate({
           <FlaskConical size={17} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-            Hands-on Lab · <code className="font-mono">{labId}</code>
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+            Hands-on Lab · <code className="font-mono text-xs sm:text-[13px]">{labId}</code>
           </p>
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+          <h2 className="text-lg font-bold tracking-[-0.015em] text-slate-950 dark:text-white">
             {hosted ? 'Hosted instructor acceptance' : 'Try it yourself — verified lab path'}
           </h2>
         </div>
       </div>
 
-      <p className="mt-3 text-sm leading-7 text-slate-700 dark:text-slate-300">
-        Lab <code className="rounded-md bg-slate-900/[0.07] px-1.5 py-0.5 font-mono text-xs dark:bg-white/10">{labId}</code> has starter and solution files in the repository.
-        Complete the starter first, then compare your output against the tests and solution.
-        The article does not execute server commands on the website.
+      <p className="mt-3 text-base leading-[1.68] text-slate-800 dark:text-slate-200">
+        Lab{' '}
+        <code className="rounded-md bg-slate-900/[0.06] px-1.5 py-0.5 font-mono text-[13px] font-medium text-slate-900 dark:bg-white/[0.10] dark:text-sky-200">
+          {labId}
+        </code>{' '}
+        has starter and solution files in the repository. Complete the starter first, then compare your output against the tests and solution. The article does not execute server commands on the website.
       </p>
 
       <div className="liquid-glass-code my-4 overflow-hidden rounded-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs text-slate-300">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs text-slate-200">
+          <span className="inline-flex items-center gap-1.5 font-mono text-xs">
             <Terminal size={12} aria-hidden="true" className="text-emerald-400" />
             Terminal commands
           </span>
           <CopyCodeButton code={commandText} />
         </div>
-        <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-slate-100">
+        <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-6 text-slate-100">
           <code>{commandText}</code>
         </pre>
       </div>
@@ -353,14 +355,14 @@ export function LabGate({
           Open the browser-safe interactive exercise
         </Link>
       ) : (
-        <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-3.5 py-2.5 text-sm font-medium text-emerald-800 dark:border-emerald-400/25 dark:text-emerald-200">
+        <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-3.5 py-2.5 text-sm font-medium leading-[1.65] text-emerald-900 sm:text-[15px] dark:border-emerald-400/25 dark:text-emerald-200">
           {hosted
             ? 'Use only the dedicated Linux hosted runner and disposable infrastructure. The website does not execute this command.'
             : 'Run this lab locally in Node.js. No browser simulation or server-side execution.'}
         </p>
       )}
 
-      <p className="mt-3.5 text-xs leading-6 text-slate-600 dark:text-slate-400">
+      <p className="mt-3.5 text-xs leading-6 text-slate-600 sm:text-[13px] dark:text-slate-400">
         {hosted
           ? 'Instructor acceptance is not independent learner grading or production operational certification. Course progress remains self-assessed in this browser.'
           : 'Lab results are verified locally by the developer. Course progress currently remains self-assessed in this browser.'}

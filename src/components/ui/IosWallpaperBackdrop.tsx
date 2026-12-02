@@ -1,7 +1,7 @@
 /**
- * Full-bleed iOS 28 Liquid Glass ambient mesh wallpaper.
+ * Full-bleed iOS 28 Liquid Glass sculptural silk & luminous mesh wallpaper.
  * Driven purely by `[data-wallpaper]` and `.light`/`.dark` CSS custom properties
- * on `document.documentElement` for zero layout shift and instant pre-paint accuracy.
+ * so frosted Liquid Glass surfaces visibly refract depth, color, and light.
  */
 export function IosWallpaperBackdrop() {
   return (
@@ -15,8 +15,11 @@ export function IosWallpaperBackdrop() {
       <div className="ios-wallpaper-orb ios-wallpaper-orb-2" />
       <div className="ios-wallpaper-orb ios-wallpaper-orb-3" />
       <div className="ios-wallpaper-orb ios-wallpaper-orb-4" />
+      <div className="ios-wallpaper-ribbon absolute inset-0" />
       <div className="ios-wallpaper-sheen absolute inset-0" />
-      <div className="ios-wallpaper-grain absolute inset-0 opacity-70" />
+      <div className="ios-wallpaper-grain absolute inset-0 opacity-60" />
     </div>
   );
 }
+
+export default IosWallpaperBackdrop;

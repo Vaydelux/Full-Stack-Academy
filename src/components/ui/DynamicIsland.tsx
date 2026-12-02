@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -27,6 +28,7 @@ import {
   WALLPAPERS,
   type FocusDurationMin,
   type ThemePreference,
+  type WallpaperId,
 } from '@/lib/academy/ui-store';
 import { useAcademy } from '@/lib/academy/store';
 import {
@@ -38,11 +40,23 @@ import {
 
 const FOCUS_PRESETS: readonly FocusDurationMin[] = [15, 25, 45];
 
+const SHORT_WALLPAPER_NAMES: Record<WallpaperId, string> = {
+  aurora: 'Aurora',
+  ocean: 'Ocean',
+  sunset: 'Sunset',
+  sage: 'Sage',
+  titanium: 'Titanium',
+};
+
 const THEME_OPTIONS: readonly SegmentedOption<ThemePreference>[] = [
   { value: 'light', label: 'Light', icon: <Sun className="h-3.5 w-3.5" aria-hidden="true" /> },
   { value: 'system', label: 'System', icon: <Monitor className="h-3.5 w-3.5" aria-hidden="true" /> },
   { value: 'dark', label: 'Dark', icon: <Moon className="h-3.5 w-3.5" aria-hidden="true" /> },
 ];
+
+const emptySubscribe = () => () => {};
+const isClient = () => true;
+const isServer = () => false;
 
 function formatClock(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -59,9 +73,9 @@ export function DynamicIsland({
   nextLessonHref?: string;
 }) {
   const deckId = useId();
-  const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const mounted = useSyncExternalStore(emptySubscribe, isClient, isServer);
 
   const themeMode = useAcademyUI((s) => s.themeMode);
   const resolvedTheme = useAcademyUI((s) => s.resolvedTheme);
@@ -126,18 +140,6 @@ export function DynamicIsland({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Close Control Center when clicking outside
-  useEffect(() => {
-    if (!islandExpanded) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIslandExpanded(false);
-      }
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [islandExpanded, setIslandExpanded]);
-
   const totalFocusSec = Math.max(1, focusTimer.durationMin * 60);
   const focusElapsedPct = Math.min(
     100,
@@ -176,14 +178,324 @@ export function DynamicIsland({
         ? `Reading ${islandContext.chapterTitle || islandContext.lessonTitle || 'lesson'}, ${Math.round(islandContext.progressPct)}% complete. Open Control Center`
         : 'Open Academy Control Center';
 
+  const closeDeck = () => {
+    setIslandExpanded(false);
+    triggerRef.current?.focus();
+  };
+
+  const portalOverlay = mounted
+    ? createPortal(
+        <AnimatePresence>
+          {islandExpanded && (
+            <>
+              {/* Subtle dimming frosted veil — completely outside header stacking context */}
+              <motion.div
+                key="island-scrim"
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.16 }}
+                onClick={closeDeck}
+                aria-hidden="true"
+                className="fixed inset-0 z-[95] bg-slate-950/25 backdrop-blur-[6px] dark:bg-black/50"
+              />
+
+              {/* Expanded Control Center Deck rendered cleanly at top-center */}
+              <div className="pointer-events-none fixed inset-x-0 top-[68px] z-[100] flex justify-center px-3 sm:top-[74px]">
+                <motion.div
+                  key="island-deck"
+                  id={deckId}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Academy Control Center"
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: -12, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.96 }}
+                  transition={pillSpring}
+                  className="liquid-glass-popover pointer-events-auto w-full max-w-[min(94vw,420px)] overflow-hidden rounded-[30px] p-5 text-left text-slate-900 dark:text-slate-100"
+                >
+                  {/* Header Row */}
+                  <div className="flex items-center justify-between gap-3 pb-4">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--accent)]"
+                      />
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-bold tracking-[-0.02em]">
+                          Control Center
+                        </div>
+                        <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                          {islandContext.active
+                            ? islandContext.stepLabel ||
+                              islandContext.lessonTitle ||
+                              'Active lesson'
+                            : 'Appearance, Wallpapers & Focus'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-900/[0.06] px-2.5 py-1 text-[11px] font-semibold tabular-nums text-slate-700 dark:bg-white/[0.09] dark:text-slate-200">
+                        <Flame aria-hidden="true" className="h-3 w-3 text-amber-500 dark:text-amber-400" />
+                        {momentum.streakDays}d
+                      </span>
+                      <button
+                        type="button"
+                        onClick={closeDeck}
+                        aria-label="Close Control Center"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-900/[0.06] text-slate-600 transition-colors hover:bg-slate-900/[0.12] hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] dark:bg-white/[0.09] dark:text-slate-300 dark:hover:bg-white/[0.16] dark:hover:text-white"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick Spotlight Trigger */}
+                  <button
+                    type="button"
+                    onClick={handleOpenSpotlight}
+                    className="liquid-glass-input group mb-4 flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-xs transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  >
+                    <Search
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 text-[var(--accent)]"
+                    />
+                    <span className="min-w-0 flex-1 truncate text-slate-600 dark:text-slate-300">
+                      Search 889 topics, 303 references &amp; commands…
+                    </span>
+                    <kbd className="shrink-0 rounded-md border border-slate-900/10 bg-slate-900/[0.05] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:border-white/12 dark:bg-white/[0.08] dark:text-slate-300">
+                      ⌘K
+                    </kbd>
+                  </button>
+
+                  {/* Appearance Control */}
+                  <div className="mb-4">
+                    <div className="mb-2 flex items-center justify-between px-0.5 text-[11px]">
+                      <span className="font-semibold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-400">
+                        Appearance
+                      </span>
+                      <span className="font-medium capitalize text-slate-600 dark:text-slate-300">
+                        {resolvedTheme}
+                      </span>
+                    </div>
+                    <GlassSegmentedControl
+                      options={THEME_OPTIONS}
+                      value={themeMode}
+                      onChange={setThemeMode}
+                      ariaLabel="Color appearance"
+                      layoutId="dynamic-island-theme-control"
+                      fullWidth
+                    />
+                  </div>
+
+                  {/* Wallpaper Gallery — 5 Sculpted Mini Cards */}
+                  <div className="mb-4">
+                    <div className="mb-2 flex items-center justify-between gap-2 px-0.5 text-[11px]">
+                      <span className="font-semibold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-400">
+                        Wallpaper
+                      </span>
+                      <span className="truncate font-medium text-slate-600 dark:text-slate-300">
+                        <span className="glass-accent-text font-semibold">
+                          {activeWallpaper.label}
+                        </span>
+                      </span>
+                    </div>
+
+                    <div
+                      role="group"
+                      aria-label="iOS wallpaper presets"
+                      className="grid grid-cols-5 gap-2"
+                    >
+                      {WALLPAPERS.map((wp) => {
+                        const active = wp.id === wallpaper;
+                        const swatch = resolvedTheme === 'dark' ? wp.swatchDark : wp.swatchLight;
+                        return (
+                          <button
+                            key={wp.id}
+                            type="button"
+                            onClick={() => setWallpaper(wp.id)}
+                            aria-pressed={active}
+                            aria-label={`Set ${wp.label} wallpaper (${wp.tagline})`}
+                            className="group flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                          >
+                            <span
+                              style={{ background: swatch }}
+                              className={`relative flex h-11 w-full items-center justify-center rounded-[14px] shadow-inner transition-transform duration-150 group-hover:scale-[1.03] ${
+                                active
+                                  ? 'ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-white dark:ring-offset-slate-950'
+                                  : 'ring-1 ring-black/10 dark:ring-white/15'
+                              }`}
+                            >
+                              {active && (
+                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm">
+                                  <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                                </span>
+                              )}
+                            </span>
+                            <span
+                              className={`text-[11px] font-semibold ${
+                                active
+                                  ? 'glass-accent-text'
+                                  : 'text-slate-600 dark:text-slate-400'
+                              }`}
+                            >
+                              {SHORT_WALLPAPER_NAMES[wp.id]}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Clean Focus Sprint Tile */}
+                  <div className="liquid-glass-inset mb-4 rounded-2xl p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-white">
+                        <Timer aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        <span>Focus Sprint</span>
+                        {focusTimer.completedSessions > 0 && (
+                          <GlassBadge tone="emerald" size="xs">
+                            {focusTimer.completedSessions} done
+                          </GlassBadge>
+                        )}
+                      </div>
+
+                      <div role="group" aria-label="Focus sprint duration" className="flex items-center gap-1">
+                        {FOCUS_PRESETS.map((min) => {
+                          const selected = focusTimer.durationMin === min;
+                          return (
+                            <button
+                              key={min}
+                              type="button"
+                              onClick={() => setFocusDuration(min)}
+                              aria-pressed={selected}
+                              className={`cursor-pointer rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                                selected
+                                  ? 'glass-accent-pill'
+                                  : 'text-slate-600 hover:bg-slate-900/[0.06] dark:text-slate-400 dark:hover:bg-white/[0.08]'
+                              }`}
+                            >
+                              {min}m
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <div>
+                        <div className="font-mono text-2xl font-bold leading-none tracking-tight tabular-nums text-slate-950 dark:text-white">
+                          {formatClock(focusTimer.remainingSec)}
+                        </div>
+                        <div className="mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                          {focusTimer.running ? 'Session active' : 'Ready to focus'}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={toggleFocusTimer}
+                          className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                        >
+                          {focusTimer.running ? (
+                            <>
+                              <Pause aria-hidden="true" className="h-3.5 w-3.5" />
+                              Pause
+                            </>
+                          ) : (
+                            <>
+                              <Play aria-hidden="true" className="h-3.5 w-3.5" />
+                              Start
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={resetFocusTimer}
+                          aria-label="Reset focus timer"
+                          className="liquid-glass-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                        >
+                          <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-900/[0.08] dark:bg-white/[0.1]">
+                      <div
+                        className="h-full rounded-full transition-[width] duration-300"
+                        style={{
+                          width: `${focusElapsedPct}%`,
+                          backgroundColor: 'var(--accent)',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Daily Momentum Footer */}
+                  <div className="border-t border-slate-900/[0.08] pt-3.5 dark:border-white/[0.09]">
+                    <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                      <span className="font-semibold text-slate-600 dark:text-slate-300">
+                        Daily Momentum
+                      </span>
+                      <span className="font-mono font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+                        {momentum.todayActions} / {dailyGoal} actions
+                      </span>
+                    </div>
+                    <div
+                      role="progressbar"
+                      aria-label="Daily study momentum"
+                      aria-valuenow={momentum.todayActions}
+                      aria-valuemin={0}
+                      aria-valuemax={dailyGoal}
+                      className="mb-3.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-900/[0.08] dark:bg-white/[0.1]"
+                    >
+                      <div
+                        className="h-full rounded-full transition-[width] duration-500 ease-out"
+                        style={{
+                          width: `${momentumPct}%`,
+                          backgroundColor: 'var(--accent)',
+                        }}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <Link
+                        href="/learn/dashboard"
+                        onClick={() => setIslandExpanded(false)}
+                        className="liquid-glass-btn-secondary inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      >
+                        <BarChart3 aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        Progress
+                      </Link>
+                      <Link
+                        href={nextLessonHref}
+                        onClick={() => setIslandExpanded(false)}
+                        className="liquid-glass-btn-primary inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                      >
+                        Continue
+                        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+            </>
+          )}
+        </AnimatePresence>,
+        document.body
+      )
+    : null;
+
   return (
-    <div ref={containerRef} className="relative inline-flex max-w-full items-center justify-center">
+    <div className="relative inline-flex max-w-full items-center justify-center">
       {/* Screen-reader live toast announcer */}
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {islandToast ? islandToast.msg : ''}
       </span>
 
-      {/* Compact Dynamic Island Pill */}
+      {/* Iconic Independent Floating iOS Dynamic Island Pill */}
       <motion.button
         ref={triggerRef}
         type="button"
@@ -194,7 +506,7 @@ export function DynamicIsland({
         aria-controls={deckId}
         aria-haspopup="dialog"
         aria-label={compactAriaLabel}
-        className="liquid-glass-island group relative inline-flex h-9 max-w-[min(calc(100vw-2rem),296px)] cursor-pointer items-center gap-2 overflow-hidden rounded-full px-3 text-xs font-medium tracking-[-0.01em] text-[var(--foreground)] select-none transition-[box-shadow,border-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:max-w-[360px]"
+        className="liquid-glass-island group relative inline-flex h-10 max-w-[min(calc(100vw-2rem),310px)] cursor-pointer items-center gap-2.5 overflow-hidden rounded-full px-4 text-xs font-medium tracking-[-0.01em] select-none transition-[box-shadow,border-color,transform] duration-200 hover:scale-[1.015] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:max-w-[360px]"
       >
         <AnimatePresence mode="wait" initial={false}>
           {islandMode === 'toast' && islandToast ? (
@@ -207,22 +519,13 @@ export function DynamicIsland({
               className="inline-flex min-w-0 items-center gap-2 pr-0.5"
             >
               {islandToast.tone === 'success' ? (
-                <CheckCircle2
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-emerald-500 dark:text-emerald-400"
-                />
+                <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-400" />
               ) : islandToast.tone === 'accent' ? (
-                <Sparkles
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-[var(--accent)]"
-                />
+                <Sparkles aria-hidden="true" className="h-4 w-4 shrink-0 text-sky-400" />
               ) : (
-                <Info
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-sky-500 dark:text-sky-400"
-                />
+                <Info aria-hidden="true" className="h-4 w-4 shrink-0 text-sky-400" />
               )}
-              <span className="truncate font-semibold">{islandToast.msg}</span>
+              <span className="truncate font-semibold text-white">{islandToast.msg}</span>
             </motion.span>
           ) : islandMode === 'focus' ? (
             <motion.span
@@ -231,22 +534,16 @@ export function DynamicIsland({
               animate={{ opacity: 1, scale: 1 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
               transition={pillSpring}
-              className="inline-flex min-w-0 items-center gap-2"
+              className="inline-flex min-w-0 items-center gap-2.5"
             >
               <span
                 aria-hidden="true"
-                className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]"
+                className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400"
               />
-              <GlassProgressRing
-                percent={focusElapsedPct}
-                size={20}
-                stroke={2.4}
-                color="var(--accent)"
-              />
-              <span className="font-mono text-[12px] font-bold tabular-nums">
+              <span className="font-mono text-[12px] font-bold tabular-nums text-white">
                 {formatClock(focusTimer.remainingSec)}
               </span>
-              <span className="hidden truncate text-[11px] font-medium opacity-75 sm:inline">
+              <span className="hidden truncate text-[11px] font-medium text-white/70 sm:inline">
                 Focus
               </span>
             </motion.span>
@@ -262,13 +559,14 @@ export function DynamicIsland({
               <GlassProgressRing
                 percent={islandContext.progressPct}
                 size={20}
-                stroke={2.4}
-                color="var(--accent)"
+                stroke={2.5}
+                color="#64b5ff"
+                trackColor="rgba(255,255,255,0.18)"
               />
-              <span className="min-w-0 max-w-[136px] truncate font-medium sm:max-w-[196px]">
+              <span className="min-w-0 max-w-[140px] truncate font-medium text-white sm:max-w-[200px]">
                 {islandContext.chapterTitle || islandContext.lessonTitle || 'Reading lesson'}
               </span>
-              <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums opacity-70">
+              <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-white/70">
                 {Math.round(islandContext.progressPct)}%
               </span>
             </motion.span>
@@ -279,344 +577,41 @@ export function DynamicIsland({
               animate={{ opacity: 1, scale: 1 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
               transition={pillSpring}
-              className="inline-flex min-w-0 items-center gap-2"
+              className="inline-flex min-w-0 items-center gap-2.5"
             >
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]"
-              />
               <GlassProgressRing
                 percent={momentumPct}
-                size={20}
+                size={18}
                 stroke={2.4}
-                color="var(--accent)"
+                color="#64b5ff"
+                trackColor="rgba(255,255,255,0.18)"
               />
               {momentum.streakDays > 0 && (
-                <span className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[11px] font-semibold tabular-nums">
-                  <Flame
-                    aria-hidden="true"
-                    className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400"
-                  />
+                <span className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[11px] font-semibold tabular-nums text-amber-300">
+                  <Flame aria-hidden="true" className="h-3 w-3" />
                   {momentum.streakDays}
                 </span>
               )}
-              <span className="truncate font-semibold">Control</span>
-              <kbd className="hidden shrink-0 items-center rounded-md border border-current/15 bg-current/[0.07] px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none opacity-75 sm:inline-flex">
-                ⌘K
-              </kbd>
+              <span className="truncate font-semibold text-white/95">
+                {SHORT_WALLPAPER_NAMES[wallpaper]}
+              </span>
+              <span className="hidden text-[11px] text-white/50 sm:inline">·</span>
+              <span className="hidden text-[11px] font-medium text-white/70 sm:inline">
+                Control Center
+              </span>
             </motion.span>
           )}
         </AnimatePresence>
 
         <ChevronDown
           aria-hidden="true"
-          className={`h-3.5 w-3.5 shrink-0 opacity-60 transition-transform duration-200 ${
-            islandExpanded ? 'rotate-180 opacity-95' : ''
+          className={`h-3.5 w-3.5 shrink-0 text-white/60 transition-transform duration-200 ${
+            islandExpanded ? 'rotate-180 text-white' : ''
           }`}
         />
       </motion.button>
 
-      {/* Expanded Control Center Deck */}
-      <AnimatePresence>
-        {islandExpanded && (
-          <div className="pointer-events-none fixed inset-x-0 top-[62px] z-50 flex justify-center px-3 md:absolute md:inset-x-auto md:left-1/2 md:top-[calc(100%+10px)] md:w-[min(92vw,400px)] md:-translate-x-1/2 md:px-0">
-            <motion.div
-              id={deckId}
-              role="dialog"
-              aria-label="Academy Control Center"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: -10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.96 }}
-              transition={pillSpring}
-              className="liquid-glass-elevated pointer-events-auto w-full max-w-[min(92vw,400px)] overflow-hidden rounded-[26px] p-4 text-left text-slate-900 dark:text-slate-100"
-            >
-              {/* Header Row */}
-              <div className="flex items-center justify-between gap-2 pb-3">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--accent)] shadow-[0_0_10px_var(--accent)]"
-                  />
-                  <div className="min-w-0">
-                    <div className="truncate text-[13px] font-bold tracking-[-0.015em]">
-                      Control Center
-                    </div>
-                    <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                      {islandContext.active
-                        ? islandContext.stepLabel ||
-                          islandContext.lessonTitle ||
-                          'Active lesson'
-                        : 'Full-Stack Academy'}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <GlassBadge tone="amber" size="xs">
-                    <Flame aria-hidden="true" className="h-3 w-3 text-amber-500 dark:text-amber-400" />
-                    <span className="tabular-nums">{momentum.streakDays} day streak</span>
-                  </GlassBadge>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIslandExpanded(false);
-                      triggerRef.current?.focus();
-                    }}
-                    aria-label="Close Control Center"
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Quick Spotlight Search Trigger */}
-              <button
-                type="button"
-                onClick={handleOpenSpotlight}
-                className="liquid-glass-input group mb-3.5 flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left text-xs transition-all hover:border-[var(--accent-border,var(--accent-soft-border))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-              >
-                <Search
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-[var(--accent)] transition-transform duration-150 group-hover:scale-105"
-                />
-                <span className="min-w-0 flex-1 truncate text-slate-600 dark:text-slate-300">
-                  Search 889 topics, 303 references &amp; actions…
-                </span>
-                <kbd className="shrink-0 rounded-md border border-slate-900/10 bg-slate-900/[0.05] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:border-white/12 dark:bg-white/[0.08] dark:text-slate-300">
-                  ⌘K
-                </kbd>
-              </button>
-
-              {/* Appearance Segmented Control */}
-              <div className="mb-3.5">
-                <div className="mb-1.5 flex items-center justify-between px-0.5 text-[11px]">
-                  <span className="font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                    Appearance
-                  </span>
-                  <span className="font-medium capitalize text-slate-500 dark:text-slate-400">
-                    {resolvedTheme}
-                  </span>
-                </div>
-                <GlassSegmentedControl
-                  options={THEME_OPTIONS}
-                  value={themeMode}
-                  onChange={setThemeMode}
-                  ariaLabel="Color appearance"
-                  layoutId="dynamic-island-theme-control"
-                  fullWidth
-                />
-              </div>
-
-              {/* iOS Wallpapers Row */}
-              <div className="mb-3.5">
-                <div className="mb-2 flex items-center justify-between gap-2 px-0.5 text-[11px]">
-                  <span className="font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                    Wallpaper
-                  </span>
-                  <span className="truncate font-medium text-slate-600 dark:text-slate-300">
-                    <span className="glass-accent-text font-semibold">{activeWallpaper.label}</span>
-                    <span className="mx-1 opacity-45">·</span>
-                    <span className="text-slate-500 dark:text-slate-400">
-                      {activeWallpaper.tagline}
-                    </span>
-                  </span>
-                </div>
-
-                <div
-                  role="group"
-                  aria-label="iOS wallpaper presets"
-                  className="grid grid-cols-5 gap-2"
-                >
-                  {WALLPAPERS.map((wp) => {
-                    const active = wp.id === wallpaper;
-                    const swatch = resolvedTheme === 'dark' ? wp.swatchDark : wp.swatchLight;
-                    return (
-                      <button
-                        key={wp.id}
-                        type="button"
-                        onClick={() => setWallpaper(wp.id)}
-                        aria-pressed={active}
-                        aria-label={`Set ${wp.label} wallpaper (${wp.tagline})`}
-                        className="group flex cursor-pointer flex-col items-center gap-1.5 rounded-xl py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                      >
-                        <span
-                          style={{ background: swatch }}
-                          className={`relative flex h-9 w-9 items-center justify-center rounded-full shadow-inner transition-transform duration-150 group-hover:scale-105 ${
-                            active
-                              ? 'scale-105 ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-white dark:ring-offset-slate-950'
-                              : 'ring-1 ring-black/10 dark:ring-white/15'
-                          }`}
-                        >
-                          {active && (
-                            <Check
-                              aria-hidden="true"
-                              className={`h-4 w-4 ${
-                                resolvedTheme === 'dark'
-                                  ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]'
-                                  : 'text-slate-900 drop-shadow-[0_1px_1px_rgba(255,255,255,0.85)]'
-                              }`}
-                            />
-                          )}
-                        </span>
-                        <span
-                          title={wp.label}
-                          className={`max-w-full truncate text-[10px] font-semibold ${
-                            active
-                              ? 'glass-accent-text'
-                              : 'text-slate-600 dark:text-slate-400'
-                          }`}
-                        >
-                          {wp.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Focus Sprint Mini-Widget */}
-              <div className="liquid-glass-inset mb-3.5 rounded-2xl p-3">
-                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold">
-                    <Timer aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent)]" />
-                    <span>Focus Sprint</span>
-                    {focusTimer.completedSessions > 0 && (
-                      <GlassBadge tone="emerald" size="xs">
-                        {focusTimer.completedSessions} done
-                      </GlassBadge>
-                    )}
-                  </div>
-
-                  <div role="group" aria-label="Focus sprint duration" className="flex items-center gap-1">
-                    {FOCUS_PRESETS.map((min) => {
-                      const selected = focusTimer.durationMin === min;
-                      return (
-                        <button
-                          key={min}
-                          type="button"
-                          onClick={() => setFocusDuration(min)}
-                          aria-pressed={selected}
-                          className={`cursor-pointer rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
-                            selected
-                              ? 'glass-accent-pill'
-                              : 'text-slate-600 hover:bg-slate-900/[0.06] dark:text-slate-400 dark:hover:bg-white/[0.08]'
-                          }`}
-                        >
-                          {min}m
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <GlassProgressRing
-                      percent={focusElapsedPct}
-                      size={36}
-                      stroke={3}
-                      color="var(--accent)"
-                      ariaLabel={`Focus sprint ${Math.round(focusElapsedPct)}% elapsed`}
-                    >
-                      <span className="font-mono text-[9px] font-bold tabular-nums text-slate-600 dark:text-slate-300">
-                        {Math.round(focusElapsedPct)}%
-                      </span>
-                    </GlassProgressRing>
-                    <div>
-                      <div className="font-mono text-lg font-bold leading-none tracking-tight tabular-nums">
-                        {formatClock(focusTimer.remainingSec)}
-                      </div>
-                      <div className="mt-1 text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                        {focusTimer.running
-                          ? 'Session active'
-                          : focusTimer.completedSessions > 0
-                            ? `${focusTimer.completedSessions} sprint${focusTimer.completedSessions === 1 ? '' : 's'} completed`
-                            : 'Ready to focus'}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={toggleFocusTimer}
-                      className="liquid-glass-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                    >
-                      {focusTimer.running ? (
-                        <>
-                          <Pause aria-hidden="true" className="h-3.5 w-3.5" />
-                          Pause
-                        </>
-                      ) : (
-                        <>
-                          <Play aria-hidden="true" className="h-3.5 w-3.5" />
-                          Start
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={resetFocusTimer}
-                      aria-label="Reset focus timer"
-                      className="liquid-glass-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                    >
-                      <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Daily Momentum Footer */}
-              <div className="border-t border-slate-900/[0.08] pt-3 dark:border-white/[0.09]">
-                <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-slate-600 dark:text-slate-300">
-                    Daily Momentum
-                  </span>
-                  <span className="font-mono font-semibold tabular-nums text-slate-600 dark:text-slate-300">
-                    {momentum.todayActions} / {dailyGoal} actions
-                  </span>
-                </div>
-                <div
-                  role="progressbar"
-                  aria-label="Daily study momentum"
-                  aria-valuenow={momentum.todayActions}
-                  aria-valuemin={0}
-                  aria-valuemax={dailyGoal}
-                  className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-900/[0.08] dark:bg-white/[0.1]"
-                >
-                  <div
-                    className="h-full rounded-full transition-[width] duration-500 ease-out"
-                    style={{
-                      width: `${momentumPct}%`,
-                      backgroundColor: 'var(--accent)',
-                    }}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    href="/learn/dashboard"
-                    onClick={() => setIslandExpanded(false)}
-                    className="liquid-glass-btn-secondary inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                  >
-                    <BarChart3 aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent)]" />
-                    Progress
-                  </Link>
-                  <Link
-                    href={nextLessonHref}
-                    onClick={() => setIslandExpanded(false)}
-                    className="liquid-glass-btn-primary inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                  >
-                    Continue
-                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {portalOverlay}
     </div>
   );
 }

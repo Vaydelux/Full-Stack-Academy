@@ -7,8 +7,10 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -372,7 +374,7 @@ function SpotlightPanel({ onClose }: { onClose: (restoreFocus?: boolean) => void
       exit={{ opacity: 0 }}
       transition={{ duration: prefersReducedMotion ? 0.01 : 0.16 }}
       onClick={() => onClose(true)}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/35 px-3 pt-[7vh] backdrop-blur-sm dark:bg-black/60 sm:px-4 sm:pt-[11vh]"
+      className="fixed inset-0 z-[110] flex items-start justify-center bg-slate-950/35 px-3 pt-[7vh] backdrop-blur-md dark:bg-black/60 sm:px-4 sm:pt-[11vh]"
     >
       <motion.div
         role="dialog"
@@ -387,7 +389,7 @@ function SpotlightPanel({ onClose }: { onClose: (restoreFocus?: boolean) => void
             ? { duration: 0.01 }
             : { type: 'spring', stiffness: 440, damping: 34 }
         }
-        className="liquid-glass-elevated flex max-h-[min(80dvh,640px)] w-full max-w-[min(94vw,640px)] flex-col overflow-hidden rounded-[26px] text-slate-900 dark:text-slate-100"
+        className="liquid-glass-popover flex max-h-[min(80dvh,640px)] w-full max-w-[min(94vw,640px)] flex-col overflow-hidden rounded-[28px] text-slate-900 dark:text-slate-100"
       >
         {/* Search Input Header */}
         <div className="flex items-center gap-3 border-b border-slate-900/[0.08] px-4 py-3.5 dark:border-white/[0.09]">
@@ -607,7 +609,12 @@ function SpotlightPanel({ onClose }: { onClose: (restoreFocus?: boolean) => void
   );
 }
 
+const emptySubscribe = () => () => {};
+const clientMounted = () => true;
+const serverMounted = () => false;
+
 export function GlobalSpotlight() {
+  const mounted = useSyncExternalStore(emptySubscribe, clientMounted, serverMounted);
   const spotlightOpen = useAcademyUI((s) => s.spotlightOpen);
   const setSpotlightOpen = useAcademyUI((s) => s.setSpotlightOpen);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
@@ -662,9 +669,12 @@ export function GlobalSpotlight() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleClose]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {spotlightOpen && <SpotlightPanel key="global-spotlight-panel" onClose={handleClose} />}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

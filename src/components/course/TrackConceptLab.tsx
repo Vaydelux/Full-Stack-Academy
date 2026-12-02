@@ -1237,7 +1237,7 @@ export function TrackConceptLab({
   trackId: string;
   lessonId: string;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const interactedRef = useRef(false);
   const config = getLabConfig(trackId);
   const Icon = config.Icon;
@@ -1253,40 +1253,70 @@ export function TrackConceptLab({
       aria-label={`Interactive concept lab: ${config.title}`}
       data-concept-lab={config.id}
       data-concept-lesson={lessonId}
-      className="liquid-glass-card my-6 min-w-0 rounded-[24px] p-4 sm:p-5"
+      className={`liquid-glass-card min-w-0 transition-all ${
+        open ? 'my-5 rounded-[24px] p-4 sm:p-5' : 'my-3 rounded-2xl px-4 py-2.5'
+      }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="glass-accent-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
-            <Icon size={17} aria-hidden="true" />
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className={`glass-accent-pill flex shrink-0 items-center justify-center transition-all ${
+              open ? 'h-9 w-9 rounded-2xl' : 'h-7 w-7 rounded-xl'
+            }`}
+          >
+            <Icon size={open ? 17 : 15} aria-hidden="true" />
           </span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider glass-accent-text">
-                <Sparkles size={11} aria-hidden="true" />
-                Track {trackId} Concept Lab
-              </span>
+
+          {open ? (
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider glass-accent-text">
+                  <Sparkles size={11} aria-hidden="true" />
+                  Track {trackId} Concept Lab
+                </span>
+              </div>
+              <h2 className="text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+                {config.title}
+              </h2>
             </div>
-            <h2 className="text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
-              {config.title}
-            </h2>
-          </div>
+          ) : (
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="hidden shrink-0 items-center gap-1 font-mono text-xs font-semibold glass-accent-text sm:inline-flex">
+                <Sparkles size={11} aria-hidden="true" />
+                Track {trackId} Lab
+              </span>
+              <span aria-hidden="true" className="hidden text-slate-400 sm:inline">
+                ·
+              </span>
+              <h2 className="truncate text-[13px] font-semibold text-slate-900 sm:text-sm dark:text-slate-100">
+                {config.title}
+              </h2>
+            </div>
+          )}
         </div>
 
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="liquid-glass-pill inline-flex min-h-8 items-center gap-1 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200"
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all active:scale-[0.98] ${
+            open
+              ? 'liquid-glass-pill min-h-8 text-slate-700 dark:text-slate-200'
+              : 'glass-accent-pill min-h-7 hover:opacity-90'
+          }`}
         >
-          {open ? 'Hide lab' : 'Open lab'}
-          {open ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />}
+          <span>{open ? 'Hide lab' : 'Try interactive lab'}</span>
+          {open ? (
+            <ChevronUp size={13} aria-hidden="true" />
+          ) : (
+            <ChevronDown size={13} aria-hidden="true" />
+          )}
         </button>
       </div>
 
       {open && (
-        <div className="mt-4 border-t border-slate-900/[0.08] pt-4 dark:border-white/[0.1]">
-          <p className="mb-3.5 text-xs leading-6 text-slate-600 dark:text-slate-300">
+        <div className="mt-4 border-t border-slate-900/[0.08] pt-4 dark:border-white/[0.10]">
+          <p className="mb-3.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
             {config.subtitle}
           </p>
           {config.id === 'trust-boundary' && <TrustBoundaryLab onInteract={handleInteract} />}
