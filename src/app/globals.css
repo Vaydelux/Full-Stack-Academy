@@ -300,3 +300,22 @@ html.light .academy-subtle {
 .academy-studio-result ol {list-style:decimal;margin:10px 0 0 20px;}
 .academy-studio-result li {padding:3px 0;}
 .academy-studio input[type="range"] {accent-color:var(--glass-accent);}
+
+.academy-journey {background:linear-gradient(125deg,#8ba9f41c,transparent 72%),var(--glass-fill);}
+.dark .academy-journey {background:linear-gradient(125deg,#678ef51b,transparent 72%),var(--glass-fill);}
+.academy-rhythm-step {position:relative;transition:border-color .16s ease,background-color .16s ease;}
+.academy-rhythm-step[aria-current="step"] {border-color:var(--glass-accent);background:#779cf51c;box-shadow:inset 0 0 0 1px var(--glass-accent);}
+.academy-position-bar {display:block;width:100%;height:6px;margin-top:8px;appearance:none;border:0;border-radius:99px;overflow:hidden;background:var(--glass-border);accent-color:var(--glass-accent);}
+.academy-position-bar::-webkit-progress-bar {background:var(--glass-border);}
+.academy-position-bar::-webkit-progress-value {background:linear-gradient(90deg,#5878d7,#6d9fda,#5db6b3);border-radius:99px;}
+.academy-position-bar::-moz-progress-bar {background:linear-gradient(90deg,#5878d7,#6d9fda,#5db6b3);border-radius:99px;}
+.academy-reading-index {border-radius:18px;border:1px solid var(--glass-border);padding:16px;background:var(--glass-fill);}
+.academy-reading-index summary {cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:700;list-style:none;}
+.academy-reading-index summary::-webkit-details-marker {display:none;}
+.academy-reading-index summary:after {content:'+';margin-left:auto;color:var(--glass-accent);}
+.academy-reading-index[open] summary:after {content:'−';}
+.academy-reading-index a {display:flex;gap:12px;align-items:baseline;padding:9px 12px;border-radius:10px;color:var(--glass-text);text-decoration:none;border:1px solid transparent;}
+.academy-reading-index a[aria-current="location"] {border-color:var(--glass-accent);background:#7ba1ff17;}
+.academy-reading-index a:hover {border-color:var(--glass-accent);}
+.academy-reading-index small {color:var(--glass-muted);font-variant-numeric:tabular-nums;}
+@media(prefers-reduced-motion:reduce){.academy-rhythm-step,.academy-position-bar{transition:none;}}

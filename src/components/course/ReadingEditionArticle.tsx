@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CodeBlock, DocNotice } from './DocShell';
 import { RecallChoice } from './RecallChoice';
+import { ReadingNavigator } from './ReadingNavigator';
 import { inlineTokens, parseReading } from '../../../scripts/reading-edition.mjs';
 import { readingOutline, type AnchoredReadingBlock } from '../../../scripts/reading-navigation.mjs';
 
@@ -37,12 +38,7 @@ export function ReadingEditionArticle({ source, title }: { source: string; title
   const { blocks, outline } = readingOutline(parseReading(source), title);
   return <article id="lesson-content" aria-label="Reading edition article" className="academy-doc-prose mt-7 min-w-0 max-w-4xl space-y-5 break-words text-sm leading-7 text-slate-700 dark:text-slate-300">
     <DocNotice>Independent study — follow the explanation, try the examples and use the practice section after the article. External infrastructure exercises are optional and should use disposable environments. Study marks are personal, not certification.</DocNotice>
-    {outline.length > 0 && <details className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
-      <summary className="cursor-pointer font-semibold">On this page</summary>
-      <nav aria-label="Reading section outline" className="mt-3"><ol className="space-y-1">
-        {outline.map(section => <li key={section.id} className={section.level > 2 ? 'pl-4' : ''}><a href={'#' + section.id} className="block rounded px-2 py-1.5 text-cyan-700 hover:underline dark:text-cyan-300">{section.label}</a></li>)}
-      </ol></nav>
-    </details>}
+    {outline.length > 0 && <ReadingNavigator sections={outline} />}
     {blocks.map((block, index) => <ReadingElement key={index} block={block} />)}
   </article>;
 }

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {restoreFocus} from '../scripts/focus-clock.mjs';
 import {systemLessonIds,cascadeModel,boxModel,eventLoopModel,promiseModel,idempotencyModel,rateLimitModel} from '../scripts/system-models.mjs';
 test('cascade and box models expose correct controlled constraints',()=>{
  assert.equal(cascadeModel(true,true).specificity,'1-0-0');
@@ -23,4 +24,15 @@ test('idempotency and rate windows stay bounded across all supported inputs',()=
   assert.equal(idempotencyModel(n,false).effects,n);
  }
  assert.equal(new Set(systemLessonIds).size,6);
+});
+test('focus restoration validates input and recovers wall-clock deadlines',()=>{
+ const now=1000000;
+ assert.equal(restoreFocus(null,now).duration,1500);
+ const running={duration:300,remaining:300,deadline:now+290000,finished:false};
+ assert.equal(restoreFocus(JSON.stringify(running),now).remaining,290);
+ assert.equal(restoreFocus(JSON.stringify(running),now+300000).finished,true);
+ assert.equal(restoreFocus(JSON.stringify({...running,deadline:now+999999}),now).deadline,null);
+ assert.equal(restoreFocus(JSON.stringify({...running,remaining:-1}),now).duration,1500);
+ assert.equal(restoreFocus(JSON.stringify({...running,deadline:null,remaining:25}),now).remaining,25);
+ assert.equal(restoreFocus('{bad',now).duration,1500);
 });
