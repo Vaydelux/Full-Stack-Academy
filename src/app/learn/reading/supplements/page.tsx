@@ -26,7 +26,7 @@ export default function SupplementaryPracticePage() {
       </nav>
 
       {/* Liquid Glass Hero */}
-      <header className="liquid-glass-elevated rounded-[28px] p-6 sm:p-8">
+      <header className="liquid-glass-elevated rounded-[14px] p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em]">
             <Wrench aria-hidden="true" size={12} />

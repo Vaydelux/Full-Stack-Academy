@@ -22,7 +22,7 @@ export default function LearningDashboardPage() {
       <div className="mx-auto max-w-5xl space-y-6">
         <nav
           aria-label="Breadcrumb"
-          className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/[0.08] bg-white/60 px-3 py-1 text-xs font-medium text-slate-600 backdrop-blur-md dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300"
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/[0.08] bg-white/60 px-3 py-1 text-xs font-medium text-slate-600 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300"
         >
           <Link href="/learn" className="hover:text-[var(--accent)] hover:underline">
             Curriculum
@@ -33,7 +33,7 @@ export default function LearningDashboardPage() {
           </span>
         </nav>
 
-        <header className="liquid-glass-elevated rounded-[28px] p-6 sm:p-8">
+        <header className="liquid-glass-elevated rounded-[14px] p-6 sm:p-8">
           <p className="glass-accent-text text-xs font-bold uppercase tracking-[0.16em]">
             Personal learning studio
           </p>
