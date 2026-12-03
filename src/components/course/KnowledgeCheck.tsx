@@ -30,7 +30,7 @@ export function KnowledgeCheck({
   return (
     <section
       aria-label="Practice knowledge check"
-      className="liquid-glass-card my-7 min-w-0 rounded-[24px] p-5 sm:p-6"
+      className="liquid-glass-card my-7 min-w-0 rounded-[14px] p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">

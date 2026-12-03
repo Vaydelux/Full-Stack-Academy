@@ -72,7 +72,7 @@ export default function PipelineVisualizer({
   const validPulse = pulse !== null && pulse.centers.length === steps.length;
 
   return (
-    <div className="liquid-glass-card rounded-[24px] p-5">
+    <div className="liquid-glass-card rounded-[14px] p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft)]">
@@ -82,7 +82,7 @@ export default function PipelineVisualizer({
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               {title}
             </h3>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300">
               Interactive boundary trace
             </p>
           </div>
@@ -161,7 +161,7 @@ export default function PipelineVisualizer({
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                className="font-mono text-[11px] text-slate-500 dark:text-slate-400"
+                className="font-mono text-[11px] text-slate-600 dark:text-slate-300"
               >
                 Click &ldquo;Trace flow&rdquo; or select any node to inspect its role
               </motion.span>
