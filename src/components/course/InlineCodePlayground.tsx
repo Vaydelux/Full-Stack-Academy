@@ -193,11 +193,11 @@ function stripLightweightTypeScript(source: string): string {
     '$1'
   );
   out = out.replace(
-    /([,(]\s*\w+)\??\s*:\s*(?:readonly\s+)?[A-Za-z0-9_<>,\s|&[\].'"]+?(?=\s*[,)=])/g,
+    /([,(]\s*\w+)\??\s*:\s*(?:readonly\s+)?[A-Za-z0-9_<>,\s|&[\].'"\]]+?(?=\s*[,)=])/g,
     '$1'
   );
   // Remove function return types `): ReturnType {` or `): ReturnType =>`
-  out = out.replace(/\)\s*:\s*[A-Za-z0-9_<>,\s|&[\].'"]+?(?=\s*(?:\{|=>))/g, ')');
+  out = out.replace(/\)\s*:\s*[A-Za-z0-9_<>,\s|&[\].'"\]]+?(?=\s*(?:\{|=>))/g, ')');
   return out;
 }
 
@@ -531,7 +531,7 @@ export function InlineCodePlayground({
   const label = LANG_LABELS[detectedLang];
 
   return (
-    <figure className="liquid-glass-code my-5 min-w-0 max-w-full overflow-hidden rounded-[20px] text-slate-100">
+    <figure className="liquid-glass-code my-5 min-w-0 max-w-full overflow-hidden rounded-[14px] text-slate-100">
       <figcaption className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-white/[0.1] bg-white/[0.04] px-3.5 py-2.5 text-xs">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.08] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-slate-200">
