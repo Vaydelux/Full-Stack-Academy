@@ -40,7 +40,7 @@ export default function FormsQueryProjectPage() {
       </nav>
 
       {/* Elevated Hero */}
-      <header className="liquid-glass-elevated rounded-[28px] p-6 sm:p-8">
+      <header className="liquid-glass-elevated rounded-[14px] p-6 sm:p-8">
         <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em]">
           <Layers aria-hidden="true" size={12} />
           Project · 09.02 React Hook Form + 09.03 TanStack Query
@@ -59,7 +59,7 @@ export default function FormsQueryProjectPage() {
       </header>
 
       {/* Step 1: Start local server */}
-      <section aria-labelledby="run-project" className="liquid-glass-card mt-8 rounded-[26px] p-5 sm:p-7">
+      <section aria-labelledby="run-project" className="liquid-glass-card mt-8 rounded-[14px] p-5 sm:p-7">
         <div className="flex items-center gap-2">
           <span className="glass-accent-pill inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold">
             <PlayCircle aria-hidden="true" size={13} />
@@ -92,7 +92,7 @@ export default function FormsQueryProjectPage() {
         </h2>
         <ol className="mt-4 grid gap-3.5 sm:grid-cols-2">
           {steps.map((step, index) => (
-            <li key={step.title} className="liquid-glass-card flex min-w-0 flex-col rounded-[22px] p-5">
+            <li key={step.title} className="liquid-glass-card flex min-w-0 flex-col rounded-[14px] p-5">
               <span className="glass-accent-pill w-fit px-2.5 py-0.5 text-xs font-bold">
                 Step {index + 1}
               </span>
@@ -107,7 +107,7 @@ export default function FormsQueryProjectPage() {
       </section>
 
       {/* Step 3: Verify HTTP contracts */}
-      <section aria-labelledby="test-project" className="liquid-glass-card mt-9 rounded-[26px] p-5 sm:p-7">
+      <section aria-labelledby="test-project" className="liquid-glass-card mt-9 rounded-[14px] p-5 sm:p-7">
         <div className="flex items-center gap-2">
           <span className="glass-accent-pill inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold">
             <ShieldCheck aria-hidden="true" size={13} />
@@ -136,7 +136,7 @@ export default function FormsQueryProjectPage() {
 
       {/* 16-Topic Implementation Roadmap */}
       <section aria-labelledby="staged-roadmap" className="mt-10">
-        <div className="liquid-glass-card rounded-[26px] p-5 sm:p-7">
+        <div className="liquid-glass-card rounded-[14px] p-5 sm:p-7">
           <span className="glass-accent-pill inline-flex px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em]">
             Curriculum preparation
           </span>
@@ -153,7 +153,7 @@ export default function FormsQueryProjectPage() {
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {stagedModuleRoadmap.map((module) => (
-            <section key={module.id} aria-labelledby={'staged-' + module.id} className="liquid-glass-card min-w-0 rounded-[24px] p-5 sm:p-6">
+            <section key={module.id} aria-labelledby={'staged-' + module.id} className="liquid-glass-card min-w-0 rounded-[14px] p-5 sm:p-6">
               <span className="glass-accent-pill inline-flex px-2.5 py-1 font-mono text-xs font-semibold">
                 {module.id} · {module.topics.length} topics
               </span>
@@ -203,7 +203,7 @@ export default function FormsQueryProjectPage() {
       </section>
 
       {/* Resources */}
-      <section aria-labelledby="resources" className="liquid-glass-card mt-10 rounded-[26px] p-5 sm:p-7">
+      <section aria-labelledby="resources" className="liquid-glass-card mt-10 rounded-[14px] p-5 sm:p-7">
         <h2 id="resources" className="text-xl font-bold tracking-[-0.02em] text-slate-950 dark:text-white">
           Source, exercises and references
         </h2>
