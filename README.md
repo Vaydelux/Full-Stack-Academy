@@ -2,6 +2,15 @@
 
 A self-paced course project for learning modern full-stack engineering through guided lessons, examples, exercises and capstones.
 
+## Design — CSS/26 editorial system
+
+The platform UI uses the **CSS/26 editorial annual-report design system**: a dark-first dual theme resolved through `oklch()` + `light-dark()` semantic tokens (no hardcoded theme colors), Space Grotesk for UI text, Instrument Serif italic for editorial display numerals and emphasis, and JetBrains Mono for uppercase chrome micro-labels.
+
+- **Tokens over literals** — every surface derives from `--bg / --card / --ink / --line / --acc / --mint / --sky / --amber / --pink` in `src/app/globals.css`; the five legacy wallpapers survive as named accent palettes via `[data-wallpaper]`.
+- **Dual theme** — `data-theme` + `.dark`/`.light` classes + `color-scheme` are mirrored together; the toggle (sidebar `◐` button or the **T** key) animates a circular View Transition wipe from the click point and persists via the UI store.
+- **Motion with consent** — scroll progress bar, section reveals, and the back-to-top fade use scroll-driven animations with static fallbacks; decorative motion is disabled under `prefers-reduced-motion`.
+- **Editorial chrome** — gradient headline word (`.grad`), outlined serif-italic numerals (`.fnum`), track-name ticker (`.ticker`), mono status pills, 11–14px radii, 1px rules, and the sticky lesson toolbar that tints via `scroll-state()` — no JS.
+
 ## Course Version 1 — stable baseline
 
 The course is complete for self-paced study under the documented definition of done. The tested snapshot is preserved on [release/course-v1](https://github.com/Vaydelux/Full-Stack-Academy/tree/release/course-v1) and at [commit 1e50198](https://github.com/Vaydelux/Full-Stack-Academy/tree/1e501986b5e0e360142937fce9c2102d1f08ccfb). See [release notes and maintenance scope](docs/course-release.md) for acceptance results, reproducible checkout instructions and the remaining limitations. Main is for maintenance; new features are not prerequisites for this edition.
