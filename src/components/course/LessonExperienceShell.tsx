@@ -387,8 +387,9 @@ export function LessonExperienceShell({
       {/* Sticky Translucent Liquid Glass Lesson Control Strip */}
       <div
         data-deck-chrome
-        className="liquid-glass sticky top-14 z-20 mt-4 mb-5 rounded-2xl px-3 py-2 sm:px-3.5"
+        className="ed-stuck sticky top-14 z-20 mt-4 mb-5"
       >
+        <div className="ed-stuck-card liquid-glass rounded-[14px] px-3 py-2 sm:px-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <GlassSegmentedControl
@@ -453,8 +454,8 @@ export function LessonExperienceShell({
                 </button>
 
                 {chaptersOpen && (
-                  <div className="liquid-glass-elevated absolute right-0 top-10 z-30 w-72 max-w-[calc(100vw-2rem)] rounded-[20px] p-2">
-                    <p className="px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                  <div className="liquid-glass-elevated absolute right-0 top-10 z-30 w-72 max-w-[calc(100vw-2rem)] rounded-[14px] p-2">
+                    <p className="mono-label px-2.5 py-1.5 text-slate-600 dark:text-slate-300">
                       Jump to chapter
                     </p>
                     <ol className="max-h-64 space-y-0.5 overflow-y-auto">
@@ -486,17 +487,18 @@ export function LessonExperienceShell({
             )}
           </div>
         </div>
+        </div>
       </div>
 
       {/* Top Focus Deck Navigator */}
       {lessonViewMode === 'deck' && chapterMeta.length > 1 && (
         <div
           data-deck-chrome
-          className="liquid-glass-elevated mb-5 rounded-[22px] p-4"
+          className="liquid-glass-elevated mb-5 rounded-[14px] p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-wider glass-accent-text">
+              <p className="mono-label glass-accent-text">
                 Focus Deck · Card {activeCard + 1} of {chapterMeta.length}
               </p>
               <p className="mt-0.5 truncate text-sm font-bold text-slate-900 dark:text-white">
@@ -562,7 +564,7 @@ export function LessonExperienceShell({
         ref={contentRef}
         className={`min-w-0 transition-opacity duration-200 ${
           lessonViewMode === 'deck'
-            ? 'liquid-glass-card rounded-[26px] p-5 sm:p-7'
+            ? 'liquid-glass-card rounded-[14px] p-5 sm:p-7'
             : ''
         }`}
       >
@@ -573,7 +575,7 @@ export function LessonExperienceShell({
       {lessonViewMode === 'deck' && chapterMeta.length > 1 && (
         <div
           data-deck-chrome
-          className="liquid-glass mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[22px] p-3.5 sm:px-5"
+          className="liquid-glass mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] p-3.5 sm:px-5"
         >
           <button
             type="button"
