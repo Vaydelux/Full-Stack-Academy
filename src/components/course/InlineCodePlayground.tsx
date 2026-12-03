@@ -193,11 +193,11 @@ function stripLightweightTypeScript(source: string): string {
     '$1'
   );
   out = out.replace(
-    /([,(]\s*\w+)\??\s*:\s*(?:readonly\s+)?[A-Za-z0-9_<>,\s|&[\].'"\]]+?(?=\s*[,)=])/g,
+    /([,(]\s*\w+)\??\s*:\s*(?:readonly\s+)?[A-Za-z0-9_<>,\s|&[\].'"]+?(?=\s*[,)=])/g,
     '$1'
   );
   // Remove function return types `): ReturnType {` or `): ReturnType =>`
-  out = out.replace(/\)\s*:\s*[A-Za-z0-9_<>,\s|&[\].'"\]]+?(?=\s*(?:\{|=>))/g, ')');
+  out = out.replace(/\)\s*:\s*[A-Za-z0-9_<>,\s|&[\].'"]+?(?=\s*(?:\{|=>))/g, ')');
   return out;
 }
 
@@ -241,7 +241,7 @@ function buildConsoleBridgeScript(runId: string): string {
 }
 
 function buildHtmlPreviewDoc(code: string, runId: string, dark: boolean): string {
-  const bridge = buildConsoleBridgeScript(runId).replace(/<\\\\/script>/g, '</script>');
+  const bridge = buildConsoleBridgeScript(runId).replace(/<\\\/script>/g, '</script>');
   const baseStyle = `<style>
     :root { color-scheme: ${dark ? 'dark' : 'light'}; }
     body {
@@ -274,8 +274,8 @@ function buildHtmlPreviewDoc(code: string, runId: string, dark: boolean): string
 }
 
 function buildCssPreviewDoc(cssCode: string, runId: string, dark: boolean): string {
-  const bridge = buildConsoleBridgeScript(runId).replace(/<\\\\/script>/g, '</script>');
-  const safeCss = cssCode.replace(/<\\/style/gi, '<\\\\/style');
+  const bridge = buildConsoleBridgeScript(runId).replace(/<\\\/script>/g, '</script>');
+  const safeCss = cssCode.replace(/<\/style/gi, '<\\/style');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">${bridge}
 <style>
   :root { color-scheme: ${dark ? 'dark' : 'light'}; }
