@@ -24,10 +24,10 @@ export function CopyCodeButton({ code }: { code: string }) {
         disabled={status === 'copying'}
         onClick={copy}
         className={
-          'inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-md transition-all active:scale-[0.97] disabled:opacity-50 ' +
+          'inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold  transition-all active:scale-[0.97] disabled:opacity-50 ' +
           (status === 'copied'
-            ? 'border-emerald-400/35 bg-emerald-400/15 text-emerald-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
-            : 'border-white/16 bg-white/[0.08] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:border-white/28 hover:bg-white/[0.15]')
+            ? 'border-emerald-400/35 bg-emerald-400/15 text-emerald-200'
+            : 'border-white/16 bg-white/[0.08] text-slate-100 hover:border-white/28 hover:bg-white/[0.15]')
         }
       >
         {status === 'copied' ? (

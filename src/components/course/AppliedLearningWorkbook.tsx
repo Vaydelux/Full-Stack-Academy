@@ -12,7 +12,7 @@ export function CapstoneBuildBrief({ lessonId }: { lessonId: string }) {
       id="capstone-build-brief"
       data-capstone-brief={lessonId}
       aria-labelledby="build-brief-heading"
-      className="liquid-glass-card mt-7 scroll-mt-32 space-y-4 rounded-[24px] border-[var(--accent-soft-border)] p-5 sm:p-6"
+      className="liquid-glass-card mt-7 scroll-mt-32 space-y-4 rounded-[14px] border-[var(--accent-soft-border)] p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
@@ -85,7 +85,7 @@ export function TrackAppliedPractice({ trackId }: { trackId: string }) {
     <section
       data-track-practice={trackId}
       aria-labelledby="track-practice-heading"
-      className="liquid-glass-card mt-6 space-y-3 rounded-[24px] border-[var(--accent-soft-border)] p-5 sm:p-6"
+      className="liquid-glass-card mt-6 space-y-3 rounded-[14px] border-[var(--accent-soft-border)] p-5 sm:p-6"
     >
       <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
         <Hammer size={12} aria-hidden="true" />

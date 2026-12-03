@@ -44,7 +44,7 @@ export function LocalLessonCompletion({
 
   return (
     <section
-      className={`liquid-glass-card my-8 min-w-0 rounded-[24px] p-5 sm:p-6 ${
+      className={`liquid-glass-card my-8 min-w-0 rounded-[14px] p-5 sm:p-6 ${
         done
           ? 'border-emerald-500/40 bg-emerald-500/[0.07] dark:border-emerald-400/35 dark:bg-emerald-400/[0.08]'
           : ''

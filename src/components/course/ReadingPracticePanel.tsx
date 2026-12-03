@@ -24,7 +24,7 @@ export function ReadingPracticePanel({
     <section
       id="independent-practice"
       aria-label="Independent practice"
-      className="liquid-glass-card mt-7 scroll-mt-32 min-w-0 rounded-[24px] p-5 sm:p-6"
+      className="liquid-glass-card mt-7 scroll-mt-32 min-w-0 rounded-[14px] p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
@@ -46,7 +46,7 @@ export function ReadingPracticePanel({
         <OpenResponsePractice key={lessonId} questions={questions} guide={guide} />
       )}
 
-      <details className="liquid-glass-inset mt-5 rounded-[20px] p-4">
+      <details className="liquid-glass-inset mt-5 rounded-[14px] p-4">
         <summary className="flex cursor-pointer list-item items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
           <Terminal size={15} aria-hidden="true" className="mr-1.5 inline-block glass-accent-text" />
           Explore the original model or advanced verification exercise
