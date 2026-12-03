@@ -230,7 +230,7 @@ function CssContrastLab({ onInteract }: { onInteract: LabActionTrigger }) {
         }}
       >
         <div
-          className="rounded-2xl border p-4 backdrop-blur-xl transition-all"
+          className="rounded-2xl border p-4 transition-all"
           style={{
             backgroundColor: darkBackdrop
               ? `rgba(22, 28, 44, ${alpha})`
@@ -1254,7 +1254,7 @@ export function TrackConceptLab({
       data-concept-lab={config.id}
       data-concept-lesson={lessonId}
       className={`liquid-glass-card min-w-0 transition-all ${
-        open ? 'my-5 rounded-[24px] p-4 sm:p-5' : 'my-3 rounded-2xl px-4 py-2.5'
+        open ? 'my-5 rounded-[14px] p-4 sm:p-5' : 'my-3 rounded-2xl px-4 py-2.5'
       }`}
     >
       <div className="flex items-center justify-between gap-3">
