@@ -51,7 +51,7 @@ export function StudyPlanPanel() {
   return (
     <section
       aria-labelledby="study-plan-heading"
-      className="liquid-glass-card rounded-[26px] p-5 sm:p-6"
+      className="liquid-glass-card rounded-[14px] p-5 sm:p-6"
     >
       <div className="flex items-start gap-3.5">
         <div className="glass-accent-pill grid h-10 w-10 shrink-0 place-items-center rounded-2xl">

@@ -61,7 +61,7 @@ export default function ConsoleNotesDrawer() {
 
   return (
     <div
-      className="relative flex shrink-0 flex-col border-t border-slate-900/[0.08] bg-white/75 backdrop-blur-xl dark:border-white/[0.09] dark:bg-[#0d1220]/80"
+      className="relative flex shrink-0 flex-col border-t border-slate-900/[0.08] bg-white/75 dark:border-white/[0.09] dark:bg-[#0d1220]/80"
       style={{ height: drawerOpen ? drawerHeight : 41 }}
     >
       {drawerOpen && (
@@ -83,7 +83,7 @@ export default function ConsoleNotesDrawer() {
           className={`relative flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
             drawerTab === 'console'
               ? 'glass-accent-pill'
-              : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-slate-100'
+              : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.07] dark:hover:text-slate-100'
           }`}
         >
           <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -101,7 +101,7 @@ export default function ConsoleNotesDrawer() {
           className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
             drawerTab === 'notes'
               ? 'border border-indigo-500/30 bg-indigo-500/[0.12] text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-400/[0.14] dark:text-indigo-200'
-              : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-slate-100'
+              : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.07] dark:hover:text-slate-100'
           }`}
         >
           <StickyNote
@@ -118,7 +118,7 @@ export default function ConsoleNotesDrawer() {
               onClick={clearConsole}
               title="Clear console"
               aria-label="Clear console"
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
             >
               <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -127,7 +127,7 @@ export default function ConsoleNotesDrawer() {
             type="button"
             onClick={toggleDrawer}
             aria-label={drawerOpen ? 'Collapse drawer' : 'Expand drawer'}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
           >
             {drawerOpen ? (
               <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -152,7 +152,7 @@ export default function ConsoleNotesDrawer() {
                     className="h-4 w-4 text-slate-400 dark:text-slate-500"
                     aria-hidden="true"
                   />
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
                     Sandbox and simulator output appears here.
                   </p>
                 </div>
@@ -180,7 +180,7 @@ export default function ConsoleNotesDrawer() {
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col gap-2 p-3">
-              <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">
                 <span className="truncate">
                   {selectedLessonId} · {currentLesson?.title ?? 'Lesson note'}
                 </span>
@@ -195,7 +195,7 @@ export default function ConsoleNotesDrawer() {
                 aria-label="Private note for current topic"
                 className="liquid-glass-input min-h-0 flex-1 resize-none rounded-2xl p-3 text-xs leading-relaxed"
               />
-              <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+              <div className="flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-300">
                 <span>Stored only in this browser. Export via Backup.</span>
                 <span>Shortcuts: / search · [ / ] samples</span>
               </div>
