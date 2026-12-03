@@ -65,7 +65,7 @@ export function CourseStart({
       padding="md"
       aria-label="Your course progress"
       data-course-start
-      className={`flex flex-col justify-between rounded-[30px] ${compact ? 'h-full p-6 sm:p-7' : ''}`}
+      className={`flex flex-col justify-between rounded-[14px] ${compact ? 'h-full p-6 sm:p-7' : ''}`}
     >
       <div>
         <div className="flex items-center justify-between gap-2">
@@ -88,7 +88,7 @@ export function CourseStart({
             color="var(--accent)"
             ariaLabel={valid ? `${pct}% of available topics studied` : 'Loading progress'}
           >
-            <span className="font-mono text-lg font-extrabold tabular-nums text-slate-950 dark:text-white">
+            <span className="font-display-ed text-[1.35rem] tabular-nums text-slate-950 dark:text-white">
               {valid ? `${pct}%` : '—'}
             </span>
           </GlassProgressRing>
@@ -96,11 +96,18 @@ export function CourseStart({
           <div className="min-w-0 flex-1">
             <p
               data-course-progress-count
-              className="text-xl font-extrabold tracking-[-0.025em] tabular-nums text-slate-950 dark:text-white"
+              className="text-xl font-bold tracking-[-0.025em] tabular-nums text-slate-950 dark:text-white"
             >
-              {valid
-                ? `${coverage.done} / ${coverage.available} topics studied`
-                : 'Loading progress…'}
+              {valid ? (
+                <>
+                  <span className="fnum text-[1.9rem]">
+                    {coverage.done} / {coverage.available}
+                  </span>{' '}
+                  topics studied
+                </>
+              ) : (
+                'Loading progress…'
+              )}
             </p>
             <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
               {coverage.guided} guided · {coverage.reading} independent study

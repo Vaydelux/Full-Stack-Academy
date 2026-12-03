@@ -22,17 +22,6 @@ export interface CurriculumBentoStage {
   content: ReactNode;
 }
 
-const STAGE_BADGE_TONES = [
-  'bg-sky-500/15 text-sky-700 border-sky-500/25 dark:bg-sky-400/15 dark:text-sky-300 dark:border-sky-400/25',
-  'bg-indigo-500/15 text-indigo-700 border-indigo-500/25 dark:bg-indigo-400/15 dark:text-indigo-300 dark:border-indigo-400/25',
-  'bg-violet-500/15 text-violet-700 border-violet-500/25 dark:bg-violet-400/15 dark:text-violet-300 dark:border-violet-400/25',
-  'bg-teal-500/15 text-teal-700 border-teal-500/25 dark:bg-teal-400/15 dark:text-teal-300 dark:border-teal-400/25',
-  'bg-emerald-500/15 text-emerald-700 border-emerald-500/25 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-400/25',
-  'bg-rose-500/15 text-rose-700 border-rose-500/25 dark:bg-rose-400/15 dark:text-rose-300 dark:border-rose-400/25',
-  'bg-amber-500/15 text-amber-800 border-amber-500/25 dark:bg-amber-400/15 dark:text-amber-300 dark:border-amber-400/25',
-  'bg-blue-500/15 text-blue-700 border-blue-500/25 dark:bg-blue-400/15 dark:text-blue-300 dark:border-blue-400/25',
-] as const;
-
 export function LearnHeroActions() {
   const setSpotlightOpen = useAcademyUI((s) => s.setSpotlightOpen);
 
@@ -207,7 +196,7 @@ export function CurriculumBento({
         </button>
       </div>
 
-      {/* 8 Liquid Glass Stage Bento Cards */}
+      {/* 8 Editorial Stage Bento Cards */}
       <div className="space-y-3.5">
         {stages.map((stage) => {
           const isOpen = Boolean(openStages[stage.id]);
@@ -219,7 +208,7 @@ export function CurriculumBento({
               key={stage.id}
               open={isOpen}
               data-course-group={stage.id}
-              className={`liquid-glass-card overflow-hidden rounded-[24px] ${
+              className={`liquid-glass-card ed-reveal overflow-hidden rounded-[14px] ${
                 hiddenByFilter ? 'hidden' : ''
               }`}
             >
@@ -231,8 +220,10 @@ export function CurriculumBento({
                 className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-slate-900/[0.025] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] sm:px-5 dark:hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden"
               >
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border font-mono text-xs font-bold ${STAGE_BADGE_TONES[stage.index % STAGE_BADGE_TONES.length]}`}>
-                    {String(stage.index + 1).padStart(2, '0')}
+                  <span className="glass-accent-pill mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
+                    <span className="fnum text-[0.95rem] tabular-nums leading-none">
+                      {String(stage.index + 1).padStart(2, '0')}
+                    </span>
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -246,7 +237,7 @@ export function CurriculumBento({
                         {stage.topicCount} topics
                       </GlassBadge>
                     </div>
-                    <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">
+                    <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
                       {stage.subjects}
                     </p>
                   </div>
