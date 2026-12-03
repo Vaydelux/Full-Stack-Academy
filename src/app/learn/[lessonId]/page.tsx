@@ -354,7 +354,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       {(authored || mdxMeta) && <TrackConceptLab trackId={lesson.trackId} lessonId={lesson.id} />}
 
       {!authored && !mdxMeta ? (
-        <div className="liquid-glass-card mt-6 space-y-5 rounded-[24px] p-6">
+        <div className="liquid-glass-card mt-6 space-y-5 rounded-[14px] p-6">
           <DocNotice>
             <strong>
               {staged ? 'Authored draft — not published.' : 'Planned lesson — not published.'}
@@ -425,7 +425,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
               </p>
               <ol className="grid gap-3 sm:grid-cols-2">
                 {authored.mentalFlow.map((step, idx) => (
-                  <li key={idx} className="liquid-glass-card rounded-[20px] p-4">
+                  <li key={idx} className="liquid-glass-card rounded-[14px] p-4">
                     <span className="glass-accent-pill px-2.5 py-0.5 font-mono text-xs font-bold">
                       Step {idx + 1}
                     </span>
@@ -444,7 +444,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
               <p className="text-base leading-[1.72] text-slate-800 dark:text-slate-200">
                 {authored.predictFirst.prompt}
               </p>
-              <details className="liquid-glass-card rounded-[20px] p-4">
+              <details className="liquid-glass-card rounded-[14px] p-4">
                 <summary className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100">
                   Reveal and explain the answer
                 </summary>
@@ -461,7 +461,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
               {authored.steps.map((step, index) => (
                 <article
                   key={step.id}
-                  className="liquid-glass-card rounded-[22px] p-4 sm:p-5"
+                  className="liquid-glass-card rounded-[14px] p-4 sm:p-5"
                 >
                   <h3 className="text-lg font-bold tracking-[-0.015em] text-slate-950 dark:text-white">
                     {index + 1}. {step.title}
@@ -489,7 +489,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
                   <li key={option}>{option}</li>
                 ))}
               </ol>
-              <details className="liquid-glass-card rounded-[20px] p-4">
+              <details className="liquid-glass-card rounded-[14px] p-4">
                 <summary className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100">
                   Reveal the correct answer and explanation
                 </summary>
@@ -525,7 +525,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-              <details className="liquid-glass-card rounded-[20px] p-4">
+              <details className="liquid-glass-card rounded-[14px] p-4">
                 <summary className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100">
                   Show hint
                 </summary>
@@ -533,7 +533,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
                   {authored.challenge.hint}
                 </p>
               </details>
-              <details className="liquid-glass-card rounded-[20px] p-4">
+              <details className="liquid-glass-card rounded-[14px] p-4">
                 <summary className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100">
                   Show worked solution
                 </summary>
@@ -552,7 +552,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
                 code={authored.bugHunt.buggyCode}
                 file="buggy-example.ts"
               />
-              <details className="liquid-glass-card rounded-[20px] p-4">
+              <details className="liquid-glass-card rounded-[14px] p-4">
                 <summary className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100">
                   Show diagnosis and repair
                 </summary>
@@ -619,7 +619,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
             <Link
               rel="prev"
               href={`/learn/${neighbors.previous.id}`}
-              className="liquid-glass-card group min-w-0 break-words rounded-[22px] p-4 hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)]"
+              className="liquid-glass-card group min-w-0 break-words rounded-[14px] p-4 hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)]"
             >
               <span className="inline-flex items-center gap-1 text-xs font-semibold glass-accent-text">
                 <ArrowLeft size={13} aria-hidden="true" />
@@ -634,7 +634,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
             <Link
               rel="next"
               href={`/learn/${neighbors.next.id}`}
-              className="liquid-glass-card group min-w-0 break-words rounded-[22px] p-4 hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)] sm:col-start-2 sm:text-right"
+              className="liquid-glass-card group min-w-0 break-words rounded-[14px] p-4 hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)] sm:col-start-2 sm:text-right"
             >
               <span className="inline-flex items-center gap-1 text-xs font-semibold glass-accent-text sm:flex-row-reverse">
                 <ArrowRight size={13} aria-hidden="true" />

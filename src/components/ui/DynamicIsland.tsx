@@ -197,7 +197,7 @@ export function DynamicIsland({
                 transition={{ duration: prefersReducedMotion ? 0.01 : 0.16 }}
                 onClick={closeDeck}
                 aria-hidden="true"
-                className="fixed inset-0 z-[95] bg-slate-950/25 backdrop-blur-[6px] dark:bg-black/50"
+                className="fixed inset-0 z-[95] bg-slate-950/25 -[6px] dark:bg-black/50"
               />
 
               {/* Expanded Control Center Deck rendered cleanly at top-center */}
@@ -212,7 +212,7 @@ export function DynamicIsland({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.96 }}
                   transition={pillSpring}
-                  className="liquid-glass-popover pointer-events-auto w-full max-w-[min(94vw,420px)] overflow-hidden rounded-[30px] p-5 text-left text-slate-900 dark:text-slate-100"
+                  className="liquid-glass-popover pointer-events-auto w-full max-w-[min(94vw,420px)] overflow-hidden rounded-[14px] p-5 text-left text-slate-900 dark:text-slate-100"
                 >
                   {/* Header Row */}
                   <div className="flex items-center justify-between gap-3 pb-4">
@@ -328,7 +328,7 @@ export function DynamicIsland({
                               }`}
                             >
                               {active && (
-                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm">
+                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/35 text-white">
                                   <Check aria-hidden="true" className="h-3.5 w-3.5" />
                                 </span>
                               )}
