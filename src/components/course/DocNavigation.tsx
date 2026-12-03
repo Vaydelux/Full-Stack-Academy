@@ -48,7 +48,7 @@ export function DocNavigation({
 
   return (
     <aside aria-label={title} className="min-w-0 self-start lg:sticky lg:top-24">
-      <div className="liquid-glass-card rounded-[26px] p-4 text-slate-900 dark:text-slate-100">
+      <div className="liquid-glass-card rounded-[14px] p-4 text-slate-900 dark:text-slate-100">
         <button
           type="button"
           aria-expanded={expanded}
@@ -65,7 +65,7 @@ export function DocNavigation({
           />
         </button>
 
-        <h2 className="mb-3 hidden px-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500 lg:block dark:text-slate-400">
+        <h2 className="mono-label mb-3 hidden px-3 text-slate-500 lg:block dark:text-slate-400">
           {title}
         </h2>
 
