@@ -164,7 +164,7 @@ export function DocShell({
             </div>
 
             <div className="mt-5 border-t border-slate-900/[0.09] pt-4 dark:border-white/[0.12]">
-              <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+              <p className="mono-label mb-2 px-3 text-slate-500 dark:text-slate-400">
                 Switch track
               </p>
               <Link href="/learn" className={mutedNavLink + inactiveClass}>
@@ -337,7 +337,7 @@ export function DocNotice({ children }: { children: ReactNode }) {
   return (
     <div
       role="note"
-      className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/[0.09] p-4 text-sm leading-7 text-amber-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-md dark:border-amber-400/25 dark:bg-amber-400/[0.08] dark:text-amber-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+      className="flex items-start gap-3 rounded-[14px] border border-amber-500/30 bg-amber-500/[0.09] p-4 text-sm leading-7 text-amber-950 dark:border-amber-400/25 dark:bg-amber-400/[0.08] dark:text-amber-100"
     >
       <AlertTriangle
         aria-hidden="true"
