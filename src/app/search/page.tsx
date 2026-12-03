@@ -12,7 +12,7 @@ type Params={q?:string|string[];scope?:string|string[];page?:string|string[]};
 const optionClass='bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100';
 const quickTerms=['useState','PostgreSQL','Next.js','Zod','Redis','NestJS'];
 
-export default async function SearchPage({searchParams}:{searchParams:Promise<Params>}>){
+export default async function SearchPage({searchParams}:{searchParams:Promise<Params>}){
  const params=await searchParams;
  const query=typeof params.q==='string'?params.q.slice(0,160).trim():'';
  const scope=params.scope==='lessons'||params.scope==='references'?params.scope:'all';
