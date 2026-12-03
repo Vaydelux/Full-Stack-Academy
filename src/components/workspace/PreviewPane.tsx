@@ -116,7 +116,7 @@ function ZodSandboxRunner() {
               className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
                 schemaKind === kind
                   ? 'glass-accent-pill'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               {kind === 'user' ? 'UserSchema' : 'ProductSchema'}
@@ -142,7 +142,7 @@ function ZodSandboxRunner() {
       </div>
 
       <div>
-        <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+        <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">
           Untrusted JSON payload (unknown)
         </div>
         <textarea
@@ -156,7 +156,7 @@ function ZodSandboxRunner() {
       </div>
 
       <div
-        className={`rounded-2xl border p-3.5 backdrop-blur-md ${
+        className={`rounded-2xl border p-3.5  ${
           evaluation.ok
             ? 'border-emerald-500/35 bg-emerald-500/[0.1] dark:border-emerald-400/30 dark:bg-emerald-400/[0.1]'
             : 'border-rose-500/35 bg-rose-500/[0.1] dark:border-rose-400/30 dark:bg-rose-400/[0.1]'
@@ -223,13 +223,13 @@ function RscBoundarySimulator() {
         <span className="rounded-full border border-indigo-500/30 bg-indigo-500/[0.11] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-400/[0.12] dark:text-indigo-300">
           Conceptual Architecture Simulator
         </span>
-        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+        <span className="text-[10px] text-slate-600 dark:text-slate-300">
           Illustrative boundary — not a live Next.js server
         </span>
       </div>
 
       {/* Server box */}
-      <div className="rounded-2xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft)] p-3.5 backdrop-blur-md">
+      <div className="rounded-2xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft)] p-3.5">
         <div className="flex items-center justify-between gap-2">
           <span className="glass-accent-text font-mono text-[11px] font-bold">
             Server Component · app/projects/page.tsx
@@ -248,7 +248,7 @@ function RscBoundarySimulator() {
             <span className="font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
               &apos;use client&apos; Island · ProjectList &amp; Counter
             </span>
-            <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span className="font-mono text-[10px] text-slate-600 dark:text-slate-300">
               Hydrated in browser
             </span>
           </div>
@@ -284,7 +284,7 @@ function RscBoundarySimulator() {
                 className="liquid-glass-inset flex items-center justify-between rounded-xl px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200"
               >
                 <span className="font-medium">{p.title}</span>
-                <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                <span className="font-mono text-[10px] text-slate-600 dark:text-slate-300">
                   {p.id}
                 </span>
               </li>
@@ -334,14 +334,14 @@ function IdorSimulator() {
         <span className="rounded-full border border-indigo-500/30 bg-indigo-500/[0.11] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-400/[0.12] dark:text-indigo-300">
           Conceptual Security Simulator
         </span>
-        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+        <span className="text-[10px] text-slate-600 dark:text-slate-300">
           Illustrative policy trace — no live database
         </span>
       </div>
 
       <div className="grid gap-2.5 sm:grid-cols-2">
         <div className="liquid-glass-card rounded-2xl p-3">
-          <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
             Verified JWT Principal
           </div>
           <div className="flex gap-1.5">
@@ -363,7 +363,7 @@ function IdorSimulator() {
         </div>
 
         <div className="liquid-glass-card rounded-2xl p-3">
-          <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
             Requested Project ID
           </div>
           <div className="flex gap-1.5">
@@ -421,7 +421,7 @@ function IdorSimulator() {
       </div>
 
       <div
-        className={`rounded-2xl border p-3.5 backdrop-blur-md ${
+        className={`rounded-2xl border p-3.5  ${
           leaked
             ? 'border-rose-500/40 bg-rose-500/[0.1]'
             : allowed
@@ -582,7 +582,7 @@ export default function PreviewPane() {
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
           Lab not published yet
         </h2>
-        <p className="max-w-sm text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="max-w-sm text-xs leading-relaxed text-slate-700 dark:text-slate-300">
           This is a planned curriculum topic. A runnable preview will appear here only when its lesson and tests have been authored. Select an authored sample to practice now.
         </p>
       </section>
@@ -599,7 +599,7 @@ export default function PreviewPane() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Toolbar */}
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-slate-900/[0.08] bg-white/45 px-3 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.02]">
+      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-slate-900/[0.08] bg-white/45 px-3 dark:border-white/[0.08] dark:bg-white/[0.02]">
         <div className="flex items-center gap-2">
           <span className={`h-2 w-2 rounded-full ${statusDot}`} aria-hidden="true" />
           <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-100">
@@ -622,7 +622,7 @@ export default function PreviewPane() {
               className={`flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-all ${
                 viewport === 'desktop'
                   ? 'glass-accent-pill'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               <Monitor className="h-3 w-3" aria-hidden="true" />
@@ -635,7 +635,7 @@ export default function PreviewPane() {
               className={`flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-all ${
                 viewport === 'mobile'
                   ? 'glass-accent-pill'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               <Smartphone className="h-3 w-3" aria-hidden="true" />
