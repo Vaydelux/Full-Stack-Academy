@@ -60,7 +60,7 @@ export function ReactStateLab() {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       {/* Functional State Updates */}
-      <section aria-labelledby="batching-heading" className="liquid-glass-card flex min-w-0 flex-col justify-between rounded-[26px] p-5 sm:p-6">
+      <section aria-labelledby="batching-heading" className="liquid-glass-card flex min-w-0 flex-col justify-between rounded-[14px] p-5 sm:p-6">
         <div>
           <GlassBadge tone="accent" dot>
             Batching
@@ -93,7 +93,7 @@ export function ReactStateLab() {
       </section>
 
       {/* Keyed State Identity */}
-      <section aria-labelledby="identity-heading" className="liquid-glass-card flex min-w-0 flex-col justify-between rounded-[26px] p-5 sm:p-6">
+      <section aria-labelledby="identity-heading" className="liquid-glass-card flex min-w-0 flex-col justify-between rounded-[14px] p-5 sm:p-6">
         <div>
           <GlassBadge tone="emerald" dot>
             Key identity
@@ -125,7 +125,7 @@ export function ReactStateLab() {
       </section>
 
       {/* Immutable Reducer & Stable IDs */}
-      <section aria-labelledby="tasks-heading" className="liquid-glass-elevated min-w-0 rounded-[26px] p-5 sm:p-6 lg:col-span-2">
+      <section aria-labelledby="tasks-heading" className="liquid-glass-elevated min-w-0 rounded-[14px] p-5 sm:p-6 lg:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <GlassBadge tone="accent">
             <ListChecks aria-hidden="true" size={12} />

@@ -57,7 +57,7 @@ const RESET_DELAY_MS = 1600;
 const TIMES: number[] = NODES.map((_, i) => i / (NODES.length - 1));
 
 const MICRO_LABEL =
-  'text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400';
+  'text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300';
 
 const TRACE_BUTTON =
   'glass-accent-pill flex h-9 w-9 cursor-pointer items-center justify-center transition-all hover:brightness-105 active:scale-95';
@@ -124,7 +124,7 @@ export default function StateFlowVisualizer({ className }: { className?: string 
   const validPulse = pulse !== null && pulse.centers.length === NODES.length;
 
   return (
-    <div className={cx('liquid-glass-card rounded-[24px] p-5', className)}>
+    <div className={cx('liquid-glass-card rounded-[14px] p-5', className)}>
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft)]">
@@ -170,7 +170,7 @@ export default function StateFlowVisualizer({ className }: { className?: string 
             <Plus size={14} aria-hidden="true" />
           </button>
         </div>
-        <span className="ml-auto hidden font-mono text-[11px] text-slate-500 sm:block dark:text-slate-400">
+        <span className="ml-auto hidden font-mono text-[11px] text-slate-500 sm:block dark:text-slate-300">
           {'// click to trace the flow'}
         </span>
       </div>
@@ -243,7 +243,7 @@ export default function StateFlowVisualizer({ className }: { className?: string 
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.18 }}
-                className="font-mono text-[11px] text-slate-500 dark:text-slate-400"
+                className="font-mono text-[11px] text-slate-600 dark:text-slate-300"
               >
                 Trigger +1 or -1 to trace the update path
               </motion.span>
