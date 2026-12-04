@@ -42,7 +42,7 @@ export function GlassCard({
     <Component
       className={cn(
         elevated ? 'liquid-glass-elevated' : 'liquid-glass-card',
-        'min-w-0 rounded-[24px] transition-[transform,box-shadow,border-color,background-color] duration-200',
+        'min-w-0 rounded-[14px] transition-[transform,box-shadow,border-color,background-color] duration-200',
         CARD_PADDING[padding],
         interactive &&
           'cursor-pointer hover:-translate-y-0.5 hover:border-[var(--accent-border,var(--accent-soft-border))] hover:shadow-[0_14px_38px_-14px_rgba(15,23,42,0.22)] active:translate-y-0 dark:hover:shadow-[0_18px_44px_-16px_rgba(0,0,0,0.65)]',
@@ -151,7 +151,7 @@ export function GlassBadge({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold leading-none tracking-[-0.005em] backdrop-blur-md',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold leading-none tracking-[-0.005em] ',
         size === 'xs' ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1 text-xs',
         BADGE_TONES[tone],
         className
