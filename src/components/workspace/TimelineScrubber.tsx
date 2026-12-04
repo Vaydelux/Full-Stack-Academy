@@ -107,7 +107,7 @@ export default function TimelineScrubber() {
   return (
     <section
       aria-label="Lesson timeline"
-      className="relative shrink-0 border-t border-slate-900/[0.08] bg-white/75 backdrop-blur-xl dark:border-white/[0.09] dark:bg-[#0d1220]/80"
+      className="relative shrink-0 border-t border-slate-900/[0.08] bg-white/75 dark:border-white/[0.09] dark:bg-[#0d1220]/80"
     >
       <div
         className="pointer-events-none absolute inset-x-0 -top-px h-px opacity-60"
@@ -141,7 +141,7 @@ export default function TimelineScrubber() {
             </span>
           )}
 
-          <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
+          <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-600 dark:text-slate-300">
             <span className="glass-accent-text font-semibold">
               {formatTime(currentTime)}
             </span>
@@ -264,7 +264,7 @@ export default function TimelineScrubber() {
 
           <div className="mx-1 h-4 w-px bg-slate-900/[0.1] dark:bg-white/[0.1]" />
 
-          <span className="hidden min-w-0 truncate text-[11px] text-slate-500 sm:block dark:text-slate-400">
+          <span className="hidden min-w-0 truncate text-[11px] text-slate-500 sm:block dark:text-slate-300">
             <span className="font-semibold text-slate-800 dark:text-slate-200">{step.title}</span>
             <span className="mx-1.5 opacity-50">·</span>
             {sample.id}

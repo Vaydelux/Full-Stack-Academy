@@ -62,7 +62,7 @@ const KIND_COLORS: Record<PhaseId, string> = {
 };
 
 const MICRO_LABEL =
-  'text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400';
+  'text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300';
 
 const DEMO_BUTTON =
   'flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/[0.12] px-3 py-1.5 text-xs font-semibold text-emerald-700 transition-all hover:bg-emerald-500/[0.2] active:scale-95 disabled:pointer-events-none disabled:opacity-40 dark:border-emerald-400/35 dark:bg-emerald-400/[0.14] dark:text-emerald-300';
@@ -145,7 +145,7 @@ export default function LifecycleVisualizer({ className }: { className?: string 
   };
 
   return (
-    <div className={cx('liquid-glass-card rounded-[24px] p-5', className)}>
+    <div className={cx('liquid-glass-card rounded-[14px] p-5', className)}>
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-500/25 bg-indigo-500/[0.11] dark:border-indigo-400/25 dark:bg-indigo-400/[0.14]">
@@ -230,7 +230,7 @@ export default function LifecycleVisualizer({ className }: { className?: string 
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Terminal size={12} className="text-slate-500 dark:text-slate-400" aria-hidden="true" />
+          <Terminal size={12} className="text-slate-600 dark:text-slate-300" aria-hidden="true" />
           <span className={MICRO_LABEL}>Console</span>
         </div>
         <div className="flex items-center gap-2">
