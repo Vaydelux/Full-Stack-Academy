@@ -112,7 +112,7 @@ export function SavedLessonShelf({
           Loading saved lessons on this device…
         </p>
       ) : entries.length === 0 ? (
-        <div className="liquid-glass-card mt-4 rounded-[24px] border-dashed p-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <div className="liquid-glass-card mt-4 rounded-[14px] border-dashed p-5 text-sm leading-6 text-slate-600 dark:text-slate-300">
           {query || filter !== 'all'
             ? 'No saved lessons match these filters. Adjust the search or show all saved work.'
             : 'Nothing saved yet. Open any published lesson and select Save lesson, or write a private study note to see it here.'}
@@ -129,7 +129,7 @@ export function SavedLessonShelf({
             {entries.slice(0, visible).map((entry) => (
               <li
                 key={entry.id}
-                className="liquid-glass-card flex flex-col rounded-[22px] p-4 sm:p-5"
+                className="liquid-glass-card flex flex-col rounded-[14px] p-4 sm:p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <p className="glass-accent-text font-mono text-[11px] font-semibold">

@@ -60,7 +60,7 @@ export default async function FormsQueryDraftPage({ params }: Props) {
       </nav>
 
       {/* Preview Hero */}
-      <header className="liquid-glass-elevated min-w-0 rounded-[26px] p-5 sm:p-7">
+      <header className="liquid-glass-elevated min-w-0 rounded-[14px] p-5 sm:p-7">
         <p className="glass-accent-pill inline-flex max-w-full flex-wrap items-center gap-1.5 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
           <FileText aria-hidden="true" size={12} className="shrink-0" />
           <span className="break-words">{lessonId} · {moduleTitle} · Unpublished preview</span>
@@ -99,7 +99,7 @@ export default async function FormsQueryDraftPage({ params }: Props) {
       <DraftLessonScope>
         <article
           aria-label={`Preview article ${lessonId}`}
-          className="academy-reading liquid-glass-card mt-7 min-w-0 max-w-4xl space-y-6 rounded-[26px] p-5 break-words sm:p-8 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-2xl [&_pre]:border [&_pre]:border-white/10 [&_pre]:bg-[var(--glass-code-bg)] [&_pre]:p-4 [&_pre]:text-slate-100 [&_code]:break-words [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:tracking-[-0.015em] [&_h3]:font-semibold"
+          className="academy-reading liquid-glass-card mt-7 min-w-0 max-w-4xl space-y-6 rounded-[14px] p-5 break-words sm:p-8 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-2xl [&_pre]:border [&_pre]:border-white/10 [&_pre]:bg-[var(--glass-code-bg)] [&_pre]:p-4 [&_pre]:text-slate-100 [&_code]:break-words [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:tracking-[-0.015em] [&_h3]:font-semibold"
         >
           <FormsQueryDraftArticle lessonId={lessonId} />
         </article>
@@ -110,7 +110,7 @@ export default async function FormsQueryDraftPage({ params }: Props) {
         {previous ? (
           <Link
             href={draftUrl(previous)}
-            className="liquid-glass-card group flex min-w-0 flex-col rounded-[22px] p-4 text-sm font-semibold text-slate-900 transition-all hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)] dark:text-white"
+            className="liquid-glass-card group flex min-w-0 flex-col rounded-[14px] p-4 text-sm font-semibold text-slate-900 transition-all hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)] dark:text-white"
           >
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
               <ArrowLeft aria-hidden="true" size={13} />
@@ -126,7 +126,7 @@ export default async function FormsQueryDraftPage({ params }: Props) {
         {next ? (
           <Link
             href={draftUrl(next)}
-            className="liquid-glass-card group flex min-w-0 flex-col rounded-[22px] p-4 text-sm font-semibold text-slate-900 transition-all hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)] sm:items-end sm:text-right dark:text-white"
+            className="liquid-glass-card group flex min-w-0 flex-col rounded-[14px] p-4 text-sm font-semibold text-slate-900 transition-all hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)] sm:items-end sm:text-right dark:text-white"
           >
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
               Next draft

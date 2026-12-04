@@ -10,21 +10,25 @@ import {
 import type { ThemeMode } from '@/lib/academy/types';
 
 /**
- * Hydrates learning progress and iOS 28 Liquid Glass UI preferences across routes,
- * mirrors theme/wallpaper tokens onto `document.documentElement`, tracks OS color-scheme
- * changes in Auto mode, and consumes origin-bound storage events from sibling tabs.
+ * Hydrates learning progress and CSS/26 editorial UI preferences across routes,
+ * mirrors the dual theme (`data-theme` + .dark/.light classes + color-scheme)
+ * onto `document.documentElement`, animates theme changes with a circular
+ * View Transition wipe from the toggle point, tracks OS color-scheme changes in
+ * Auto mode, offers the T keyboard shortcut, and consumes origin-bound
+ * storage events from sibling tabs.
  */
 export function ProgressStorageSync() {
   const hydrated = useAcademy((s) => s.hydrated);
   const hydrate = useAcademy((s) => s.hydrate);
-  const academyTheme = useAcademy((s) => s.progress.theme);
 
   const uiHydrated = useAcademyUI((s) => s.hydrated);
   const hydrateUI = useAcademyUI((s) => s.hydrateUI);
   const resolvedTheme = useAcademyUI((s) => s.resolvedTheme);
   const wallpaper = useAcademyUI((s) => s.wallpaper);
+  const academyTheme = useAcademy((s) => s.progress.theme);
 
   const prevAcademyThemeRef = useRef<ThemeMode | null>(null);
+  const prevResolvedThemeRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!hydrated) hydrate();
@@ -44,18 +48,71 @@ export function ProgressStorageSync() {
     return () => registerAcademyThemeMirror(null);
   }, []);
 
+  /* Dual-theme mirror with a circular View Transition wipe (skipped on the
+     first paint and under prefers-reduced-motion). */
   useEffect(() => {
-    if (!uiHydrated) return;
     const root = document.documentElement;
-    root.classList.toggle('dark', resolvedTheme === 'dark');
-    root.classList.toggle('light', resolvedTheme === 'light');
-    root.style.colorScheme = resolvedTheme;
-  }, [uiHydrated, resolvedTheme]);
+    const applyTheme = () => {
+      root.classList.toggle('dark', resolvedTheme === 'dark');
+      root.classList.toggle('light', resolvedTheme === 'light');
+      root.dataset.theme = resolvedTheme;
+      root.style.colorScheme = resolvedTheme;
+    };
+
+    const firstPaint = prevResolvedThemeRef.current === null;
+    prevResolvedThemeRef.current = resolvedTheme;
+    if (firstPaint) {
+      applyTheme();
+      return;
+    }
+
+    let reducedMotion = false;
+    try {
+      reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      reducedMotion = false;
+    }
+    const doc = document as Document & {
+      startViewTransition?: (callback: () => void) => unknown;
+    };
+    if (typeof doc.startViewTransition === 'function' && !reducedMotion) {
+      doc.startViewTransition(applyTheme);
+    } else {
+      applyTheme();
+    }
+  }, [resolvedTheme]);
 
   useEffect(() => {
     if (!uiHydrated) return;
     document.documentElement.dataset.wallpaper = wallpaper;
   }, [uiHydrated, wallpaper]);
+
+  /* T toggles the dual theme (guarded against typing contexts). */
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+      if (event.key !== 't' && event.key !== 'T') return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        tag === 'kbd' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+      const root = document.documentElement;
+      root.style.setProperty('--wipe-x', `${Math.round(window.innerWidth / 2)}px`);
+      root.style.setProperty('--wipe-y', `${Math.round(window.innerHeight / 2)}px`);
+      useAcademyUI.getState().cycleTheme();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     if (!hydrated) return;

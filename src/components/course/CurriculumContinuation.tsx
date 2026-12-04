@@ -187,7 +187,7 @@ export function CurriculumContinuation({
               rel={direction}
               href={'/learn/' + item.id}
               className={
-                'liquid-glass-card group min-w-0 break-words rounded-[22px] p-4 text-sm hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)] ' +
+                'liquid-glass-card group min-w-0 break-words rounded-[14px] p-4 text-sm hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)] ' +
                 (direction === 'next' ? 'sm:col-start-2 sm:text-right' : '')
               }
             >

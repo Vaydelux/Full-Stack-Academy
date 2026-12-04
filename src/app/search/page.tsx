@@ -24,7 +24,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Pa
  const href=(n:number)=>'/search?'+new URLSearchParams({q:query,scope,page:String(n)}).toString();
 
  return <DocShell>
-  <header className="liquid-glass-elevated rounded-[28px] p-6 sm:p-8">
+  <header className="liquid-glass-elevated rounded-[14px] p-6 sm:p-8">
    <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em]">
     <Search aria-hidden="true" size={12} />
     Academy search
@@ -32,7 +32,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Pa
    <h1 className="mt-4 text-3xl font-extrabold tracking-[-0.025em] text-slate-950 sm:text-4xl dark:text-white">Search academy</h1>
    <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">Find curriculum topics and API references in one place. Reading editions and reference drafts do not grant course credit.</p>
 
-   <form action="/search" method="get" role="search" className="liquid-glass-inset mt-6 grid min-w-0 gap-3 rounded-[22px] p-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:items-end">
+   <form action="/search" method="get" role="search" className="liquid-glass-inset mt-6 grid min-w-0 gap-3 rounded-[14px] p-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:items-end">
     <label className="min-w-0 text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
      Search topics and references
      <span className="relative mt-1.5 block">
@@ -53,7 +53,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Pa
   </header>
 
   {!query?(
-   <section aria-label="Suggested searches" className="liquid-glass-card mt-6 rounded-[24px] p-6">
+   <section aria-label="Suggested searches" className="liquid-glass-card mt-6 rounded-[14px] p-6">
     <p className="text-sm text-slate-600 dark:text-slate-300">Try an API name, lesson ID or technology.</p>
     <div className="mt-4 flex flex-wrap gap-2">
      {quickTerms.map(term=>(
@@ -71,7 +71,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Pa
    <ul className="mt-3.5 space-y-3">
     {result.items.map(item=>(
      <li key={item.kind+':'+item.id} className="min-w-0">
-      <Link href={(item.kind==='lesson'?'/learn/':'/reference/')+item.id} className="liquid-glass-card group block min-w-0 rounded-[22px] p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)]">
+      <Link href={(item.kind==='lesson'?'/learn/':'/reference/')+item.id} className="liquid-glass-card group block min-w-0 rounded-[14px] p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)]">
        <span className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
         <span className={item.kind==='lesson'?'glass-accent-pill inline-flex items-center gap-1 px-2.5 py-0.5 font-semibold':'inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/[0.11] px-2.5 py-0.5 font-semibold text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/[0.12] dark:text-emerald-300'}>
          {item.kind==='lesson'?<BookOpen aria-hidden="true" size={11} />:<FileCode2 aria-hidden="true" size={11} />}
@@ -87,7 +87,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Pa
      </li>
     ))}
    </ul>
-   {result.total===0&&<div className="liquid-glass-card mt-4 rounded-[22px] p-7 text-center text-sm text-slate-600 dark:text-slate-300">No results. Try a shorter term or change the search scope.</div>}
+   {result.total===0&&<div className="liquid-glass-card mt-4 rounded-[14px] p-7 text-center text-sm text-slate-600 dark:text-slate-300">No results. Try a shorter term or change the search scope.</div>}
    {result.pages>1&&<nav aria-label="Search pagination" className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm">
     {result.page>1&&<Link href={href(result.page-1)} rel="prev" className="liquid-glass-btn-secondary inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-1.5 font-semibold"><ArrowLeft aria-hidden="true" size={14} />Previous</Link>}
     <span className="liquid-glass-pill px-4 py-1.5 text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">Page {result.page} of {result.pages}</span>

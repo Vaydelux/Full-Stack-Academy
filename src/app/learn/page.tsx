@@ -36,7 +36,25 @@ export const metadata: Metadata = {
 };
 
 const resourceTileClass =
-  'liquid-glass-card group flex flex-col rounded-[26px] p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
+  'liquid-glass-card group flex flex-col rounded-[14px] p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
+
+/** Full-bleed marquee of curriculum track names — the editorial ticker. */
+function TrackTicker({ trackIds }: { trackIds: string[] }) {
+  const names = trackIds
+    .map((id) => trackMap.get(id)?.title)
+    .filter((title): title is string => Boolean(title));
+  if (names.length === 0) return null;
+  const items = [...names, ...names];
+  return (
+    <aside aria-label="Curriculum tracks overview" className="ticker -mx-4 sm:-mx-6 lg:-mx-10">
+      <div className="ticker-track" aria-hidden="true">
+        {items.map((name, index) => (
+          <span key={`${name}-${index}`}>{name}</span>
+        ))}
+      </div>
+    </aside>
+  );
+}
 
 export default function CourseIndex() {
   const access = readCurriculumAccess();
@@ -105,7 +123,7 @@ export default function CourseIndex() {
                 <Link
                   data-course-track={id}
                   href={'/learn/track/' + id}
-                  className="group flex min-h-11 h-full items-center gap-3.5 rounded-[20px] border border-white/55 bg-white/55 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] dark:border-white/[0.12] dark:bg-white/[0.055] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] dark:hover:bg-white/[0.10]"
+                  className="group flex min-h-11 h-full items-center gap-3.5 rounded-[14px] border border-white/55 bg-white/55 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] dark:border-white/[0.12] dark:bg-white/[0.055] dark: dark:hover:bg-white/[0.10]"
                 >
                   <span className="glass-accent-pill shrink-0 rounded-xl px-2.5 py-1.5 font-mono text-xs font-bold tabular-nums">
                     {id}
@@ -138,19 +156,22 @@ export default function CourseIndex() {
   return (
     <DocShell showNavigation={false}>
       <div data-course-home className="mx-auto max-w-6xl space-y-7">
-        {/* Asymmetric 12-Column Apple Bento Showcase (Hero + Live Progress Side-by-Side) */}
+        {/* Editorial Annual-Report Hero — gradient headline word, serif-italic
+            display emphasis, mono kicker, serif-numeral stat strip, ticker */}
         <div className="grid gap-5 lg:grid-cols-12">
-          <section className="liquid-glass-elevated relative flex flex-col justify-between overflow-hidden rounded-[32px] p-7 sm:p-10 lg:col-span-7">
+          <section className="liquid-glass-elevated ed-reveal relative flex flex-col justify-between overflow-hidden rounded-[18px] p-7 sm:p-10 lg:col-span-7">
+            <div className="ed-gridback pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
             <div className="relative z-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">
+              <p className="mono-label text-slate-600 dark:text-slate-300">
                 Full-Stack Engineering · Course V1
               </p>
 
-              <h1 className="mt-4 text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] text-slate-950 dark:text-white sm:text-[3.35rem]">
-                Master modern full-stack engineering.
+              <h1 className="mt-4 text-4xl font-bold leading-[1.04] tracking-[-0.04em] text-slate-950 dark:text-white sm:text-[3.35rem]">
+                Master modern <span className="grad">full-stack</span>{' '}
+                <em className="font-display-ed text-[1.04em]">engineering.</em>
               </h1>
 
-              <p className="mt-4 max-w-xl text-[15px] leading-7 text-slate-700 dark:text-slate-200/90">
+              <p className="lede mt-4 max-w-xl text-[15px] leading-7 text-slate-700 dark:text-slate-200/90">
                 Build real React, Next.js, NestJS, and PostgreSQL systems from first
                 principles — with interactive sandboxes, visual concept labs, and
                 bite-sized Focus Deck pacing.
@@ -159,29 +180,29 @@ export default function CourseIndex() {
               <LearnHeroActions />
             </div>
 
-            {/* Minimalist Typographic Spec Strip (Zero Cluttered Badge Soup) */}
+            {/* Serif-numeral stat strip over a mono label rule */}
             <dl className="relative z-10 mt-8 grid grid-cols-2 gap-4 border-t border-slate-900/[0.08] pt-5 sm:grid-cols-4 dark:border-white/[0.12]">
               <div>
-                <dt className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Topics</dt>
-                <dd className="mt-0.5 font-mono text-lg font-bold tabular-nums text-slate-950 dark:text-white">
+                <dt className="mono-label text-slate-500 dark:text-slate-400">Topics</dt>
+                <dd className="fnum mt-1 text-[2.1rem] tabular-nums">
                   {available}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Tracks</dt>
-                <dd className="mt-0.5 font-mono text-lg font-bold tabular-nums text-slate-950 dark:text-white">
+                <dt className="mono-label text-slate-500 dark:text-slate-400">Tracks</dt>
+                <dd className="fnum mt-1 text-[2.1rem] tabular-nums">
                   {summary.tracks}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Modules</dt>
-                <dd className="mt-0.5 font-mono text-lg font-bold tabular-nums text-slate-950 dark:text-white">
+                <dt className="mono-label text-slate-500 dark:text-slate-400">Modules</dt>
+                <dd className="fnum mt-1 text-[2.1rem] tabular-nums">
                   {summary.modules}
                 </dd>
               </div>
               <div>
-                <dt className="text-[11px] font-medium text-slate-500 dark:text-slate-400">References</dt>
-                <dd className="mt-0.5 font-mono text-lg font-bold tabular-nums text-slate-950 dark:text-white">
+                <dt className="mono-label text-slate-500 dark:text-slate-400">References</dt>
+                <dd className="fnum mt-1 text-[2.1rem] tabular-nums">
                   {summary.referenceSubjects}
                 </dd>
               </div>
@@ -199,10 +220,15 @@ export default function CourseIndex() {
           </div>
         </div>
 
+        {/* Full-bleed track ticker */}
+        <TrackTicker
+          trackIds={TRACK_GROUPS.flatMap((group) => group.trackIds)}
+        />
+
         {/* Streamlined Expandable Topic Explorer */}
         <details
           id="find-lessons"
-          className="liquid-glass-card group scroll-mt-24 rounded-[26px] px-5 py-4"
+          className="liquid-glass-card ed-reveal group scroll-mt-24 rounded-[14px] px-5 py-4"
         >
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl py-1 text-sm font-bold text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] dark:text-white [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 items-center gap-3">
@@ -226,12 +252,12 @@ export default function CourseIndex() {
           </div>
         </details>
 
-        {/* Interactive 8-Stage Curriculum Bento Explorer */}
-        <section aria-labelledby="tracks-title" className="pt-2">
+        {/* Interactive 8-Stage Curriculum Explorer — outlined serif numerals */}
+        <section aria-labelledby="tracks-title" className="ed-reveal pt-2">
           <div>
             <h2
               id="tracks-title"
-              className="text-2xl font-extrabold tracking-[-0.03em] text-slate-950 dark:text-white"
+              className="text-2xl font-bold tracking-[-0.03em] text-slate-950 dark:text-white"
             >
               Your curriculum
             </h2>

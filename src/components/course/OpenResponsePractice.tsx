@@ -29,7 +29,7 @@ export function OpenResponsePractice({
     <section
       aria-label="Written practice"
       aria-busy={!ready}
-      className="liquid-glass-inset my-6 min-w-0 space-y-4 rounded-[22px] p-4 sm:p-5"
+      className="liquid-glass-inset my-6 min-w-0 space-y-4 rounded-[14px] p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">

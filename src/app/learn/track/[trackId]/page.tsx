@@ -65,7 +65,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
-        className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-slate-900/[0.08] bg-white/60 px-3 py-1 text-xs font-medium text-slate-600 backdrop-blur-md dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300"
+        className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-slate-900/[0.08] bg-white/60 px-3 py-1 text-xs font-medium text-slate-600 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300"
       >
         <Link href="/learn" className="hover:text-[var(--accent)] hover:underline">
           Curriculum
@@ -77,7 +77,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
       </nav>
 
       {/* Frosted Liquid Glass Track Hero Banner */}
-      <section className="liquid-glass-elevated rounded-[28px] p-6 sm:p-8">
+      <section className="liquid-glass-elevated rounded-[14px] p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <span className="glass-accent-pill px-3 py-1 font-mono text-xs font-bold">
             Track {trackId}
@@ -134,7 +134,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
       <TrackAppliedPractice trackId={trackId} />
 
       {trackId === '27' && (
-        <div className="liquid-glass-card mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[22px] p-4 sm:p-5">
+        <div className="liquid-glass-card mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[14px] p-4 sm:p-5">
           <div className="flex items-center gap-3">
             <span className="glass-accent-pill inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
               <BookOpen aria-hidden="true" className="h-4 w-4" />
@@ -168,7 +168,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
             <section
               key={module.id}
               id={'module-' + module.id}
-              className="liquid-glass-card scroll-mt-32 rounded-[24px] p-5 sm:p-6"
+              className="liquid-glass-card scroll-mt-32 rounded-[14px] p-5 sm:p-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">

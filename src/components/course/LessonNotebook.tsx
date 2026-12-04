@@ -168,7 +168,7 @@ export function LessonNotebook({ lessonId }: { lessonId: string }) {
     <section
       id="lesson-tools"
       aria-label="Save and annotate this lesson"
-      className="liquid-glass-card mt-8 min-w-0 scroll-mt-28 rounded-[22px] p-4 sm:p-5"
+      className="liquid-glass-card mt-8 min-w-0 scroll-mt-28 rounded-[14px] p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button

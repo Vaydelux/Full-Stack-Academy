@@ -116,7 +116,7 @@ function ReadingElement({ block }: { block: AnchoredReadingBlock }): ReactNode {
       return (
         <section
           id={block.anchor}
-          className="liquid-glass-card scroll-mt-28 rounded-[22px] p-4 sm:p-5"
+          className="liquid-glass-card scroll-mt-28 rounded-[14px] p-4 sm:p-5"
         >
           <details open>
             <summary className="cursor-pointer list-none">
@@ -160,7 +160,7 @@ function ReadingElement({ block }: { block: AnchoredReadingBlock }): ReactNode {
           role="region"
           aria-label="Reading edition table"
           tabIndex={0}
-          className="liquid-glass-card max-w-full overflow-x-auto rounded-[20px]"
+          className="liquid-glass-card max-w-full overflow-x-auto rounded-[14px]"
         >
           <table className="w-full border-collapse text-left text-sm leading-6 text-slate-800 sm:text-[15px] dark:text-slate-200">
             <thead>

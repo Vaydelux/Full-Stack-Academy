@@ -16,7 +16,7 @@ function walkFiles(dir) {
   return out;
 }
 
-test('ui-store provides all 5 iOS wallpapers and accurate study streak math', async () => {
+test('ui-store provides all 5 accent wallpapers and accurate study streak math', async () => {
   const mod = await import('../src/lib/academy/ui-store.ts');
   assert.equal(mod.UI_STORAGE_KEY, 'fullstack-academy-ui-v1');
   assert.deepEqual(
@@ -53,6 +53,10 @@ test('ui-store provides all 5 iOS wallpapers and accurate study streak math', as
 test('ui-store actions toggle theme, wallpapers, focus timer, steps, and modal exclusivity', async () => {
   const { useAcademyUI } = await import('../src/lib/academy/ui-store.ts');
   const s = useAcademyUI.getState();
+
+  // Dark-first: the editorial CSS/26 theme ships dark without a stored choice
+  assert.equal(useAcademyUI.getState().themeMode, 'dark');
+  assert.equal(useAcademyUI.getState().resolvedTheme, 'dark');
 
   s.setWallpaper('ocean');
   assert.equal(useAcademyUI.getState().wallpaper, 'ocean');
@@ -118,7 +122,7 @@ test('TrackConceptLab covers all 10 domain simulators across tracks 00–27 with
   }
 });
 
-test('iOS 28 Liquid Glass overhaul removes neon AI-slop hex tokens across UI source', () => {
+test('editorial overhaul removes neon AI-slop hex tokens across UI source', () => {
   const files = [
     ...walkFiles(path.join(root, 'src/app')),
     ...walkFiles(path.join(root, 'src/components')),
@@ -132,7 +136,7 @@ test('iOS 28 Liquid Glass overhaul removes neon AI-slop hex tokens across UI sou
   }
 });
 
-test('Liquid Glass CSS defines all 5 wallpaper palettes and reduced-motion guards', () => {
+test('CSS/26 editorial CSS keeps legacy wallpaper palettes, glass aliases, and reduced-motion guards', () => {
   const css = read('src/app/globals.css');
   for (const wp of ['aurora', 'ocean', 'sunset', 'sage', 'titanium']) {
     assert.ok(css.includes(`data-wallpaper="${wp}"`), `Missing wallpaper CSS selector for ${wp}`);
@@ -140,12 +144,21 @@ test('Liquid Glass CSS defines all 5 wallpaper palettes and reduced-motion guard
   for (const cls of ['.liquid-glass', '.liquid-glass-elevated', '.liquid-glass-card', '.liquid-glass-pill', '.liquid-glass-island', '.liquid-glass-input', '.liquid-glass-btn-primary', '.liquid-glass-code']) {
     assert.ok(css.includes(cls), `Missing Liquid Glass utility ${cls}`);
   }
+  // Editorial signature utilities
+  for (const cls of ['.fnum', '.grad', '.mono-label', '.ticker', '.ed-progress', '.ed-stuck', '.ed-reveal', '.ed-gridback', '.font-display-ed', '.glass-accent-pill', '.glass-accent-text']) {
+    assert.ok(css.includes(cls), `Missing editorial utility ${cls}`);
+  }
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
-test('Geist typography, 3-column OnThisPageToc shell, and above-the-fold lesson flow stay wired', () => {
+test('Space Grotesk + Instrument Serif + JetBrains Mono type system, EditorialBackdrop ambience, and above-the-fold lesson flow stay wired', () => {
   const layout = read('src/app/layout.tsx');
-  assert.match(layout, /import\s*\{\s*Geist\s*,\s*Geist_Mono\s*\}\s*from\s*'next\/font\/google'/);
+  assert.match(
+    layout,
+    /import\s*\{\s*Space_Grotesk\s*,\s*Instrument_Serif\s*,\s*JetBrains_Mono\s*\}\s*from\s*'next\/font\/google'/,
+  );
+  assert.match(layout, /import\s*\{\s*EditorialBackdrop\s*\}\s*from\s*'@\/components\/ui\/EditorialBackdrop'/);
+  assert.doesNotMatch(layout, /IosWallpaperBackdrop/);
 
   const shell = read('src/components/course/DocShell.tsx');
   assert.match(shell, /OnThisPageToc/);

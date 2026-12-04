@@ -58,7 +58,7 @@ export default function PracticeProjectsPage() {
       </nav>
 
       {/* Liquid Glass Hero */}
-      <header className="liquid-glass-elevated relative overflow-hidden rounded-[28px] p-6 sm:p-8">
+      <header className="liquid-glass-elevated relative overflow-hidden rounded-[14px] p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em]">
             <Sparkles aria-hidden="true" size={12} />
@@ -100,7 +100,7 @@ export default function PracticeProjectsPage() {
           </h2>
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Featured vertical slice</span>
         </div>
-        <article className="liquid-glass-elevated max-w-3xl rounded-[26px] p-6 sm:p-7">
+        <article className="liquid-glass-elevated max-w-3xl rounded-[14px] p-6 sm:p-7">
           <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold">
             Forms · Remote data · HTTP security
           </span>
@@ -125,7 +125,7 @@ export default function PracticeProjectsPage() {
       </section>
 
       {/* Capstone Workspace Model */}
-      <section aria-labelledby="workspace-model-heading" className="liquid-glass-card mt-8 rounded-[26px] p-6 sm:p-7">
+      <section aria-labelledby="workspace-model-heading" className="liquid-glass-card mt-8 rounded-[14px] p-6 sm:p-7">
         <div className="flex flex-wrap items-center gap-2">
           <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold">
             <Terminal aria-hidden="true" size={13} />
@@ -168,7 +168,7 @@ export default function PracticeProjectsPage() {
 
       {/* Capstone 5-Phase Roadmap Bento */}
       <section aria-labelledby="capstone-roadmap" className="mt-12 space-y-5">
-        <div className="liquid-glass-card rounded-[26px] p-6 sm:p-7">
+        <div className="liquid-glass-card rounded-[14px] p-6 sm:p-7">
           <div className="flex flex-wrap items-center gap-2">
             <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold">
               <Layers aria-hidden="true" size={13} />
@@ -198,7 +198,7 @@ export default function PracticeProjectsPage() {
               <article
                 key={phase.id}
                 data-capstone-phase={phase.id}
-                className="liquid-glass-card rounded-[26px] p-5 sm:p-7"
+                className="liquid-glass-card rounded-[14px] p-5 sm:p-7"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="glass-accent-pill px-3 py-1 font-mono text-xs font-semibold">

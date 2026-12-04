@@ -12,7 +12,7 @@ export function SupplementaryReviewPanel({ lessonId }: { lessonId: string }) {
     <section
       id="supplementary-practice"
       aria-label="Supplementary practice"
-      className="liquid-glass-elevated mt-7 scroll-mt-32 min-w-0 rounded-[26px] p-5 sm:p-6"
+      className="liquid-glass-elevated mt-7 scroll-mt-32 min-w-0 rounded-[14px] p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em]">

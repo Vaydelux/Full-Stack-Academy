@@ -152,7 +152,7 @@ function Callout({
 
   return (
     <div
-      className={`my-4 flex gap-3 rounded-2xl border p-4 text-xs leading-relaxed backdrop-blur-md ${styles}`}
+      className={`my-4 flex gap-3 rounded-2xl border p-4 text-xs leading-relaxed  ${styles}`}
     >
       <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${iconTone}`} aria-hidden="true" />
       <div className="min-w-0 flex-1">
@@ -200,7 +200,7 @@ function OverviewView() {
             <div className="glass-accent-text font-mono text-2xl font-extrabold tabular-nums">
               {item.value}
             </div>
-            <div className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <div className="mt-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
               {item.label}
             </div>
           </div>
@@ -226,7 +226,7 @@ function OverviewView() {
         </h2>
         <div className="liquid-glass-card mt-2.5 overflow-hidden rounded-2xl">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-900/[0.08] bg-slate-900/[0.03] text-[10px] uppercase tracking-wider text-slate-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-400">
+            <thead className="border-b border-slate-900/[0.08] bg-slate-900/[0.03] text-[10px] uppercase tracking-wider text-slate-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-300">
               <tr>
                 <th className="px-3.5 py-2.5">Track group</th>
                 <th className="px-3.5 py-2.5">Main subjects</th>
@@ -237,7 +237,7 @@ function OverviewView() {
                 <tr key={grp.id}>
                   <td className="px-3.5 py-2.5 align-top font-semibold text-slate-800 dark:text-slate-100">
                     {grp.name}
-                    <div className="mt-0.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="mt-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-300">
                       Tracks {grp.trackIds[0]}–{grp.trackIds[grp.trackIds.length - 1]}
                     </div>
                   </td>
@@ -286,7 +286,7 @@ function OverviewView() {
                 <div className="mt-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
                   {lesson.headline}
                 </div>
-                <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
                   {lesson.subtitle}
                 </div>
               </button>
@@ -416,7 +416,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
         <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em]">
           <span className="glass-accent-text">{catalogEntry?.track}</span>
           <span className="text-slate-400">/</span>
-          <span className="text-slate-500 dark:text-slate-400">{catalogEntry?.module}</span>
+          <span className="text-slate-600 dark:text-slate-300">{catalogEntry?.module}</span>
         </div>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
           {lesson.headline}
@@ -425,7 +425,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
           {lesson.subtitle}
         </p>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300">
           <span>{lesson.estMinutes} min estimate</span>
           <span>·</span>
           <span>{lesson.level}</span>
@@ -453,7 +453,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
 
       {/* Learning outcomes */}
       <section className="liquid-glass-card rounded-2xl p-4">
-        <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">
           What you&apos;ll learn
         </h2>
         <ul className="mt-2.5 space-y-2">
@@ -496,7 +496,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
       </section>
 
       {/* 3. Predict first */}
-      <section className="rounded-2xl border border-indigo-500/25 bg-indigo-500/[0.07] p-4 backdrop-blur-md dark:border-indigo-400/25 dark:bg-indigo-400/[0.09]">
+      <section className="rounded-2xl border border-indigo-500/25 bg-indigo-500/[0.07] p-4 dark:border-indigo-400/25 dark:bg-indigo-400/[0.09]">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-700 dark:text-indigo-300">
             Predict first
@@ -543,7 +543,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
                   useAcademy.getState().setMobileTab('editor');
                 }}
               />
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-slate-600 dark:text-slate-300">
                 <strong className="text-slate-700 dark:text-slate-200">Expected:</strong>{' '}
                 {step.expected}
               </p>
@@ -682,7 +682,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
           <div className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
             Self-assessed rubric
           </div>
-          <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-[10px] text-slate-600 dark:text-slate-300">
             Honest self-check only; automated CLI grading will run in downloadable starter repos.
           </p>
           <div className="mt-2.5 space-y-2">
@@ -705,7 +705,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
       </section>
 
       {/* 7. Bug Hunt */}
-      <section className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] p-4 backdrop-blur-md dark:border-amber-400/25 dark:bg-amber-400/[0.09]">
+      <section className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] p-4 dark:border-amber-400/25 dark:bg-amber-400/[0.09]">
         <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-800 dark:text-amber-300">
           <Bug className="h-3.5 w-3.5" aria-hidden="true" />
           Bug Hunt
@@ -740,7 +740,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
           <div className="mt-3 border-t border-amber-500/25 pt-2.5 text-xs leading-relaxed text-slate-800 dark:border-amber-400/25 dark:text-slate-200">
             <strong>What went wrong: </strong>
             {lesson.bugHunt.diagnosis}
-            <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-[11px] text-slate-700 dark:text-slate-300">
               {lesson.bugHunt.fixNote}
             </p>
           </div>
@@ -806,7 +806,7 @@ function AuthoredLessonView({ lesson }: { lesson: AuthoredLesson }) {
 
       {/* 10. Completion gate */}
       <section className="liquid-glass-card rounded-2xl p-4">
-        <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300">
           Completion gate
         </h3>
         <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
@@ -866,7 +866,7 @@ function PlannedLessonView({ entry }: { entry: CurriculumLesson }) {
   if (access.get(entry.id) === 'reading') {
     return (
       <article className="space-y-5 pb-16">
-        <div className="liquid-glass-card rounded-[24px] p-6">
+        <div className="liquid-glass-card rounded-[14px] p-6">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-300">
             {entry.track} / {entry.module} · Independent study
           </p>
@@ -893,7 +893,7 @@ function PlannedLessonView({ entry }: { entry: CurriculumLesson }) {
   if (published) {
     return (
       <article className="space-y-5 pb-16">
-        <div className="liquid-glass-card rounded-[24px] p-6">
+        <div className="liquid-glass-card rounded-[14px] p-6">
           <p className="glass-accent-text text-[11px] font-bold uppercase tracking-[0.14em]">
             {entry.track} / {entry.module}
           </p>
@@ -903,7 +903,7 @@ function PlannedLessonView({ entry }: { entry: CurriculumLesson }) {
           <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {published.description}
           </p>
-          <p className="mt-2 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <p className="mt-2 font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">
             {published.estimatedMinutes} min · Local hands-on lab
           </p>
           <div className="mt-5">
@@ -915,7 +915,7 @@ function PlannedLessonView({ entry }: { entry: CurriculumLesson }) {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-4 text-xs text-slate-600 dark:text-slate-300">
             Read the guided article, run the Node.js exercise locally and record your progress there.
           </p>
         </div>
@@ -932,7 +932,7 @@ function PlannedLessonView({ entry }: { entry: CurriculumLesson }) {
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
           {entry.title}
         </h1>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
           Syllabus ID {entry.id} · Type: {entry.type} · Target {entry.estimatedMinutes} min · Level:{' '}
           {entry.level}
         </p>
@@ -943,7 +943,7 @@ function PlannedLessonView({ entry }: { entry: CurriculumLesson }) {
       </Callout>
 
       <div className="liquid-glass-card rounded-2xl p-4">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
           Module &amp; track outcome
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
@@ -997,7 +997,7 @@ function ReferenceView({ subject }: { subject: ReferenceSubject }) {
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
           {authored ? authored.heading : subject.title}
         </h1>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
           Subject ID: <code>{subject.id}</code> ·{' '}
           {authored
             ? `${authored.majorVersion} · ${authored.status}`
@@ -1008,7 +1008,7 @@ function ReferenceView({ subject }: { subject: ReferenceSubject }) {
       {authored ? (
         <>
           <section className="liquid-glass-card rounded-2xl p-4">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
               At a glance
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
@@ -1212,7 +1212,7 @@ function CapstoneView() {
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/[0.12] px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/[0.12] dark:text-emerald-300">
                 Milestone {m.number}
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] text-slate-600 dark:text-slate-300">
                 {m.learningAreas}
               </span>
             </div>
@@ -1255,7 +1255,7 @@ export default function DocsPane() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Quick view switcher */}
-      <div className="flex shrink-0 items-center gap-1 border-b border-slate-900/[0.08] bg-white/40 px-4 py-2 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.02]">
+      <div className="flex shrink-0 items-center gap-1 border-b border-slate-900/[0.08] bg-white/40 px-4 py-2 dark:border-white/[0.08] dark:bg-white/[0.02]">
         {(
           [
             { id: 'overview', label: 'Overview', icon: Compass },
@@ -1274,7 +1274,7 @@ export default function DocsPane() {
               className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
                 active
                   ? 'glass-accent-pill'
-                  : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-slate-100'
+                  : 'text-slate-600 hover:bg-slate-900/[0.05] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.07] dark:hover:text-slate-100'
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />

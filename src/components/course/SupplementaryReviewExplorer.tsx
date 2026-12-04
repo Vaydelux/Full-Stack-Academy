@@ -32,7 +32,7 @@ export function SupplementaryReviewExplorer({ entries }: { entries: readonly Ent
   return (
     <section aria-label="Supplementary exercise catalog" className="mt-7 min-w-0 space-y-5">
       {/* Frosted Glass Filter Bar */}
-      <div className="liquid-glass-card grid min-w-0 gap-3.5 rounded-[24px] p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
+      <div className="liquid-glass-card grid min-w-0 gap-3.5 rounded-[14px] p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
         <label className="min-w-0 text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
           Search exercises
           <span className="relative block">
@@ -142,7 +142,7 @@ export function SupplementaryReviewExplorer({ entries }: { entries: readonly Ent
             <li
               key={row.id}
               data-exercise-card={row.id}
-              className="liquid-glass-card flex min-w-0 flex-col rounded-[22px] p-5"
+              className="liquid-glass-card flex min-w-0 flex-col rounded-[14px] p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="liquid-glass-pill px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">
@@ -188,7 +188,7 @@ export function SupplementaryReviewExplorer({ entries }: { entries: readonly Ent
       </ul>
 
       {filtered.length === 0 && (
-        <div className="liquid-glass-card rounded-[22px] p-8 text-center text-sm text-slate-600 dark:text-slate-300">
+        <div className="liquid-glass-card rounded-[14px] p-8 text-center text-sm text-slate-600 dark:text-slate-300">
           No matching exercises. Change the search or filters.
         </div>
       )}

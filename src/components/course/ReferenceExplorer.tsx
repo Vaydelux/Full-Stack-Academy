@@ -47,7 +47,7 @@ export function ReferenceExplorer({
   return (
     <section aria-label="Browse technical references">
       {/* Frosted Glass Filter Surface */}
-      <div className="liquid-glass-card mt-6 grid min-w-0 gap-4 rounded-[24px] p-4 sm:grid-cols-2 sm:p-5">
+      <div className="liquid-glass-card mt-6 grid min-w-0 gap-4 rounded-[14px] p-4 sm:grid-cols-2 sm:p-5">
         <div className="min-w-0 sm:col-span-2">
           <label htmlFor="reference-search" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.06em] text-slate-600 dark:text-slate-300">
             Find a reference
@@ -140,7 +140,7 @@ export function ReferenceExplorer({
 
       {/* Results Grid */}
       {results.length === 0 ? (
-        <div role="status" className="liquid-glass-card mt-4 rounded-[22px] p-8 text-center text-sm text-slate-600 dark:text-slate-300">
+        <div role="status" className="liquid-glass-card mt-4 rounded-[14px] p-8 text-center text-sm text-slate-600 dark:text-slate-300">
           No matching references. Try another term or reset the filters.
         </div>
       ) : (
@@ -151,7 +151,7 @@ export function ReferenceExplorer({
               <li key={item.id} className="min-w-0">
                 <Link
                   href={`/reference/${item.id}`}
-                  className="liquid-glass-card group flex h-full min-w-0 flex-col gap-2.5 rounded-[22px] p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)]"
+                  className="liquid-glass-card group flex h-full min-w-0 flex-col gap-2.5 rounded-[14px] p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--accent-soft-border)]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="glass-accent-pill px-2.5 py-0.5 text-[11px] font-semibold">

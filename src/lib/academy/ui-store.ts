@@ -337,8 +337,9 @@ function readLegacyAcademyTheme(): ResolvedTheme | null {
 
 function readPersistedUI(): PersistedUIState {
   const { today, yesterday } = getTodayAndYesterday();
+  /* Dark-first: the editorial CSS/26 theme ships dark without a choice. */
   const fallback: PersistedUIState = {
-    themeMode: 'system',
+    themeMode: 'dark',
     wallpaper: 'aurora',
     lessonViewMode: 'scroll',
     checkedSteps: {},
@@ -495,7 +496,7 @@ function createIslandToast(
 
 export const useAcademyUI = create<AcademyUIState>((set, get) => ({
   hydrated: false,
-  themeMode: 'system',
+  themeMode: 'dark',
   resolvedTheme: 'dark',
   wallpaper: 'aurora',
   lessonViewMode: 'scroll',

@@ -25,7 +25,7 @@ export default async function ReferenceIndex({ searchParams }: { searchParams: P
   return (
     <DocShell section="reference" activeCategory={initialCategory}>
       {/* Apple Developer Docs-inspired Liquid Glass Hero */}
-      <header className="liquid-glass-elevated rounded-[28px] p-6 sm:p-8">
+      <header className="liquid-glass-elevated rounded-[14px] p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em]">
             <BookMarked aria-hidden="true" size={12} />
@@ -73,7 +73,7 @@ export default async function ReferenceIndex({ searchParams }: { searchParams: P
       </header>
 
       {/* Collapsible Technology Coverage Matrix */}
-      <details className="liquid-glass-card group mt-6 overflow-hidden rounded-[24px] text-sm">
+      <details className="liquid-glass-card group mt-6 overflow-hidden rounded-[14px] text-sm">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
           <span>Reference coverage by technology</span>
           <ChevronDown

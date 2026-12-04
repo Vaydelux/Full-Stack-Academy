@@ -41,7 +41,7 @@ export function StateBoundariesLab() {
   return (
     <div className="space-y-6" data-state-lab="zustand">
       {/* Frosted Glass Filter Deck */}
-      <section aria-label="Catalogue filter controls" className="liquid-glass-elevated space-y-5 rounded-[26px] p-5 sm:p-6">
+      <section aria-label="Catalogue filter controls" className="liquid-glass-elevated space-y-5 rounded-[14px] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <GlassBadge tone="accent" dot>
             <SlidersHorizontal aria-hidden="true" size={11} />
@@ -128,7 +128,7 @@ export function StateBoundariesLab() {
 
       {/* Live Output & State Ownership */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <section aria-labelledby="zustand-results-heading" className="liquid-glass-card min-w-0 rounded-[26px] p-5 sm:p-6">
+        <section aria-labelledby="zustand-results-heading" className="liquid-glass-card min-w-0 rounded-[14px] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="zustand-results-heading" className="text-xl font-bold tracking-[-0.02em] text-slate-950 dark:text-white">
               Visible resources
@@ -165,7 +165,7 @@ export function StateBoundariesLab() {
         </section>
 
         <div className="min-w-0 space-y-5">
-          <section aria-labelledby="zustand-state-heading" className="liquid-glass-card min-w-0 rounded-[26px] p-5 sm:p-6">
+          <section aria-labelledby="zustand-state-heading" className="liquid-glass-card min-w-0 rounded-[14px] p-5 sm:p-6">
             <h2 id="zustand-state-heading" className="text-lg font-bold tracking-[-0.015em] text-slate-950 dark:text-white">
               State ownership
             </h2>
@@ -186,7 +186,7 @@ export function StateBoundariesLab() {
             </p>
           </section>
 
-          <section className="liquid-glass-card min-w-0 rounded-[26px] p-5 sm:p-6" aria-labelledby="zustand-source-heading">
+          <section className="liquid-glass-card min-w-0 rounded-[14px] p-5 sm:p-6" aria-labelledby="zustand-source-heading">
             <h2 id="zustand-source-heading" className="text-lg font-bold tracking-[-0.015em] text-slate-950 dark:text-white">
               Inspect the store
             </h2>

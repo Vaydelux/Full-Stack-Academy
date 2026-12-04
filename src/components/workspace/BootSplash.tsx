@@ -16,7 +16,7 @@ export default function BootSplash({
       {!done && (
         <motion.div
           onClick={onSkip}
-          className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center bg-slate-50/90 backdrop-blur-2xl dark:bg-slate-950/90"
+          className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center bg-slate-50/90 dark:bg-slate-950/90"
           exit={{ opacity: 0, scale: 1.02, filter: 'blur(8px)' }}
           transition={{ duration: 0.4, ease: 'easeInOut' }}
         >
@@ -59,7 +59,7 @@ export default function BootSplash({
           <h1 className="mt-7 text-sm font-semibold tracking-[0.28em] text-slate-900 dark:text-slate-100">
             FULL-STACK ACADEMY
           </h1>
-          <p className="mt-2 text-[11px] uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-[11px] uppercase tracking-[0.18em] text-slate-600 dark:text-slate-300">
             Interactive Engineering Studio
           </p>
 

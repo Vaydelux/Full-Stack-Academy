@@ -1,7 +1,7 @@
 'use client';
 
-import { IosWallpaperBackdrop } from '@/components/ui/IosWallpaperBackdrop';
+import { EditorialBackdrop } from '@/components/ui/EditorialBackdrop';
 
 export default function AmbientBackground() {
-  return <IosWallpaperBackdrop />;
+  return <EditorialBackdrop />;
 }

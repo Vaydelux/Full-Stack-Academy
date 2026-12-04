@@ -52,7 +52,7 @@ const moduleTitles = Object.fromEntries(
 
 type Filter = 'all' | 'unfinished' | 'completed';
 
-const cardStyle = 'liquid-glass-card rounded-[24px] p-5';
+const cardStyle = 'liquid-glass-card rounded-[14px] p-5';
 const inputStyle =
   'liquid-glass-input min-h-11 rounded-xl px-3 py-2 text-sm text-slate-900 outline-offset-2 focus-visible:outline-[var(--accent)] dark:text-white [&>option]:bg-white dark:[&>option]:bg-slate-900';
 const secondaryButtonStyle =
@@ -189,7 +189,7 @@ export function LearningDashboard() {
     <div className="space-y-8">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="glass-accent-text text-xs font-extrabold uppercase tracking-[0.18em]">
+          <p className="mono-label glass-accent-text">
             Your learning workspace
           </p>
           <Link
@@ -211,7 +211,7 @@ export function LearningDashboard() {
         {/* Continue Learning Hero Card */}
         <section
           aria-labelledby="continue-heading"
-          className="liquid-glass-elevated mt-5 rounded-[26px] border-[var(--accent-soft-border)] p-6 sm:p-7"
+          className="liquid-glass-elevated mt-5 rounded-[14px] border-[var(--accent-soft-border)] p-6 sm:p-7"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
@@ -277,14 +277,14 @@ export function LearningDashboard() {
                 </span>
               </GlassProgressRing>
             </div>
-            <p className="mt-3 text-3xl font-extrabold tracking-tight tabular-nums text-slate-950 dark:text-white">
+            <p className="fnum mt-3 text-[2.4rem] tabular-nums">
               {overview.completed}
-              <span className="text-base font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-base font-medium not-italic text-slate-500 dark:text-slate-400">
                 {' '}
                 / {overview.total}
               </span>
             </p>
-            <p className="mt-0.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <p className="mono-label mt-1 text-slate-600 dark:text-slate-300">
               Published lessons completed
             </p>
             <progress
@@ -302,10 +302,10 @@ export function LearningDashboard() {
             <span className="glass-accent-pill inline-flex h-10 w-10 items-center justify-center rounded-2xl">
               <BookOpen size={20} aria-hidden="true" />
             </span>
-            <p className="mt-3 text-3xl font-extrabold tracking-tight tabular-nums text-slate-950 dark:text-white">
+            <p className="fnum mt-3 text-[2.4rem] tabular-nums">
               {overview.started}
             </p>
-            <p className="mt-0.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <p className="mono-label mt-1 text-slate-600 dark:text-slate-300">
               Lessons started but unfinished
             </p>
             <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
@@ -317,14 +317,14 @@ export function LearningDashboard() {
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-indigo-500/25 bg-indigo-500/[0.12] text-indigo-600 dark:border-indigo-400/25 dark:text-indigo-300">
               <Clock3 size={20} aria-hidden="true" />
             </span>
-            <p className="mt-3 text-3xl font-extrabold tracking-tight tabular-nums text-slate-950 dark:text-white">
+            <p className="fnum mt-3 text-[2.4rem] tabular-nums">
               {overview.remainingMinutes.toLocaleString()}
-              <span className="ml-1 text-base font-medium text-slate-500 dark:text-slate-400">
+              <span className="ml-1 text-base font-medium not-italic text-slate-500 dark:text-slate-400">
                 min
               </span>
             </p>
-            <p className="mt-0.5 text-sm font-medium text-slate-600 dark:text-slate-300">
-              Estimated published reading and lab time remaining
+            <p className="mono-label mt-1 text-slate-600 dark:text-slate-300">
+              Est. reading and lab time remaining
             </p>
             <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
               Planning estimate, not a timer or deadline.
@@ -352,9 +352,9 @@ export function LearningDashboard() {
                 </GlassBadge>
               )}
             </div>
-            <p className="mt-3 text-2xl font-extrabold tabular-nums text-slate-950 dark:text-white">
+            <p className="fnum mt-3 text-[1.9rem] tabular-nums">
               {uiHydrated ? momentum.streakDays : 0}{' '}
-              <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-sm font-medium not-italic text-slate-500 dark:text-slate-400">
                 {momentum.streakDays === 1 ? 'day' : 'days'}
               </span>
             </p>
@@ -406,10 +406,10 @@ export function LearningDashboard() {
                 </span>
               </GlassProgressRing>
               <div>
-                <p className="text-lg font-extrabold tabular-nums text-slate-950 dark:text-white">
+                <p className="font-display-ed text-[1.45rem] tabular-nums text-slate-950 dark:text-white">
                   {uiHydrated ? momentum.todayActions : 0} / {dailyGoal}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="mono-label mt-1 text-slate-500 dark:text-slate-400">
                   study actions today
                 </p>
               </div>
@@ -433,10 +433,10 @@ export function LearningDashboard() {
             </div>
             <div className="mt-3 flex items-end justify-between gap-2">
               <div>
-                <p className="text-2xl font-extrabold tabular-nums text-slate-950 dark:text-white">
+                <p className="fnum text-[1.9rem] tabular-nums">
                   {uiHydrated ? focusTimer.completedSessions : 0}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="mono-label mt-1 text-slate-500 dark:text-slate-400">
                   completed sprints
                 </p>
               </div>
@@ -552,7 +552,7 @@ export function LearningDashboard() {
             return (
               <article
                 key={module.id}
-                className="liquid-glass-card flex flex-col rounded-[22px] p-5"
+                className="liquid-glass-card flex flex-col rounded-[14px] p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
@@ -617,7 +617,7 @@ export function LearningDashboard() {
       {/* Keep Your Progress (Backup & Restore) */}
       <section
         aria-labelledby="backup-heading"
-        className="liquid-glass-card rounded-[26px] p-5 sm:p-6"
+        className="liquid-glass-card rounded-[14px] p-5 sm:p-6"
       >
         <h2
           id="backup-heading"

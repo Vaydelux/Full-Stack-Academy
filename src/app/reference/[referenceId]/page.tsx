@@ -59,7 +59,7 @@ export default async function ReferencePage({ params }: ReferencePageProps) {
       </nav>
 
       {/* Apple Developer Documentation Liquid Glass Header */}
-      <header className="liquid-glass-elevated rounded-[28px] p-6 sm:p-8">
+      <header className="liquid-glass-elevated rounded-[14px] p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em]">
             <BookMarked aria-hidden="true" size={12} />
@@ -111,7 +111,7 @@ export default async function ReferencePage({ params }: ReferencePageProps) {
       {authored && (
         <>
           {/* Quick-Jump Pill Grid */}
-          <details open className="liquid-glass-card mt-6 rounded-[24px] p-5">
+          <details open className="liquid-glass-card mt-6 rounded-[14px] p-5">
             <summary className="cursor-pointer text-sm font-bold text-slate-900 dark:text-white">
               On this page
             </summary>
@@ -133,39 +133,39 @@ export default async function ReferencePage({ params }: ReferencePageProps) {
           </details>
 
           <div className="mt-6 space-y-5 [&_.academy-doc-section]:mt-0 [&_.academy-doc-section]:border-t-0 [&_.academy-doc-section]:pt-0">
-            <div className="liquid-glass-card rounded-[24px] p-5 sm:p-6">
+            <div className="liquid-glass-card rounded-[14px] p-5 sm:p-6">
               <DocSection id="syntax" title="Syntax">
                 <CodeBlock code={authored.syntax} />
               </DocSection>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
-              <div className="liquid-glass-card min-w-0 rounded-[24px] p-5 sm:p-6">
+              <div className="liquid-glass-card min-w-0 rounded-[14px] p-5 sm:p-6">
                 <DocSection id="parameters" title="Parameters">
                   <p>{authored.parameters}</p>
                 </DocSection>
               </div>
-              <div className="liquid-glass-card min-w-0 rounded-[24px] p-5 sm:p-6">
+              <div className="liquid-glass-card min-w-0 rounded-[14px] p-5 sm:p-6">
                 <DocSection id="returns" title="Return value">
                   <p>{authored.returns}</p>
                 </DocSection>
               </div>
             </div>
 
-            <div className="liquid-glass-card rounded-[24px] p-5 sm:p-6">
+            <div className="liquid-glass-card rounded-[14px] p-5 sm:p-6">
               <DocSection id="minimal" title="Minimal example">
                 <CodeBlock code={authored.minimalExample} file={`example.${authored.lang}`} />
               </DocSection>
             </div>
 
-            <div className="liquid-glass-card rounded-[24px] p-5 sm:p-6">
+            <div className="liquid-glass-card rounded-[14px] p-5 sm:p-6">
               <DocSection id="production" title="Production example">
                 <CodeBlock code={authored.productionExample} file={`production.${authored.lang}`} />
               </DocSection>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
-              <div className="liquid-glass-card min-w-0 rounded-[24px] p-5 sm:p-6">
+              <div className="liquid-glass-card min-w-0 rounded-[14px] p-5 sm:p-6">
                 <DocSection id="mistakes" title="Common mistakes">
                   <ul className="list-disc space-y-2.5 pl-5">
                     {authored.commonMistakes.map((item) => (
@@ -175,7 +175,7 @@ export default async function ReferencePage({ params }: ReferencePageProps) {
                 </DocSection>
               </div>
 
-              <div className="liquid-glass-card min-w-0 rounded-[24px] p-5 sm:p-6">
+              <div className="liquid-glass-card min-w-0 rounded-[14px] p-5 sm:p-6">
                 <DocSection id="security" title="Security and performance notes">
                   <ul className="list-disc space-y-2.5 pl-5">
                     {authored.securityPerformanceNotes.map((item) => (
@@ -190,7 +190,7 @@ export default async function ReferencePage({ params }: ReferencePageProps) {
       )}
 
       {/* Related Lessons & Official Source */}
-      <div className="liquid-glass-card mt-6 rounded-[24px] p-5 sm:p-6 [&_.academy-doc-section]:mt-0 [&_.academy-doc-section]:border-t-0 [&_.academy-doc-section]:pt-0">
+      <div className="liquid-glass-card mt-6 rounded-[14px] p-5 sm:p-6 [&_.academy-doc-section]:mt-0 [&_.academy-doc-section]:border-t-0 [&_.academy-doc-section]:pt-0">
         <DocSection id="related" title="Related lessons and official source">
           {related.length ? (
             <ul className="grid gap-2.5 sm:grid-cols-2">

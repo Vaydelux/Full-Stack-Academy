@@ -50,7 +50,7 @@ export default function CourseRoadmapPage() {
       </nav>
 
       {/* Elevated Hero */}
-      <header className="liquid-glass-elevated rounded-[28px] p-6 sm:p-8">
+      <header className="liquid-glass-elevated rounded-[14px] p-6 sm:p-8">
         <span className="glass-accent-pill inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.15em]">
           <Compass aria-hidden="true" size={12} />
           Course development
@@ -71,7 +71,7 @@ export default function CourseRoadmapPage() {
       {/* Frosted Glass Coverage Stat Tiles */}
       <section className="mt-7 grid gap-4 sm:grid-cols-3" aria-label="Publication progress">
         {stats.map((stat) => (
-          <div key={stat.label} className="liquid-glass-card flex flex-col justify-between rounded-[24px] p-5">
+          <div key={stat.label} className="liquid-glass-card flex flex-col justify-between rounded-[14px] p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400">
@@ -103,7 +103,7 @@ export default function CourseRoadmapPage() {
 
       {/* Smooth Glass Progress Bars */}
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <div className="liquid-glass-card rounded-[24px] p-5">
+        <div className="liquid-glass-card rounded-[14px] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <strong className="text-slate-950 dark:text-white">Guided lesson share</strong>
             <span className="glass-accent-pill px-2.5 py-0.5 text-xs font-bold tabular-nums">
@@ -125,7 +125,7 @@ export default function CourseRoadmapPage() {
           </p>
         </div>
 
-        <div className="liquid-glass-card rounded-[24px] p-5">
+        <div className="liquid-glass-card rounded-[14px] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <strong className="text-slate-950 dark:text-white">Available learning topics</strong>
             <span className="rounded-full border border-emerald-500/25 bg-emerald-500/[0.11] px-2.5 py-0.5 text-xs font-bold tabular-nums text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/[0.12] dark:text-emerald-300">
@@ -169,7 +169,7 @@ export default function CourseRoadmapPage() {
             <details
               key={phase.id}
               open={phase.id === 'P1' || phase.id === 'P4'}
-              className="liquid-glass-card group overflow-hidden rounded-[24px]"
+              className="liquid-glass-card group overflow-hidden rounded-[14px]"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] [&::-webkit-details-marker]:hidden">
                 <span className="flex min-w-0 flex-wrap items-center gap-2.5">

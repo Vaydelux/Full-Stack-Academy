@@ -100,7 +100,7 @@ export default function TopBar() {
       : `Appearance: ${themeMode === 'dark' ? 'Dark' : 'Light'}`;
 
   return (
-    <header className="liquid-glass-elevated relative z-40 flex min-h-13 shrink-0 items-center justify-between gap-2 rounded-[20px] px-2.5 py-1.5 sm:px-3.5">
+    <header className="liquid-glass-elevated relative z-40 flex min-h-13 shrink-0 items-center justify-between gap-2 rounded-[14px] px-2.5 py-1.5 sm:px-3.5">
       <a
         href="#academy-main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-xl focus:bg-white focus:p-3 focus:text-slate-950 focus:shadow-lg"
@@ -156,7 +156,7 @@ export default function TopBar() {
       {/* Right: Telemetry, Search, Theme & Overflow Menu */}
       <div className="flex shrink-0 items-center justify-end gap-1.5 lg:flex-1">
         <span
-          className="liquid-glass-inset hidden rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums text-slate-600 xl:inline-flex dark:text-slate-300"
+          className="liquid-glass-inset mono-label hidden rounded-full px-2.5 py-1 tabular-nums text-slate-600 xl:inline-flex dark:text-slate-300"
           title="Guided completion plus independent study"
         >
           {coverage.done}/{coverage.available} studied
@@ -195,7 +195,7 @@ export default function TopBar() {
           >
             <Ellipsis size={18} aria-hidden="true" />
           </summary>
-          <div className="liquid-glass-popover absolute right-0 top-11 z-50 w-60 rounded-[24px] p-2">
+          <div className="liquid-glass-popover absolute right-0 top-11 z-50 w-60 rounded-[14px] p-2">
             <Link href="/learn" onClick={closeMenu} className={menuItem}>
               Course catalog
             </Link>
